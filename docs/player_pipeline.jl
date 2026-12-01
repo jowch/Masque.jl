@@ -298,9 +298,9 @@ data point of a line), and one
 `{layer, index, payload = {i, j, value}}` per cell of each `gridcell` layer, the payload
 built the way `resolvePayload` (frontend/src/geometry.ts) builds it. A grid whose cells are
 under a screen pixel ships no `values`, so its clicks cannot be listed: that fails, and the
-notebook needs a coarser grid. A `select = :many` element or legend layer is skipped: its
-value holds every pick so far, so a player shows its overlay live and its cells at idle. A grid that a `selects` box brushes is skipped, since the
-box owns that bond. Drags (`items`, axis, threshold, bounds) are continuous and stay
+notebook needs a coarser grid. A `select = :many` layer is skipped: its value holds every
+pick so far, so its overlay stays live and the notebook's cells stay at their idle output.
+A grid that a `selects` box brushes is skipped, since the box owns that bond. Drags (`items`, axis, threshold, bounds) are continuous and stay
 hand-listed in the player TOML. `snapshot_key` keys an axis, threshold, or bounds value on
 `layer:index` and drops its payload (an axis hit is index `-1`, a threshold or bounds
 commit index `0`), so such a layer can list one position only. Brushes are enumerated by
@@ -315,9 +315,9 @@ function discrete_states(manifest::AbstractDict)
         # A member of a `linked(...)` group posts its group's rows: `group_states`.
         get(L, "group", nothing) === nothing || continue
         bond = get(L, "bond", "none")
-        # A `select = :many` scatter, bar or legend posts every pick it holds, so its value after
-        # a click depends on the picks before it and can't be listed one click at a time.
-        get(L, "many", false) === true && bond in ("element", "legend") && continue
+        # A `select = :many` layer posts every pick it holds, so its value after a click
+        # depends on the picks before it and can't be listed one click at a time.
+        get(L, "many", false) === true && continue
         pts = get(L, "points", nothing)
         if bond == "element" && string(L["kind"]) == "lines" && pts !== nothing
             # A line's click picks one of its data points.
