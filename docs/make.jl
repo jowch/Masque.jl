@@ -86,7 +86,7 @@ makedocs(;
                 "Read coordinates" => "readouts.md",
                 "Slice across series" => "slice.md",
             ],
-            "Send picks to your notebook" => [
+            "Send selections to your notebook" => [
                 "What each mark returns" => "marks.md",
                 "Selection" => "selection.md",
                 "Brush a region" => "roi.md",
@@ -182,8 +182,8 @@ makedocs(;
             "Annotate a segmentation" => "gallery/segmentation.md",
             "Filter one plot from another" => "gallery/linked.md",
             "From a heatmap cell to its trace" => "gallery/heatmap-trace.md",
-            "Box-select scatter" => "gallery/boxselect.md",
-            "Image ROI" => "gallery/image.md",
+            "Summarize the points in a box" => "gallery/boxselect.md",
+            "Measure a region of an image" => "gallery/image.md",
         ],
         "Reference" => [
             "Supported plots and axes" => "support.md",

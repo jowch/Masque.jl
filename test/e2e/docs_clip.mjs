@@ -24,6 +24,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // Each clip: the notebook's cell-id prefix (`c1d500NN`, cells 2 = figure, 3 = widget,
 // 4 = readout, 5 = the hidden manifest the recorder aims from) and the moves it makes.
+// `noCursor` leaves the pointer out of the frames, for a clip driven by the keys alone.
 const CLIPS = {
   "onchange": {
     notebook: "onchange_notebook.jl", nn: 2,
@@ -238,11 +239,10 @@ const CLIPS = {
       await c.glide(to, 1700, 40);
       await c.page.mouse.up();
       await c.settle(1600);
-      // The legend's entries, as rects (x, y, w, h); Japan is the lowest.
+      // The legend's entries, as rects (centre x, centre y, w, h); Japan is the lowest.
       const g = c.mf.layers.find((l) => l.id === "legend").geometry;
       const rects = [0, 1, 2].map((k) => g.slice(4 * k, 4 * k + 4)).sort((p, q) => p[1] - q[1]);
-      const [x, y, w, h] = rects[2];
-      const japan = c.px(x + w / 2, y + h / 2);
+      const japan = c.px(rects[2][0], rects[2][1]);
       await c.glide(japan, 1000);
       await sleep(500);
       // Ctrl-click adds the entry's cars; a plain click would replace the box's.
@@ -320,6 +320,86 @@ const CLIPS = {
       await c.glide({ x: a.x + 120, y: a.y + 30 }, 1000, 30);
       await c.glide(a, 1000, 30);
       await c.page.mouse.up();
+    },
+  },
+  "view-buttons": {
+    notebook: "view_buttons_notebook.jl", nn: 22, figure: true, grab: [0.45, 0.6],
+    async run(c) {
+      // Zoom in twice with +, pan with the round handle, then press reset, which puts the view
+      // back where the loop began.
+      const at = async (sel) => {
+        const r = await c.page.locator(sel).boundingBox();
+        if (!r) throw new Error(`no ${sel}`);
+        return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+      };
+      const zin = await at(".masque-vb-in");
+      await c.glide(zin, 900, 30);
+      await sleep(500);
+      for (let i = 0; i < 2; i++) {
+        await c.click(zin);
+        await sleep(700);
+      }
+      const grip = await at(".masque-vb-pan");
+      await c.glide(grip, 700, 24);
+      await sleep(400);
+      await c.page.mouse.down();
+      await c.glide({ x: grip.x - 60, y: grip.y + 30 }, 1000, 32);
+      await c.page.mouse.up();
+      await sleep(600);
+      const reset = await at(".masque-vb-reset");
+      await c.glide(reset, 800, 30);
+      await sleep(300);
+      await c.click(reset);
+      await sleep(800);
+      await c.glide({ ...c.rest }, 800, 30);
+    },
+  },
+  "choices": {
+    notebook: "choices_notebook.jl", nn: 23,
+    async run(c) {
+      // Pick sqrt, then log, in the radio group; tick c and untick a in the checkbox list.
+      const opt = async (id, k) => {
+        const b = await c.page.locator(`[data-masque-control="${id}"] .masque-opt`).nth(k).boundingBox();
+        if (!b) throw new Error(`no option ${k} of ${id}`);
+        return { x: b.x + Math.min(b.width, b.height) / 2, y: b.y + b.height / 2 };
+      };
+      for (const [id, k] of [["scale", 1], ["scale", 2], ["series", 2], ["series", 0]]) {
+        const at = await opt(id, k);
+        await c.glide(at, 800);
+        await c.click(at);
+        await c.settle(1100);
+      }
+    },
+  },
+  "keyboard": {
+    notebook: "keyboard_notebook.jl", nn: 21, noCursor: true,
+    async run(c) {
+      // Tab onto the plot, step along the cities with the arrow keys, pick one with Enter, pick
+      // another, then clear the pick with Escape. No pointer: the keys alone.
+      const key = async (cap, k, ms = 700) => {
+        await c.keycap(cap);
+        await c.page.keyboard.press(k);
+        await sleep(ms);
+      };
+      await c.page.evaluate(() => document.activeElement?.blur());
+      await key("Tab", "Tab", 1100);
+      await key("→", "ArrowRight");
+      await key("→", "ArrowRight");
+      await key("→", "ArrowRight", 500);
+      await c.keycap("Enter");
+      await c.page.keyboard.press("Enter");
+      await c.settle(1200);
+      await key("→", "ArrowRight");
+      await key("→", "ArrowRight", 500);
+      await c.keycap("Enter");
+      await c.page.keyboard.press("Enter");
+      await c.settle(1200);
+      await c.keycap("Esc");
+      await c.page.keyboard.press("Escape");
+      await c.settle(1300);
+      await c.keycap(null);
+      await c.page.evaluate(() => document.activeElement?.blur());
+      await sleep(600);
     },
   },
   "grid-brush": {
@@ -691,7 +771,7 @@ try {
 
   done = true;
   await capture;
-  for (const f of frames) paintCursor(join(framesDir, f.file), f.cx, f.cy, clip);
+  if (!spec.noCursor) for (const f of frames) paintCursor(join(framesDir, f.file), f.cx, f.cy, clip);
   writeFileSync(join(framesDir, "timestamps.json"), JSON.stringify(frames));
   console.error(`captured ${frames.length} frames over ${(frames.at(-1).t / 1000).toFixed(1)}s`);
 } catch (e) {

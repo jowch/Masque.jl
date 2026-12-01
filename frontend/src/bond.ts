@@ -802,9 +802,10 @@ function axesAt(ctx: OverlayCtx, x: number, y: number): string[] {
     return out
 }
 
-// Where a click landed. Chromium rounds a click's clientX/Y to whole px, while the pointer
-// events hover reads keep the fraction, so a readout click off its pointerup would commit up to
-// half a px from the value the tooltip shows (#448). The pointerup this click follows keeps it.
+// Where a click landed. Chromium cuts a click's clientX/Y to whole px, while the pointer
+// events hover reads keep the fraction, so a click off its pointerup would commit up to a px
+// from where hover reads (#448): a readout from the value its tooltip shows, and an edge of a
+// mark from the side it is on (#673). The pointerup this click follows keeps it.
 // Its pointer type comes from that pointerup too: not every browser's click says it.
 function clickPoint(state: OverlayState, e: MouseEvent): { x: number, y: number, type_: string } {
     const up = state.lastUp_

@@ -1,4 +1,4 @@
-# Box-select scatter
+# Summarize the points in a box
 
 Drag the box, or one of its corner handles, and release. The last cell
 counts the points inside by group and averages their coordinates.
@@ -13,7 +13,7 @@ in the box. An empty box gives `[]` rather than `nothing`. See
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-gal-boxselect" data-masque-embed="gallery_boxselect" title="Box-select scatter" style="width:100%;--masque-h:1400px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-gal-boxselect" data-masque-embed="gallery_boxselect" title="Summarize the points in a box" style="width:100%;--masque-h:1400px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 
@@ -25,7 +25,7 @@ Main.masque_fallback("gallery_boxselect")
 
 - Dragging the middle of a side resizes the box in that one direction.
 - A box can also select heatmap or image cells: name a grid layer in
-  `selects`, as in [Image ROI](@ref).
+  `selects`, as in [Measure a region of an image](@ref).
 - To compare the selected points with the rest, plot a histogram from
   them, as in [Compare a cluster](@ref).
 

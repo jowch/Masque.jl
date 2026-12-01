@@ -1,4 +1,4 @@
-# Image ROI
+# Measure a region of an image
 
 Drag the box over the image. When you release, the last cell reports
 the number of pixels inside the box and the median of each color
@@ -13,7 +13,7 @@ See
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-gal-image" data-masque-embed="gallery_image" title="Image ROI" style="width:100%;--masque-h:1560px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-gal-image" data-masque-embed="gallery_image" title="Measure a region of an image" style="width:100%;--masque-h:1560px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 
@@ -32,4 +32,4 @@ Main.masque_fallback("gallery_image")
 A box that covers no pixels gives an event whose ranges are empty, so
 `R[region]` is an empty matrix rather than an error.
 
-Next, [Box-select scatter](@ref) uses the same box on points.
+Next, [Summarize the points in a box](@ref) uses the same box on points.

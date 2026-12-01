@@ -4,7 +4,7 @@ import { PNG } from "pngjs";
 import { readFileSync, writeFileSync } from "node:fs";
 
 // Painted onto each screenshot at the Playwright pointer: a DOM cursor does not show in a
-// headless capture (see home_orbit_gif.mjs).
+// headless capture.
 const CURSOR = [
   [1, 1], [1, 13], [4.5, 10.2], [6.8, 15], [9, 14], [6.7, 9.2], [11, 9],
 ];

@@ -51,7 +51,7 @@ In a static HTML export the controls still set the `@bind` value; only
 
 ## Radio buttons and checkbox lists
 
-Makie has no radio buttons or list of labelled checkboxes, so Masque
+Makie has no radio buttons or list of labeled checkboxes, so Masque
 adds two blocks of its own. Each lays out one button and label per
 option, and is one field in `masque`:
 
@@ -59,15 +59,29 @@ option, and is one field in `masque`:
 scale = RadioGroup(
     fig[1, 2];
     options = ["linear", ("sqrt", sqrt), ("log", log1p)],
+    tellheight = false,
 )
 series = CheckboxGroup(
     fig[2, 1];
     options = ["a", "b", "c"],
     default = ["a", "b"],
     orientation = :horizontal,
+    tellwidth = false,
 )
 @bind opts masque(fig, (; scale, series))
 ```
+
+```@raw html
+<video id="masque-choices-clip" src="./assets/choices.mp4" title="Picking sqrt and then log in a radio group, which rescales the lines, and ticking c and unticking a in a row of checkboxes, which shows and hides them, with CairoMakie"
+       controls muted loop playsinline autoplay
+       style="width:100%;max-width:640px;height:auto;border:0;background:transparent;"></video>
+```
+
+In the clip, an `onchange` function redraws the lines from `opts`, as in
+[Redraw the figure from a control](@ref). `tellheight = false` and `tellwidth = false` let
+the axis keep its size. Without them the radio group's row is only as tall as the group,
+and the checkbox list's column only as wide as the list, so the axis shrinks to fit, as it
+would beside any Makie block.
 
 The reader picks an option by clicking its button or its label. In a
 radio group, Tab reaches the chosen option (the first one when none is

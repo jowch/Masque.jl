@@ -5,6 +5,12 @@ between its marks and Enter or Space to select one. A screen reader
 announces each mark as you move to it. A `masque` widget needs no extra
 setup for this.
 
+```@raw html
+<video id="masque-keyboard-clip" src="./assets/keyboard.mp4" title="Pressing Tab to focus a scatter of cities, the arrow keys to move between them, Enter to pick one, then another, and Escape to clear it, with CairoMakie"
+       controls muted loop playsinline autoplay
+       style="width:100%;max-width:640px;height:auto;border:0;background:transparent;"></video>
+```
+
 ## Keyboard shortcuts
 
 | Key | What it does |
@@ -36,7 +42,7 @@ A legend entry shows no tooltip, on hover or on focus, unless you pass a
 template.
 
 While the plot has focus and no mark is highlighted, as on a heatmap,
-a grey outline shows just inside it. Clicking a plot focuses it without
+a gray outline shows just inside it. Clicking a plot focuses it without
 drawing the outline.
 
 The keyboard reaches points, bars and other rectangles, polygons, line
