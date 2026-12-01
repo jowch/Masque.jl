@@ -109,7 +109,9 @@ format says, and with `MultiplesTicks(4, π, "π")` it shows `1.5π`.
 |---|---|
 | a point, text label, arrow, or surface point | `x`, `y` and `z` |
 | a line | `x` and `y` of the nearest sample |
-| a bar, waterfall step, crossbar, or span | `low`, `high` and `value`, in the axis the bar runs along |
+| a bar or waterfall step | `low`, `high` and `value`, and a waterfall's `total`, in the axis the bar's height runs along |
+| a crossbar | `midpoint`, `low` and `high`, in its value axis |
+| an `hspan` or `vspan` | `low` and `high`, its edges |
 | a box plot | its quartiles |
 | a histogram bin | `value` in the value axis, `low` and `high` (the bin's edges) in the other |
 | an [`AxisInteractable`](@ref), [`ColorbarInteractable`](@ref), slice, threshold, band, ROI box, or view | the readout |

@@ -38,8 +38,8 @@ To use Masque in Pluto, load it with one Makie backend in a notebook cell:
 using Masque, CairoMakie
 ```
 
-Pluto's package manager installs both. Use `CairoMakie` for a figure you build once and
-explore, or `WGLMakie` for animation, large data, or live 3D.
+Pluto's package manager installs both. Use `CairoMakie` for most figures, or `WGLMakie`
+for animation, large data, or live 3D.
 
 ## Quick start
 

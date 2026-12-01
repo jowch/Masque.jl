@@ -19,8 +19,8 @@ the plot with `select = :many`; see [Select several marks](@ref). Ctrl-Z
 
 Your figure stays as you created it. Highlights are drawn on top of the
 image, so a click on its own cannot hide a series or recolor a mark. To
-change the plots as the reader clicks, pass `onchange`; see
-[Update the figure](@ref), or create a second figure in a cell that
+change the plots as the reader clicks, pass `onchange` (see
+[Update the figure](@ref)). Or create a second figure in a cell that
 uses the `@bind` value, as [Legend](@ref) does.
 
 A pan or orbit stays where you left it until you press the reset button

@@ -29,7 +29,7 @@ clear the highlight, and `pick` is `nothing` again.
 In a Makie window, clicking a legend entry hides its series. In a
 `masque` figure the click selects the series instead: the other series
 fade, and nothing is hidden. To hide a series, create a second figure
-without it in a cell that uses `pick`, the way the next section does.
+without it in a cell that uses `pick`, as the next section does to fade it.
 
 A figure with a second legend gives `sel.legend_2` in the same way, and
 plots that take clicks keep their own fields.
