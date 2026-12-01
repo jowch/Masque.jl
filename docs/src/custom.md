@@ -51,8 +51,9 @@ plot; see [Tooltips](@ref).
 
 Masque does not draw the regions, so without help only the hover
 highlight shows where one is. Draw their outlines with Makie, as the
-example does with `scatter!` and `poly!`, so a reader can see them
-before hovering.
+example does with `scatter!` and `poly!`, so you can see them before
+hovering. For a circle, use `marker = Circle` with `markersize = 2r`,
+so the outline matches the region.
 
 When the regions mix kinds of shape, each kind is a part of the
 `@bind` value, as the parts of a recipe are in
@@ -153,7 +154,7 @@ redefine them:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-custom-type" data-masque-embed="custom_type" title="Three cities on a map. Click one to get a CityPick back." style="width:100%;--masque-h:1500px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-custom-type" data-masque-embed="custom_type" title="Three cities on a lon/lat axis. Click one to get a CityPick back." style="width:100%;--masque-h:1500px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 

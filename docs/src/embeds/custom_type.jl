@@ -21,7 +21,7 @@ using Masque, CairoMakie
 
 # ╔═╡ c17e0000-0000-4000-8000-000000000002
 md"""
-Click a city. The click returns a `CityPick`, a type the notebook defines, and the last cell reads its fields.
+Click a city. The click returns a `CityPick`, a type the notebook defines, and the last cell shows it.
 """
 
 # ╔═╡ c17e0000-0000-4000-8000-000000000003
@@ -79,20 +79,21 @@ begin
     pts = [(139.7, 35.7), (77.2, 28.6), (121.5, 31.2)]
     scatter!(ax, [139.7, 77.2, 121.5], [35.7, 28.6, 31.2]; markersize = 16)
     cities = Cities(ax, pts, rows, :cities)
+    nothing
 end
 
 # ╔═╡ c17e0000-0000-4000-8000-000000000005
 md"""
-`auto = false` leaves out the layer `masque` would add for the scatter itself, so a click on a city reaches `cities`. `bind = cities` makes the value that `CityPick`, or `nothing` before the first click.
+`auto = false` leaves out the layer `masque` would add for the scatter itself, so a click on a city reaches `cities` and returns a `CityPick`. `bind = cities` makes the value that `CityPick`, or `nothing` before the first click.
 """
 
 # ╔═╡ c17e0000-0000-4000-8000-000000000006
 @bind pick masque(fig, cities; auto = false, bind = cities)
 
 # ╔═╡ c17e0000-0000-4000-8000-000000000007
-isnothing(pick) ? "click a city" : "$(pick.city), $(pick.pop) million"
+isnothing(pick) ? "click a city" : pick
 
-# ╔═╡ e1be0000-0000-4000-8000-0000000000c1
+# ╔═╡ e1be0000-0000-4000-8000-000000000001
 PLUTO_PLAYER_TOML_CONTENTS = """
 [player]
 bond = "pick"
@@ -1760,6 +1761,6 @@ version = "4.1.0+0"
 # ╟─c17e0000-0000-4000-8000-000000000005
 # ╠═c17e0000-0000-4000-8000-000000000006
 # ╠═c17e0000-0000-4000-8000-000000000007
-# ╟─e1be0000-0000-4000-8000-0000000000c1
+# ╟─e1be0000-0000-4000-8000-000000000001
 # ╟─00000000-0000-0000-0000-000000000001
 # ╟─00000000-0000-0000-0000-000000000002

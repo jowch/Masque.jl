@@ -37,6 +37,7 @@ begin
     ]
     # Masque doesn't draw the regions, so outline them with Makie.
     outline = (; color = :transparent, strokecolor = :orangered, strokewidth = 2)
+    # `marker = Circle` with `markersize = 2r` draws the radius-r region exactly.
     scatter!(ax, Point2f(20, 20); marker = Circle, markersize = 28, outline...)
     poly!(ax, Rect2f(50, 53, 20, 14); outline...)
     poly!(ax, Point2f[(30, 70), (50, 90), (20, 90)]; outline...)
