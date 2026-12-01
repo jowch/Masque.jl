@@ -459,11 +459,13 @@ function pluto_player_css()
     return PLAYER_FONT_CSS * "\n" * PLAYER_LAYOUT_CSS * "\n" * pluto_theme_css()
 end
 
-# Mirrors Documenter `themeswap.js`: `html.className = "theme--" + theme`. Light primary
-# leaves className empty. Anything else with `theme--` is treated as dark (Pluto dark).
+# The site (DocumenterVitepress) marks dark mode with `dark` on `<html>`, so the player
+# starts dark from its first paint instead of waiting for the page to push the theme in.
+# Documenter's `themeswap.js` classes (`theme--<name>`, empty for light) still work.
 const PARENT_IS_DOC_DARK_JS = raw"""function isDocDark() {
   var c = (window.parent && window.parent.document.documentElement.className) || "";
   if (!c) return false;
+  if (/(^|\s)dark(\s|$)/.test(c)) return true;
   if (/(^|\s)theme--(documenter-light|catppuccin-latte)(\s|$)/.test(c)) return false;
   return /(^|\s)theme--/.test(c);
 }"""
