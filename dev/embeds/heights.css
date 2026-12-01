@@ -115,6 +115,16 @@
 @container (min-width: 590px) { #masque-grids-edges { height: calc(816px + (100cqw - 590px) * -0.5313); } }
 @container (min-width: 622px) { #masque-grids-edges { height: calc(799px + (100cqw - 622px) * -0.2813); } }
 @container (min-width: 686px) { #masque-grids-edges { height: 781px; } }
+#masque-home-try { height: 1038px; }
+@container (min-width: 310px) { #masque-home-try { height: calc(1038px + (100cqw - 310px) * -0.5333); } }
+@container (min-width: 340px) { #masque-home-try { height: calc(1022px + (100cqw - 340px) * -0.7500); } }
+@container (min-width: 380px) { #masque-home-try { height: calc(992px + (100cqw - 380px) * -0.2444); } }
+@container (min-width: 470px) { #masque-home-try { height: calc(970px + (100cqw - 470px) * 0.1250); } }
+@container (min-width: 542px) { #masque-home-try { height: calc(979px + (100cqw - 542px) * 0.6250); } }
+@container (min-width: 550px) { #masque-home-try { height: calc(984px + (100cqw - 550px) * 0.0083); } }
+@container (min-width: 670px) { #masque-home-try { height: calc(985px + (100cqw - 670px) * 0.0000); } }
+@container (min-width: 861px) { #masque-home-try { height: calc(985px + (100cqw - 861px) * 0.0000); } }
+@container (min-width: 1150px) { #masque-home-try { height: 985px; } }
 #masque-home-controls { height: 467px; }
 @container (min-width: 310px) { #masque-home-controls { height: calc(467px + (100cqw - 310px) * -0.5000); } }
 @container (min-width: 340px) { #masque-home-controls { height: calc(452px + (100cqw - 340px) * 0.2250); } }
