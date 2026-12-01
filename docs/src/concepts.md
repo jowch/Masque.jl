@@ -4,6 +4,45 @@ Masque adds tooltips and selection to a Makie figure you have already
 made: hovering a mark shows its data, and clicking a mark, or dragging a
 box or a threshold line, sends a value to your notebook through `@bind`.
 
+```@raw html
+<svg class="masque-diagram" viewBox="0 0 560 250" role="img" style="width:100%;max-width:560px;height:auto;display:block;margin:16px auto;"
+     aria-label="Your notebook creates a figure and binds masque(fig) to sel, which shows the figure on the page. Hovering the figure shows a tooltip and leaves sel as it is. A click sets sel, and the cells that use sel respond.">
+  <defs>
+    <marker id="masque-flow-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 Z" style="fill:var(--vp-c-text-2)"/>
+    </marker>
+  </defs>
+  <g style="font-family:var(--vp-font-family-base);fill:var(--vp-c-text-1)">
+    <rect x="4" y="4" width="232" height="242" rx="10" style="fill:var(--vp-c-bg-soft);stroke:var(--vp-c-divider)"/>
+    <text x="120" y="30" text-anchor="middle" font-size="15" font-weight="600">Your notebook</text>
+    <rect x="18" y="46" width="204" height="40" rx="6" style="fill:var(--vp-c-bg);stroke:var(--vp-c-divider)"/>
+    <text x="120" y="71" text-anchor="middle" font-size="13" style="font-family:var(--vp-font-family-mono)">fig = Figure(…)</text>
+    <rect x="18" y="106" width="204" height="40" rx="6" style="fill:var(--vp-c-bg);stroke:var(--vp-c-divider)"/>
+    <text x="120" y="131" text-anchor="middle" font-size="13" style="font-family:var(--vp-font-family-mono)">@bind sel masque(fig)</text>
+    <rect x="18" y="186" width="204" height="40" rx="6" style="fill:var(--vp-c-bg);stroke:var(--vp-c-divider)"/>
+    <text x="120" y="211" text-anchor="middle" font-size="13">cells that use <tspan style="font-family:var(--vp-font-family-mono)">sel</tspan></text>
+    <line x1="120" y1="86" x2="120" y2="104" style="stroke:var(--vp-c-text-2);stroke-width:1.5" marker-end="url(#masque-flow-arrow)"/>
+    <rect x="324" y="4" width="232" height="242" rx="10" style="fill:var(--vp-c-bg-soft);stroke:var(--vp-c-divider)"/>
+    <text x="440" y="30" text-anchor="middle" font-size="15" font-weight="600">The figure on the page</text>
+    <rect x="344" y="46" width="192" height="110" style="fill:var(--vp-c-bg);stroke:var(--vp-c-divider)"/>
+    <circle cx="372" cy="132" r="5" style="fill:var(--vp-c-text-3)"/>
+    <circle cx="392" cy="96" r="5" style="fill:var(--vp-c-text-3)"/>
+    <circle cx="508" cy="84" r="5" style="fill:var(--vp-c-text-3)"/>
+    <circle cx="512" cy="138" r="5" style="fill:var(--vp-c-text-3)"/>
+    <circle cx="450" cy="124" r="5" style="fill:var(--vp-c-brand-1)"/>
+    <rect x="412" y="84" width="76" height="28" rx="4" style="fill:var(--vp-c-bg);stroke:var(--vp-c-text-3)"/>
+    <text x="450" y="103" text-anchor="middle" font-size="11">x 3.1  y 2.0</text>
+    <text x="440" y="186" text-anchor="middle" font-size="13">Hover shows a tooltip,</text>
+    <text x="440" y="204" text-anchor="middle" font-size="13">and <tspan style="font-family:var(--vp-font-family-mono)">sel</tspan> stays as it is.</text>
+    <line x1="222" y1="126" x2="322" y2="126" style="stroke:var(--vp-c-text-2);stroke-width:1.5" marker-end="url(#masque-flow-arrow)"/>
+    <text x="272" y="118" text-anchor="middle" font-size="12" style="fill:var(--vp-c-text-2)">shows</text>
+    <line x1="324" y1="206" x2="224" y2="206" style="stroke:var(--vp-c-text-2);stroke-width:1.5" marker-end="url(#masque-flow-arrow)"/>
+    <text x="274" y="198" text-anchor="middle" font-size="12" style="fill:var(--vp-c-text-2)">a click</text>
+    <text x="274" y="224" text-anchor="middle" font-size="12" style="fill:var(--vp-c-text-2)">sets <tspan style="font-family:var(--vp-font-family-mono)">sel</tspan></text>
+  </g>
+</svg>
+```
+
 ## One figure, one widget
 
 `masque(fig)` returns a widget: your figure with an interactive layer on
