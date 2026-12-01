@@ -67,6 +67,34 @@ class = Menu(fig[2, 1]; options = ["good", "bad", "unsure"])
 `w.class` is then the option chosen, and changing it leaves the selection as
 it was. [Sliders, toggles and menus](@ref) lists the controls you can use.
 
+### [Keep the axis at full size](@id widgets-tell-size)
+
+Some controls set the height of their row and the width of their column
+to their own size, as other Makie blocks do: a `Toggle`, a `RadioGroup`,
+a `CheckboxGroup`, a `Menu` beside the axis, and any control you give a
+fixed `width` or `height`. The axis in that row or column then shrinks to
+the size of the control. Pass `tellwidth = false` to a control below the
+axis and `tellheight = false` to one beside it:
+
+```julia
+class = Menu(
+    fig[2, 1];
+    options = ["good", "bad", "unsure"],
+    width = 160,
+    tellwidth = false,
+)
+scale = RadioGroup(
+    fig[1, 2];
+    options = ["linear", "log"],
+    tellheight = false,
+)
+```
+
+The axis then keeps its full size, and each control sits centered next
+to it.
+[Makie's layout tutorial](https://docs.makie.org/stable/tutorials/layout-tutorial)
+explains both keywords.
+
 ## Where to go next
 
 [Update the figure](@ref) changes the plots each time the reader clicks
