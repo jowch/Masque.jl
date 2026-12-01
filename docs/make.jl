@@ -49,49 +49,8 @@ function DocumenterVitepress.render(
     return println(io, "\n:::")
 end
 
-# A Masque widget shows as HTML (the figure with its overlay) and as a PNG (the figure alone).
-# DocumenterVitepress prefers PNG to HTML, which would show the `@example` widgets on the
-# publish page as plain pictures, so rank HTML above PNG.
-DocumenterVitepress.mime_priority(::MIME"text/html") = 4.5
-
-# DocumenterVitepress wraps HTML output that has a `<script>` in `<ClientOnly>`, so the page's
-# HTML holds nothing there: without scripts, the reader would not see the widget's figure,
-# and with them the figure would pop in after the page drew. Render it on the server instead,
-# with each script's `type` set to one the browser does not run; `v-exec-scripts`
-# (`.vitepress/theme/index.ts`) runs them once the page is live, keeping any `type` they had.
-function _defer_scripts(html::AbstractString)
-    return replace(
-        html, r"<script\b([^>]*)>"i => function (tag)
-            attrs = match(r"<script\b([^>]*)>"i, tag).captures[1]
-            attrs = replace(attrs, r"(\s)type="i => s"\1data-vp-type=")
-            return "<script type=\"text/x-vp-deferred\"$(attrs)>"
-        end,
-    )
-end
-
-function DocumenterVitepress.render_mime(
-        io::IO, mime::MIME"text/html", node, element, page, doc; kwargs...,
-    )
-    html = repr(mime, element)
-    scripts = occursin(r"<script"i, html)
-    scripts && (html = _defer_scripts(html))
-    # The same escaping as DocumenterVitepress: the HTML sits in a JS template literal inside
-    # an HTML attribute.
-    esc = IOBuffer()
-    for char in html
-        char === '\\' ? write(esc, "\\\\") :
-            char === '<' ? write(esc, "&lt;") :
-            char === '>' ? write(esc, "&gt;") :
-            char === '&' ? write(esc, "&amp;") :
-            char === '\'' ? write(esc, "&#39;") :
-            char === '`' ? write(esc, "\\`") :
-            char === '\n' ? write(esc, "&#10;") :
-            char === '"' ? write(esc, "&quot;") :
-            char === '$' ? write(esc, "\\\$") : write(esc, char)
-    end
-    directive = scripts ? " v-exec-scripts" : ""
-    return println(io, "<div class=\"vp-raw-html\"", directive, " v-html=\"`", String(take!(esc)), "`\"></div>")
-end
+# Loading DocumenterVitepress turns on Masque's extension for it, so the `@example` widgets on
+# the publish page show as HTML that mounts itself, not as plain pictures (#668).
 
 # The players are pages of their own, loaded into iframes by URL, so Vitepress must copy them
 # as they are: `public/` is served unchanged at the site root. Their idle pictures stay in

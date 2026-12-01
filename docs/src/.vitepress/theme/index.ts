@@ -28,17 +28,11 @@ import heroLoop from '../../assets/demo.webp'
 
 // `v-exec-scripts` runs the <script> tags inside a `v-html`'d block: innerHTML never executes
 // scripts, so we re-create each one. `src` scripts are awaited so order holds (bundle before
-// its callers). Used on the `@example` widgets' text/html output (docs/make.jl).
+// its callers). Used on `@example` output with scripts, such as a WebGL widget.
 async function activateScripts(container: Element): Promise<void> {
   for (const old of Array.from(container.querySelectorAll('script'))) {
     const fresh = document.createElement('script')
-    for (const attr of Array.from(old.attributes)) {
-      // docs/make.jl renders the output on the server with each script's type set to one the
-      // browser does not run, and its own type, if any, kept as `data-vp-type`.
-      if (attr.name === 'type' && attr.value === 'text/x-vp-deferred') continue
-      if (attr.name === 'data-vp-type') fresh.setAttribute('type', attr.value)
-      else fresh.setAttribute(attr.name, attr.value)
-    }
+    for (const attr of Array.from(old.attributes)) fresh.setAttribute(attr.name, attr.value)
     fresh.textContent = old.textContent
     const hasSrc = old.hasAttribute('src')
     const ran = hasSrc

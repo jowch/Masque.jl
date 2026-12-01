@@ -446,6 +446,61 @@ end
     @test occursin(js, String(take!(buf)))
 end
 
+@testset "the DocumenterVitepress extension's script-free widget (#668)" begin
+    (; fig, ax, pts) = default_fixture()
+    w = masque(fig, [PointInteractable(ax, pts)]; auto = false)
+    unescape(s) = replace(s, "&quot;" => "\"", "&#39;" => "'", "&apos;" => "'", "&lt;" => "<", "&gt;" => ">", "&amp;" => "&")
+    attr(html, name) = unescape(match(Regex("\\s$(name)=(['\"])(.*?)\\1", "s"), html).captures[2])
+    show_free(w) = try
+        Masque._SCRIPT_FREE_HTML[] = true
+        (sprint(show, MIME"text/html"(), w), showable(MIME"image/png"(), w))
+    finally
+        Masque._SCRIPT_FREE_HTML[] = false
+    end
+    html, png = show_free(w)
+    # No PNG to rank above the HTML, and no `<script>` for the site to hold back.
+    @test !png && showable(MIME"image/png"(), w)
+    @test !occursin("<script", html)
+    @test occursin("<img src=\"data:image/png;base64,$(w.b64)\"", html)
+    # The manifest is JSON a browser parses as is; NaN and ±Infinity are strings the loader revives.
+    manifest = JSON3.read(attr(html, "data-masque-manifest"))
+    @test length(manifest["layers"]) == length(w.manifest["layers"])
+    @test manifest["layers"][1]["id"] == w.manifest["layers"][1]["id"]
+    json(x) = sprint(Masque._js_literal, x; context = :masque_json => true)
+    @test json([NaN, Inf, -Inf, 1.5]) == "[\"\\u0000NaN\",\"\\u0000Inf\",\"\\u0000-Inf\",1.5]"
+    @test JSON3.read(json([NaN, Inf])) == ["\0NaN", "\0Inf"]
+    # The picture runs the loader, which has no comment left to swallow the next line. Its
+    # header asks for one statement per line and comments on lines of their own; a `//`
+    # inside a string (a URL) would need this check to change.
+    onload = attr(html, "onload")
+    @test startswith(onload, "if(!window.__masqueMount){") && endswith(onload, "window.__masqueMount(this.parentElement)")
+    @test occursin(Masque._LOADER_JS[], onload)
+    @test !isempty(Masque._LOADER_JS[]) && !occursin("//", Masque._LOADER_JS[])
+    # A git checkout carries its bundle; a registered install names jsDelivr and the hash.
+    @test Masque._OVERLAY_CDN[] === nothing
+    @test attr(html, "data-masque-code") == Masque._OVERLAY_JS[]
+    @test !occursin(r"\sdata-masque-src=", html)
+    old = Masque._OVERLAY_CDN[]
+    cdn = (; url = "https://cdn.jsdelivr.net/gh/jowch/Masque.jl@v0.2.2/assets/overlay.js", integrity = "sha384-abc")
+    Masque._OVERLAY_CDN[] = cdn
+    html2 = try
+        first(show_free(w))
+    finally
+        Masque._OVERLAY_CDN[] = old
+    end
+    @test attr(html2, "data-masque-src") == cdn.url && attr(html2, "data-masque-integrity") == cdn.integrity
+    @test !occursin(r"\sdata-masque-code=", html2)
+    # Pluto still gets the live widget.
+    buf = IOBuffer()
+    Masque._SCRIPT_FREE_HTML[] = true
+    try
+        show(IOContext(buf, :pluto_published_to_js => (io, x) -> print(io, "null")), MIME"text/html"(), w)
+    finally
+        Masque._SCRIPT_FREE_HTML[] = false
+    end
+    @test occursin("window.Masque.mount(currentScript, manifest, invalidation, requestFrame)", String(take!(buf)))
+end
+
 @testset "the inlined manifest is a JS literal (#298)" begin
     lit(x) = sprint(Masque._js_literal, x)
     @test lit(nothing) == "null"

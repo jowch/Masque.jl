@@ -1,7 +1,10 @@
-# Write a plain HTML page of two CairoMakie widgets shown the way a registered install shows
+# Write plain HTML pages of two CairoMakie widgets shown the way a registered install shows
 # them outside Pluto: each loads the overlay script from jsDelivr, pinned to a release and
 # checked against a hash (#311). test/e2e/standalone_cdn.mjs serves the local bundle at that
-# URL, so the page tests this checkout's script.
+# URL, so the pages test this checkout's script. `page.html` has each widget's own script;
+# `scriptfree.html` the script-free form the DocumenterVitepress extension turns on (#668),
+# mounted from each picture's `onload`; `head.html` the same without the `onload`, mounted
+# by `masque-loader.js` in `<head>`, as a site with a strict content security policy would.
 #
 #   julia --project=<env with Masque + CairoMakie> test/e2e/standalone_cdn.jl <outdir>
 
@@ -32,5 +35,18 @@ write(
     </body></html>
     """,
 )
+w1, w2 = masque(fig1), masque(fig2)
+Masque._SCRIPT_FREE_HTML[] = true
+free = widget(w1) * "\n" * widget(w2)
+Masque._SCRIPT_FREE_HTML[] = false
+page(head, body) = """
+<!doctype html><html><head><meta charset="utf-8"><title>Masque CDN</title>$(head)</head><body>
+$(body)
+</body></html>
+"""
+write(joinpath(outdir, "scriptfree.html"), page("", free))
+noonload = replace(free, r"\sonload=(['\"]).*?\1"s => "")
+@assert !occursin("onload=", noonload) && count("data-masque-manifest", noonload) == 2
+write(joinpath(outdir, "head.html"), page("""<script src="/masque-loader.js"></script>""", noonload))
 write(joinpath(outdir, "cdn.txt"), Masque._OVERLAY_CDN[].url)
 println("wrote ", joinpath(outdir, "page.html"))

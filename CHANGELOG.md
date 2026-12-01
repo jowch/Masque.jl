@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+### Fixed
+- Widgets in a docs site built with DocumenterVitepress keep their hover. Before, the site
+  showed only the picture. With DocumenterVitepress loaded, a CairoMakie widget shows as plain
+  HTML that sets itself up when its picture loads, or from a script a site with a strict
+  content security policy loads in its page head (#668).
+
 ## [0.5.5] - 2026-11-24
 
 ### Fixed
