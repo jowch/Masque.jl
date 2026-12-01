@@ -48,7 +48,7 @@ gated on `ispolar` ([§2](02-backends.md)).
 **Figure hygiene.** `masque` forces an opaque background for the render and restores it; it makes
 no other change to the user's figure.
 
-**BoxPlot whiskers and outliers are decorative**; only the box body is a hit target. Likewise a
-`wireframe!` of the same grid as a `surface!` on the same `Axis3` (`==` on the converted
-arguments): its edges sit a few pixels apart over the whole surface and would answer nearly every
-hover with an edge, hidden side included. An explicit `SegmentInteractable(ax, wf)` still builds it.
+**A `wireframe!` of the same grid as a `surface!` on the same `Axis3` is decoration** (`==` on the
+converted arguments): its edges sit a few pixels apart over the whole surface and would answer
+nearly every hover with an edge, hidden side included. An explicit `SegmentInteractable(ax, wf)`
+still builds it. (`boxplot!` whiskers and outliers were decoration too until #686.)

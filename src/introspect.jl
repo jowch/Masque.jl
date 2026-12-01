@@ -926,20 +926,110 @@ end
 # shifted by `dodge`, so each snaps to the nearest of the plotted categories, and inside a
 # `rainclouds!` (which nudges the box off its category) once more to the raincloud's. The field
 # is `x`, or `y` for a horizontal box, so it follows that axis's categories and tick format.
-function _boxplot_payloads(p, statscv)
-    centers, medians, q1s, q3s = statscv
+# Whiskers and outliers (#686) name their category the same way.
+function _boxplot_category(p)
     cats = sort(unique(Float64.(_conv(p)[1])))
     outer = _raincloud_cats(p)
     near(vs, v) = vs[argmin(abs.(vs .- v))]
+    return function (center)
+        c = near(cats, Float64(center))
+        return outer === nothing ? c : near(outer, c)
+    end
+end
+_boxplot_cat_field(p, c) = p.orientation[] === :horizontal ? (; y = c) : (; x = c)
+function _boxplot_payloads(p, statscv)
+    centers, medians, q1s, q3s = statscv
+    cat = _boxplot_category(p)
     return Any[
-        let c = near(cats, Float64(centers[k]))
-            outer === nothing || (c = near(outer, c))
-            cat = p.orientation[] === :horizontal ? (; y = c) : (; x = c)
-            (; cat..., q1 = Float64(q1s[k]), median = Float64(medians[k]), q3 = Float64(q3s[k]))
-        end
+        (; _boxplot_cat_field(p, cat(centers[k]))..., q1 = Float64(q1s[k]), median = Float64(medians[k]), q3 = Float64(q3s[k]))
             for k in eachindex(medians)
     ]
 end
+
+# `boxplot!` has three parts (#686), as `stem!` has two: the boxes, the whiskers and the
+# outliers, each under its own name (`boxplot.box`, `boxplot.whiskers`, `boxplot.outliers`).
+# The outliers keep their part when there are none, so the `@bind` value has the same shape
+# whatever the data. `payloads`, `tooltip` and `label` reach every part (the first two by part
+# name, as for any plot with parts); `tol` is the whiskers' and `radius` the outliers', and any
+# other keyword, such as `clamp_to_viewport`, is the box's.
+const _BOX_SHARED = (:payloads, :tooltip, :label)
+function _boxplot_parts(ax, p, base; kw...)
+    kb, kw_, ko = _part_kwargs(p, [:box, :whiskers, :outliers], kw)
+    pick(k, ks) = NamedTuple{Tuple(n for n in keys(k) if n in ks)}(k)
+    kb = Base.structdiff(kb, NamedTuple{(:tol, :radius)})
+    kw_ = pick(kw_, (_BOX_SHARED..., :tol))
+    ko = pick(ko, (_BOX_SHARED..., :radius))
+    _check_one_template(p, kb; part = :box)
+    _check_one_template(p, kw_; part = :whiskers)
+    _check_one_template(p, ko; part = :outliers)
+    return AbstractInteractable[
+        _boxplot_interactable(ax, p; kb..., id = _part_id(base, :box)),
+        _boxplot_whiskers(ax, p; kw_..., id = _part_id(base, :whiskers)),
+        _boxplot_outliers(ax, p; ko..., id = _part_id(base, :outliers)),
+    ]
+end
+
+# Makie draws each box's whiskers as one `linesegments!` of eight points per box: the lower
+# whisker from the box edge to its end, then its cap, then the upper whisker and its cap (the
+# caps have no length at the default `whiskerwidth = 0`). Each whisker is one element, its cap
+# included, lower first; its payload is the stretch it covers, `low` to `high`, from its end
+# to the box edge.
+function _boxplot_whiskers(ax, p; id = :whiskers, payloads = nothing, tol = nothing, tooltip = nothing, label = _plot_label(p))
+    segs = _childof(p, Makie.LineSegments)
+    pts = _conv(segs)[1]
+    nbox = length(_conv(_boxplot_stats_node(p))[2])
+    length(pts) == 8 * nbox ||
+        error("BoxPlot introspection: expected 8 whisker points per box, got $(length(pts)) for $nbox boxes (Makie internals changed?)")
+    horiz = p.orientation[] === :horizontal
+    d, v = horiz ? (2, 1) : (1, 2)
+    cat = _boxplot_category(p)
+    gap = Point2f(NaN, NaN)
+    paths = Vector{Point2f}[]
+    defaults = Any[]
+    for k in 1:nbox, side in 0:1
+        a, b, c1, c2 = (Point2f(pts[8 * (k - 1) + 4 * side + j]) for j in 1:4)
+        push!(paths, c1 == c2 ? [a, b] : [a, b, gap, c1, c2])
+        lo, hi = minmax(Float64(a[v]), Float64(b[v]))
+        push!(defaults, (; _boxplot_cat_field(p, cat(a[d]))..., low = lo, high = hi))
+    end
+    dims = _along(_value_dim(!horiz), :low, :high)
+    pl = _merge_payloads(_unconvert_payloads(ax, defaults), payloads, "SegmentInteractable"; dims)
+    i = _whole_lines(ax, paths, id, pl, something(tol, _line_tol(segs)), label; tooltip)
+    return _with_linewidth(i, segs)
+end
+
+# The outliers are the box plot's `scatter!`, one element per point, box by box and in the
+# order of your data within a box. Each names its category and value, and its `row`: where it
+# is in the data you passed, so `data[row]` is the point.
+function _boxplot_outliers(ax, p; id = :outliers, payloads = nothing, kw...)
+    sc = _childof(p, Makie.Scatter)
+    pts = _conv(sc)[1]
+    rows = _boxplot_outlier_rows(p, length(pts))
+    horiz = p.orientation[] === :horizontal
+    cat = _boxplot_category(p)
+    defaults = Any[
+        let pt = pts[k], r = rows === nothing ? (;) : (; row = rows[k])
+            horiz ? (; index = k, x = Float64(pt[1]), y = cat(pt[2]), r...) :
+                (; index = k, x = cat(pt[1]), y = Float64(pt[2]), r...)
+        end
+            for k in eachindex(pts)
+    ]
+    pl = _merge_payloads(_unconvert_payloads(ax, defaults), payloads, "PointInteractable")
+    i = _scatter_interactable(ax, sc; id, kw...)
+    return _set_payloads(i, pl)
+end
+# Makie keeps each outlier's position in the data as `outlier_indices`.
+function _boxplot_outlier_rows(p, n)
+    rows = try
+        p.outlier_indices[]
+    catch e
+        e isa InterruptException && rethrow()
+        return nothing
+    end
+    rows isa AbstractVector{<:Integer} && length(rows) == n || return nothing
+    return Int.(rows)
+end
+_set_payloads(i, pl) = typeof(i)(ntuple(k -> fieldname(typeof(i), k) === :payloads ? pl : getfield(i, k), fieldcount(typeof(i)))...)
 function _boxplot_interactable(ax, p; id = :boxplot, payloads = nothing, kw...)
     node = _boxplot_stats_node(p)
     boxpoly = _childof(node, Makie.Poly)
@@ -1472,6 +1562,7 @@ end
 function _construct_unplaced(ax, p, id; kw...)
     p isa Makie.Stem && return _stem_parts(ax, p, id; kw...)
     p isa Makie.ScatterLines && return _scatterlines_parts(ax, p, id; kw...)
+    p isa Makie.BoxPlot && return _boxplot_parts(ax, p, id; kw...)
     _check_one_template(p, kw)
     p isa Makie.Scatter && return [_scatter_interactable(ax, p; id, kw...)]
     p isa Makie.MeshScatter && return [PointInteractable(ax, p; id, kw...)]
@@ -1494,7 +1585,6 @@ function _construct_unplaced(ax, p, id; kw...)
     p isa Makie.Voronoiplot && return [PolygonInteractable(ax, p; id, kw...)]
     p isa Makie.Hexbin && return [PolygonInteractable(ax, p; id, kw...)]
     p isa Makie.Series && return [SegmentInteractable(ax, p; id, kw...)]
-    p isa Makie.BoxPlot && return [_boxplot_interactable(ax, p; id, kw...)]
     p isa Makie.Text && return _text_interactables(ax, p, id; kw...)
     p isa Makie.Annotation && return _text_interactables(ax, _descendant(p, Makie.Text), id; kw...)
     # unreachable while _plotbase gates callers; loud if the two ever drift (kind added to one, not the other)
@@ -1877,8 +1967,7 @@ _quiet_skip(ax, p) = task_local_storage(() -> _skip_for_axis(ax, p), _SKIPS, Str
 
 # A `wireframe!` of the grid a `surface!` on the same `Axis3` draws is decoration: its edges
 # sit a few pixels apart over the whole surface, so as a layer it would answer nearly every
-# hover with an edge instead of a data point, hidden side included (`BoxPlot`'s whiskers are
-# the precedent). An explicit `SegmentInteractable(ax, wf)` still builds it.
+# hover with an edge instead of a data point, hidden side included. An explicit `SegmentInteractable(ax, wf)` still builds it.
 function _surface_grids(ax)
     ax isa Makie.Axis3 || return ()
     return [_grid3(_converted(p)) for p in _child_plots(ax.scene) if p isa Makie.Surface]

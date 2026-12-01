@@ -447,9 +447,9 @@ end
             rints = @test_logs interactables(fr)
             _, _, cr = ctx_for(fr)
             rids = [only(hitlayers(i, cr)).id for i in rints]
-            # box, raindrop scatter, violin (topmost first) — not the violin's poly or the
-            # box's crossbar
-            @test rids == [:boxplot, :scatter, :violin]
+            # box (its own three parts, #686), raindrop scatter, violin (topmost first) — not
+            # the violin's poly or the box's crossbar
+            @test rids == [Symbol("boxplot.box"), Symbol("boxplot.whiskers"), Symbol("boxplot.outliers"), :scatter, :violin]
 
             fb = Figure(size = (400, 300)); ab = Axis(fb[1, 1])
             bracket!(ab, 0.0, 0.0, 1.0, 1.0)
@@ -1548,7 +1548,7 @@ end
         rainclouds!(ar, repeat(["North", "South"]; inner = 40), randn(80))
         Makie.update_state_before_display!(fr)
         rcs = interactables(fr)
-        @test :violin in [i.id for i in rcs] && :boxplot in [i.id for i in rcs]
+        @test :violin in [i.id for i in rcs] && Symbol("boxplot.box") in [i.id for i in rcs]
         @test [pl.x for pl in only(filter(i -> i.id === :violin, rcs)).payloads] == [1.0, 2.0]
         # Makie before 0.24.16 has no `x_positions` node, so the positions are recomputed from the
         # labels; on a Makie that has the node, the recomputed positions must match it.
@@ -1962,7 +1962,7 @@ end
             fr = Figure(); ar = Axis(fr[1, 1])
             rainclouds!(ar, repeat([1, 2], inner = 30), randn(60); orientation)
             Makie.update_state_before_display!(fr)
-            b = only(filter(i -> i.id === :boxplot, interactables(fr)))
+            b = only(filter(i -> i.id === Symbol("boxplot.box"), interactables(fr)))
             k = orientation === :horizontal ? :y : :x
             @test [getproperty(pl, k) for pl in b.payloads] == [1.0, 2.0]
         end
@@ -1977,6 +1977,65 @@ end
 
         # fail-loud when the stats node is absent (pass a leaf child that has a 1-tuple converted, not the 4-tuple stats node)
         @test_throws ErrorException Masque._boxplot_stats_node(ax.scene.plots[1].plots[1])
+    end
+
+    @testset "BoxPlot whiskers and outliers (#686)" begin
+        using Masque: RectInteractable, PointInteractable, SegmentInteractable, interactables
+        # Two groups with known whisker ends and outliers: 1:9 plus 30 in group 1, 11:19 plus
+        # -20 and 40 in group 2 (rows 10, 11 and 21 of the data).
+        cats = [fill(1, 10); fill(2, 11)]
+        vals = Float64[1:9; 30; -20; 11:19; 40]
+        fig = Figure(); ax = Axis(fig[1, 1])
+        bp = boxplot!(ax, cats, vals); Makie.update_state_before_display!(fig)
+        box, wh, out = Masque._construct_unplaced(ax, bp, :boxplot)
+        @test [box.id, wh.id, out.id] == Symbol.(["boxplot.box", "boxplot.whiskers", "boxplot.outliers"])
+        @test box isa RectInteractable && wh isa SegmentInteractable && out isa PointInteractable
+        # One whisker per element, lower first, each the stretch from its end to the box edge.
+        @test wh.unit === :line && length(wh.paths) == 4
+        @test [pl.x for pl in wh.payloads] == [1.0, 1.0, 2.0, 2.0]
+        @test [pl.low for pl in wh.payloads][[1, 3]] == [1.0, 11.0]          # lower whisker ends
+        @test [pl.high for pl in wh.payloads][[2, 4]] == [9.0, 19.0]         # upper whisker ends
+        @test [pl.high for pl in wh.payloads][[1, 3]] ≈ [box.payloads[1].q1, box.payloads[2].q1]
+        @test [pl.low for pl in wh.payloads][[2, 4]] ≈ [box.payloads[1].q3, box.payloads[2].q3]
+        # The default `whiskerwidth = 0` draws no cap: each whisker is a single segment.
+        @test all(length(pth) == 2 for pth in wh.paths)
+        # Outliers: category, value, and where each is in the data, box by box.
+        @test [(pl.index, pl.x, pl.y) for pl in out.payloads] == [(1, 1.0, 30.0), (2, 2.0, -20.0), (3, 2.0, 40.0)]
+        @test [pl.row for pl in out.payloads] == [10, 11, 21]
+        @test vals[[pl.row for pl in out.payloads]] == [30.0, -20.0, 40.0]
+
+        # Caps join their whisker across a NaN gap; a horizontal box swaps the fields.
+        fh = Figure(); ah = Axis(fh[1, 1])
+        bh = boxplot!(ah, cats, vals; orientation = :horizontal, whiskerwidth = 0.5)
+        Makie.update_state_before_display!(fh)
+        _, whh, outh = Masque._construct_unplaced(ah, bh, :boxplot)
+        @test all(length(pth) == 5 && isnan(pth[3][1]) && isnan(pth[3][2]) for pth in whh.paths)
+        @test [pl.y for pl in whh.payloads] == [1.0, 1.0, 2.0, 2.0] && all(pl -> !haskey(pl, :x), whh.payloads)
+        @test [(pl.x, pl.y) for pl in outh.payloads] == [(30.0, 1.0), (-20.0, 2.0), (40.0, 2.0)]
+
+        # Dodged boxes snap their whiskers and outliers to the category, as the boxes do.
+        fd = Figure(); ad = Axis(fd[1, 1])
+        bd = boxplot!(ad, [cats; cats], [vals; vals]; dodge = [fill(1, 21); fill(2, 21)])
+        Makie.update_state_before_display!(fd)
+        _, whd, outd = Masque._construct_unplaced(ad, bd, :boxplot)
+        @test [pl.x for pl in whd.payloads] == [1.0, 1.0, 1.0, 1.0, 2.0, 2.0, 2.0, 2.0]
+        @test sort([pl.row for pl in outd.payloads]) == [10, 11, 21, 31, 32, 42]
+        @test all(pl -> pl.x == cats[mod1(pl.row, 21)], outd.payloads)
+
+        # No outliers drawn still keeps the part, empty, so the `@bind` value keeps its shape.
+        fn = Figure(); an = Axis(fn[1, 1])
+        bn = boxplot!(an, cats, vals; show_outliers = false)
+        Makie.update_state_before_display!(fn)
+        @test isempty(Masque._construct_unplaced(an, bn, :boxplot)[3].points)
+        @test [i.id for i in interactables(fn)] == Symbol.(["boxplot.box", "boxplot.whiskers", "boxplot.outliers"])
+
+        # Your payloads merge onto each part's own.
+        rows = ["trip $r" for r in (10, 11, 21)]
+        o = Masque._construct_unplaced(ax, bp, :b; payloads = (outliers = [(; trip = r) for r in rows],))[3]
+        @test [pl.trip for pl in o.payloads] == rows && o.payloads[1].row == 10
+        # `tol` reaches the whiskers and `radius` the outliers, nothing else.
+        _, w2, o2 = Masque._construct_unplaced(ax, bp, :b; tol = 11, radius = 7)
+        @test w2.tol == 11 && o2.radius == 7
     end
 
     @testset "masque(fig) auto-extracts spans bounded to viewport" begin

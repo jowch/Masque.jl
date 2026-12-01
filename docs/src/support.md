@@ -112,7 +112,7 @@ and `PolarAxis`. Constructor signatures and default fields are in
 | [`hexbin!`](plots/hexbin.md) | `:hexbin` | `:polygons` | — | — |
 | [`stem!`](plots/stem.md) | `stem.points` + `stem.stems` | `:circles` + `:segments` | — | — |
 | [`scatterlines!`](plots/scatterlines.md) | `scatterlines.points` + `scatterlines.line` | `:circles` + `:lines` | yes | yes |
-| [`boxplot!`](plots/boxplot.md) | `:boxplot` | `:rects` or `:polygons` (body only) | — | — |
+| [`boxplot!`](plots/boxplot.md) | `boxplot.box` + `boxplot.whiskers` + `boxplot.outliers` | `:rects` or `:polygons` + `:lines` + `:circles` | — | — |
 | [`text!`](plots/text.md) | `:text` | `:rects` | yes | — |
 | [`annotation!`](plots/annotation.md) | `:annotation` | `:rects` | — | — |
 | `Colorbar` (block) | `:colorbar` | `:axis` | yes | yes |
@@ -122,8 +122,7 @@ Each `lines!` and `stairs!` plot is one element for its whole line, and
 `series!` has one element per series. Hovering a line shows the point
 you plotted nearest the pointer, and a click on a line named in `bind`
 picks that point.
-Only the body of a `boxplot!` responds, not its whiskers or outliers,
-and an `annotation!` responds on its text. In a `contourf!` plot, hovering inside a hole of a filled
+An `annotation!` responds on its text. In a `contourf!` plot, hovering inside a hole of a filled
 level reaches nothing unless another level is drawn there. A `scatter!`
 sized in data units (`markerspace = :data`) responds over each marker's
 drawn shape: a square over its square, a circle over its circle. To
@@ -177,9 +176,12 @@ a click reports the mark's place in that order as its `index`, so
 | | `stems` | one stem | the order of your data |
 | [`scatterlines!`](plots/scatterlines.md) | `points` | one point | the order of your data |
 | | `line` | the whole line | — |
+| [`boxplot!`](plots/boxplot.md) | `box` | one box per category | left to right along the axis |
+| | `whiskers` | one whisker, lower then upper | left to right along the axis |
+| | `outliers` | one outlier point | box by box, the order of your data within a box |
 | [`rainclouds!`](plots/rainclouds.md) | `scatter` | one raindrop, for one observation | the order of your data |
 | | `violin` | one violin per category | left to right along the axis |
-| | `boxplot` | one box per category | left to right along the axis |
+| | `boxplot` | the box plot's own three parts, above | as above |
 | [`contour!`](plots/contour.md) with `labels = true` | `lines` | every contour line together | — |
 | | `text` | one label | the order Makie draws them, which you don't set |
 | [`qqplot!`](plots/qqplot.md) / [`qqnorm!`](plots/qqplot.md) with a `qqline` | `scatter` | one point | smallest quantile first |
@@ -195,8 +197,9 @@ first. With `dodge`, there is one violin and one box per category and
 dodge group, and the groups of one category come before the next
 category.
 
-The parts of `stem!` and `scatterlines!` sit under the plot's id in
-the `@bind` value, so a click on a stem is `sel.stem.stems`. The parts
+The parts of `stem!`, `scatterlines!` and `boxplot!` sit under the plot's id in
+the `@bind` value, so a click on a stem is `sel.stem.stems`, and one on
+an outlier `sel.boxplot.outliers`. The parts
 of the other plots each take the id a plot of their own kind would
 take, so a `rainclouds!` click on a violin is `sel.violin`, and its
 raindrops are `sel.scatter_2` when the figure already has a

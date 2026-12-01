@@ -366,14 +366,30 @@ kind_sweep_meta() = [
     Dict(
         # `boxplot!` with `dodge`: each box names its category, not its dodged center (#601).
         # Boxes run category by category, dodge group within: box 3 is category 2's first.
-        "key" => "boxplot", "layerId" => "boxplot", "layerKind" => "rects",
+        "key" => "boxplot", "layerId" => "boxplot.box", "layerKind" => "rects",
         "selected" => "wash", "circle" => false, "selectedIndex" => 0, "clickIndex" => 2,
         "tip" => "x 1", "hoverIndex" => 2, "hoverTip" => "x 2", "mode" => "element",
     ),
     Dict(
+        # A box plot's outliers (#686): each names its value and its row in the data, box by
+        # box. Outlier 3 is group 2's 40, row 21.
+        "key" => "boxplot_outliers", "layerId" => "boxplot.outliers", "layerKind" => "circles",
+        "selected" => "wash", "circle" => true, "selectedIndex" => 0, "clickIndex" => 2,
+        "tip" => "row 10", "hoverIndex" => 2, "hoverTip" => "row 21", "mode" => "element",
+    ),
+    Dict(
+        # A box plot's whiskers (#686): one `:lines` element per whisker, its cap included,
+        # lower first. Whisker 4 is group 2's upper one, 17.5 to 19. A default line, so it
+        # shows its tooltip and takes no click (#335).
+        "key" => "boxplot_whiskers", "layerId" => "boxplot.whiskers", "layerKind" => "lines",
+        "selected" => nothing, "circle" => false, "selectedIndex" => 0, "clickIndex" => 3,
+        "tip" => "high 3.25", "hoverIndex" => 3, "hoverTip" => "high 19", "mode" => "element",
+        "hoverOnly" => true,
+    ),
+    Dict(
         # The box of a horizontal `rainclouds!` sits off its category; it names it as `y` (#601).
         # Its y ticks are labelled by hand, so the tooltip reads the label (#606).
-        "key" => "raincloud_box", "layerId" => "boxplot", "layerKind" => "rects",
+        "key" => "raincloud_box", "layerId" => "boxplot.box", "layerKind" => "rects",
         "selected" => "wash", "circle" => false, "selectedIndex" => 0, "clickIndex" => 1,
         "tip" => "y a", "hoverIndex" => 1, "hoverTip" => "y b", "mode" => "element",
     ),
@@ -1607,7 +1623,24 @@ function build_kind_sweep()
         fig = Figure(size = (480, 260))
         ax = Axis(fig[1, 1]; title = "boxplot, dodged")
         boxplot!(ax, xs, ys; dodge, color = (:steelblue, 0.6), show_outliers = false)
-        masque(fig; selected = Dict(:boxplot => [1]))
+        masque(fig; selected = (boxplot = (box = [1],),))
+    end
+
+    # A box plot's outliers and whiskers are parts of their own (#686). Group 1 is 1:9 and 30,
+    # group 2 is -20, 11:19 and 40: outliers 30, -20 and 40 (rows 10, 11, 21), whiskers 1-3.25,
+    # 7.75-9, 11-12.5 and 17.5-19.
+    boxplot_outliers = let
+        fig = Figure(size = (480, 260))
+        ax = Axis(fig[1, 1]; title = "boxplot, outliers")
+        boxplot!(ax, [fill(1, 10); fill(2, 11)], Float64[1:9; 30; -20; 11:19; 40]; color = (:steelblue, 0.6), markersize = 10)
+        masque(fig; selected = (boxplot = (outliers = [1],),))
+    end
+
+    boxplot_whiskers = let
+        fig = Figure(size = (480, 260))
+        ax = Axis(fig[1, 1]; title = "boxplot, whiskers")
+        boxplot!(ax, [fill(1, 10); fill(2, 11)], Float64[1:9; 30; -20; 11:19; 40]; color = (:steelblue, 0.6), whiskerlinewidth = 2, whiskerwidth = 0.5)
+        masque(fig)
     end
 
     barplot_cat = let
@@ -1631,7 +1664,7 @@ function build_kind_sweep()
         fig = Figure(size = (480, 260))
         ax = Axis(fig[1, 1]; title = "raincloud, horizontal", yticks = (1:2, ["a", "b"]))
         rainclouds!(ax, xs, ys; orientation = :horizontal, color = (:steelblue, 0.6), markersize = 2)
-        masque(fig; selected = Dict(:boxplot => [1]))
+        masque(fig; selected = (boxplot = (box = [1],),))
     end
 
     qq_tip = let
@@ -2380,7 +2413,7 @@ function build_kind_sweep()
     return (;
         scatter, scatter_low, lines, series, segments, heatmap, image, image_rgb, heatmap_labels, barplot, poly, poly_shapes, regions,
         polar, axis_polar, tick_units, scatter_dark, scatter_sizes, scatter_styled, fade_pan, legend_hidden, box_hidden, box_axes, hidden_plot, added_plot, arrows3d, arrows3d_shared, scatterlines3d,
-        scatter3d, scatter3d_data, lines3d, meshscatter3d, wireframe3d, surface3d, surface3d_low, surface_polar, surface_sector, overlap3d, text3d, text, scatter_overlap, text_overlap, poly_overlap, spheres3d, datashader, violin, violin_h, raincloud, boxplot, raincloud_box, qq_tip, barplot_cat, waterfall_total, stairs, arrows2d, band_y, hexbin, scatter_data, scatter_moved, bar_stroke, scatter_dates, hlines, errorbars, spy, ablines, pie, voronoi, triplot, tricontourf, threshold, threshold_default, threshold_colorbar, threshold_colorbar_h, span_axis, span_colorbar, span_colorbar_h, colorbar_owner, roi_bounds, roi_default, threshold_cat, axis_cat, roi, roi_grid, view, view_linked, view_twin, view_twin_linked, view3d, view3d_linked, view_wheel, view_dark, view_data_corner, view_resized, view_nested, legend, series_legend,
+        scatter3d, scatter3d_data, lines3d, meshscatter3d, wireframe3d, surface3d, surface3d_low, surface_polar, surface_sector, overlap3d, text3d, text, scatter_overlap, text_overlap, poly_overlap, spheres3d, datashader, violin, violin_h, raincloud, boxplot, boxplot_outliers, boxplot_whiskers, raincloud_box, qq_tip, barplot_cat, waterfall_total, stairs, arrows2d, band_y, hexbin, scatter_data, scatter_moved, bar_stroke, scatter_dates, hlines, errorbars, spy, ablines, pie, voronoi, triplot, tricontourf, threshold, threshold_default, threshold_colorbar, threshold_colorbar_h, span_axis, span_colorbar, span_colorbar_h, colorbar_owner, roi_bounds, roi_default, threshold_cat, axis_cat, roi, roi_grid, view, view_linked, view_twin, view_twin_linked, view3d, view3d_linked, view_wheel, view_dark, view_data_corner, view_resized, view_nested, legend, series_legend,
         legend_overlap, legend_template, axis, composite, onchange_colorbar, onchange, controls, choices, menu_view, many, many_grid, many_grid_seeded, many_grid_regions, linked_pos, linked_keys, linked_one, marquee, slice_lines, slice_density, slice_auto, slice_gap,
     )
 end

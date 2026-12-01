@@ -157,7 +157,7 @@ don't pass `payloads`, and the id `masque(fig)` gives it.
 | [`Text`](plots/text.md) | `TextInteractable` | `text`, `index`, `x`, `y` | `:text` |
 | [`Stem`](plots/stem.md) | `interactables(p)` | points, and stems as a second layer | `stem.points`, `stem.stems` |
 | [`ScatterLines`](plots/scatterlines.md) | `interactables(p)` | points, and the line as a second layer that only shows its tooltip | `scatterlines.points`, `scatterlines.line` |
-| [`BoxPlot`](plots/boxplot.md) | `interactables(p)` | `x` (`y` when horizontal), `q1`, `median`, `q3` (the box only) | `:boxplot` |
+| [`BoxPlot`](plots/boxplot.md) | `interactables(p)` | boxes with `x` (`y` when horizontal), `q1`, `median`, `q3`; whiskers with `low`, `high`; outliers with `x`, `y`, `row` | `boxplot.box`, `boxplot.whiskers`, `boxplot.outliers` |
 | [`Annotation`](plots/annotation.md) | `interactables(p)` | the text's fields | `:annotation` |
 
 ## Axes, legends, and draggable tools

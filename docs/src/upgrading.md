@@ -6,6 +6,21 @@ break a call. The
 [changelog](https://github.com/jowch/Masque.jl/blob/main/CHANGELOG.md)
 has every change.
 
+## From 0.5 to 0.6
+
+In Masque 0.6, a [`boxplot!`](plots/boxplot.md) responds on its
+whiskers and outliers as well as its boxes, so it has three parts, each
+under the plot's id in the `@bind` value, as a `stem!` has two. Read a
+box click one level deeper, and name the part a list of payloads is for:
+
+| 0.5 | 0.6 |
+|---|---|
+| `sel.boxplot` | `sel.boxplot.box`, and `sel.boxplot.outliers` beside it |
+| `masque(fig; bind = b)`: `pick` is the box's event | `pick.box`, `pick.whiskers`, `pick.outliers` |
+| `interactables(b; payloads = rows)` | `interactables(b; payloads = (box = rows,))` |
+| a raincloud's box: `sel.boxplot`, `payloads = (boxplot = rows,)` | `sel.boxplot.box`, `payloads = (boxplot = (box = rows,),)` |
+| a [`PointInteractable`](@ref) at the outliers' positions | not needed: hovering an outlier shows its value and its `row` |
+
 ## From 0.4 to 0.5
 
 In Masque 0.5, a plot with a [`ViewInteractable`](@ref) no longer takes

@@ -301,9 +301,12 @@ guarantee as `PointInteractable` / `RegionInteractable`).
 surface-specific semantic payload. Band, Density, and Voronoiplot use `(; index)` — the element
 index is already carried by `InteractionEvent.index`, so the payload holds only the domain key.
 Contourf carries `(; low, high)` — the data-value bounds of the filled contour level, read from
-Makie's computed level range. Violin carries `(; x)` — the category position. BoxPlot's box body
-is auto-extracted as `:rects` (un-notched) / `:polygons` (notched) with `(; q1, median, q3)`
-drawn from Makie's computed-stats node. **Principle:** hit geometry comes from rendered shapes
+Makie's computed level range. Violin carries `(; x)` — the category position. BoxPlot is three
+parts (#686): `box`, auto-extracted as `:rects` (un-notched) / `:polygons` (notched) with
+`(; x, q1, median, q3)` drawn from Makie's computed-stats node; `whiskers`, one `:lines` element
+per whisker (its cap joined across a NaN gap) with `(; x, low, high)` read off Makie's whisker
+`LineSegments` (eight points per box); and `outliers`, the `Scatter` child with `(; index, x, y,
+row)`, `row` from Makie's `outlier_indices`. **Principle:** hit geometry comes from rendered shapes
 (the actual plotted polygons or rects after Makie lays them out); payload values come from
 Makie's computed values (not the raw input data).
 
