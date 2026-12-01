@@ -191,6 +191,12 @@ try {
   page.on("pageerror", (err) => consoleLog.push(`pageerror: ${err.message}`));
   const sharedFetched = [];
   page.on("request", (req) => { if (req.url().includes("/embeds/shared/")) sharedFetched.push(req.url()); });
+  // JuliaMono's full files are about 1 MB each; this page needs only the 27 KB Latin ones
+  // (PLAYER_FONT_CSS in docs/export_embeds.jl, the theme's style.css). Pluto's hashed copies count.
+  const fullMono = [];
+  page.on("request", (req) => {
+    if (/JuliaMono-(Regular|Bold|RegularItalic|BoldItalic)(\.[0-9a-f]+)?\.woff2/.test(req.url())) fullMono.push(req.url());
+  });
   page.on("requestfailed", (req) => {
     const u = req.url();
     if (!u.includes("jsdelivr") && !u.includes("frontend-dist")) return;
@@ -220,6 +226,12 @@ try {
     if (src) el.src = src;
   });
   const frame = await waitMounted(iframe);
+
+  await frame.evaluate(() => document.fonts.ready);
+  await page.evaluate(() => document.fonts.ready);
+  if (fullMono.length) {
+    throw new Error(`the page loaded JuliaMono's full files instead of the Latin ones: ${fullMono.join(", ")}`);
+  }
 
   const mountType = await frame.evaluate(() => typeof window.Masque.mount);
   if (mountType !== "function") {
