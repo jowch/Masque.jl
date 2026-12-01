@@ -115,7 +115,7 @@ makedocs(;
         repo = "github.com/jowch/Masque.jl",
         devbranch = "main",
         devurl = "dev",
-        deploy_url = "jowch.github.io/Masque.jl",
+        deploy_url = "https://jowch.github.io/Masque.jl",
     ),
     pages = [
         "Home" => "index.md",
