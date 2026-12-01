@@ -18,12 +18,14 @@ end
 ```
 
 ```julia
-@bind w masque(fig, (pts = interactables(sc; select = :many),);
+@bind w masque(
+    fig,
+    (pts = interactables(sc; select = :many),);
     onchange = state -> begin
         picked = [e.index for e in state.pts]
         if length(picked) >= 2
             x, y = xs[picked], ys[picked]
-            # The straight line closest to the picked points
+            # The straight line closest to the selected points
             mx, my = sum(x) / length(x), sum(y) / length(y)
             slope = sum((x .- mx) .* (y .- my)) / sum((x .- mx) .^ 2)
             update!(fitline, [1.0, 8.0], my .+ slope .* ([1.0, 8.0] .- mx))

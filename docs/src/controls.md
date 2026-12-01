@@ -51,7 +51,7 @@ In a static HTML export the controls still set the `@bind` value; only
 
 ## Radio buttons and checkbox lists
 
-Makie has no radio buttons or list of labelled checkboxes, so Masque
+Makie has no radio buttons or list of labeled checkboxes, so Masque
 adds two blocks of its own. Each lays out one button and label per
 option, and is one field in `masque`:
 

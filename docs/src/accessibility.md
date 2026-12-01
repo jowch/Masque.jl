@@ -42,7 +42,7 @@ A legend entry shows no tooltip, on hover or on focus, unless you pass a
 template.
 
 While the plot has focus and no mark is highlighted, as on a heatmap,
-a grey outline shows just inside it. Clicking a plot focuses it without
+a gray outline shows just inside it. Clicking a plot focuses it without
 drawing the outline.
 
 The keyboard reaches points, bars and other rectangles, polygons, line

@@ -33,8 +33,9 @@ end
 @bind pick masque(fig, pan; bind = s)
 ```
 
-Drag the plot to pan. To zoom around the pointer, hold Ctrl (Cmd on a
-Mac) while you scroll; a trackpad pinch zooms too.
+Drag the plot to pan, with the left or the middle mouse button. To
+zoom around the pointer, hold Ctrl (Cmd on a Mac) while you scroll; a
+trackpad pinch zooms too.
 A plain scroll over the plot scrolls the page and shows a short hint in
 the corner of the figure saying how to zoom. While the view moves, that
 corner shows the axis limits. The axis frame stays in place while the
