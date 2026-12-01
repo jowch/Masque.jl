@@ -359,6 +359,16 @@ page offline, use `backend = :cairo`. For what works outside Pluto, see
 carry a selection through a rebuild, see
 [Keep a selection when the figure rebuilds](@ref).
 
+### The axis shrinks when you add a control
+
+**Cause:** some controls, such as a `Toggle`, a `RadioGroup` or a `Menu`
+beside the axis, set the size of their row and column to their own, so
+the axis shrinks to fit them.
+
+**Fix:** pass `tellwidth = false` to a control below the axis, or
+`tellheight = false` to one beside it, as
+[Keep the axis at full size](@ref widgets-tell-size) shows.
+
 ### A plot added after `masque` doesn't show
 
 **Cause:** you can add a plot to the figure after `masque`, further down the same
