@@ -9,7 +9,6 @@
 // tooltip's theme, 24 CSS px tall (44 under `any-pointer: coarse`), idle at 60%.
 
 import { clearPicks, isApplePlatform } from "./bond"
-import { maskCount } from "./gridmask"
 import { stepPicks } from "./history"
 import { MOTION_MS } from "./state"
 import type { OverlayCtx, OverlayState } from "./state"
@@ -69,7 +68,7 @@ export function holdsPicks(state: OverlayState, t: ClearTarget): boolean {
     for (const f of t.fields) {
         const s = state.sel_.get(f)
         if (!s) continue
-        if (s.mask_ ? maskCount(s.mask_) > 0 : (s.items_?.length ?? 0) > 0) return true
+        if (s.mask_ ? s.mask_.some((c) => c === 1) : (s.items_?.length ?? 0) > 0) return true
     }
     return t.groups.some((g) => (state.sel_.get(g)?.rows_?.length ?? 0) > 0)
 }
@@ -124,7 +123,8 @@ export const CLEAR_STYLE = `
        background: var(--masque-tip-bg-resolved); color: var(--masque-tip-color-resolved);
        border: 1px solid var(--masque-tip-border-resolved); border-radius: var(--masque-tip-radius, 4px);
        box-shadow: var(--masque-tip-shadow, 0 2px 4px rgba(0,0,0,0.12), 0 8px 16px rgba(0,0,0,0.08));
-       transition: opacity ${MOTION_MS}ms ease-out; touch-action: manipulation; }
+       transition: opacity ${MOTION_MS}ms ease-out; touch-action: manipulation;
+       -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .masque-clr[hidden] { display: none; }
 .masque-clr.show { opacity: ${VB_IDLE_OPACITY}; pointer-events: auto; }
 .masque-clr.show:hover, .masque-clr.show.full { opacity: 1; }
@@ -196,9 +196,11 @@ export function buildClearButtons(
             b.el.classList.toggle("full", undo || focused || touched === b.t.key)
             b.el.classList.toggle("undo", undo)
             const text = undo ? "Undo" : "Clear"
-            if (b.btn.textContent !== text) b.btn.textContent = text
-            b.btn.setAttribute("aria-label", undo ? "Undo clear" : "Clear selection")
-            b.btn.title = undo ? `Undo (${undoLabel})` : "Clear selection (Esc)"
+            if (b.el.dataset.label === text) continue
+            b.btn.textContent = text
+            b.el.dataset.label = text
+            b.btn.setAttribute("aria-label", undo ? "Undo clear" : "Clear this plot's selection")
+            b.btn.title = undo ? `Undo (${undoLabel})` : "Clear this plot's selection (Esc clears the whole figure)"
         }
     }
 
@@ -210,8 +212,12 @@ export function buildClearButtons(
             return
         }
         endUndo()
-        if (clearPicks(ctx, state, b.t.axes, true)) {
-            undoStep = state.undo_[state.undo_.length - 1] ?? null
+        const steps = state.undo_.length
+        const top = state.undo_[steps - 1]
+        // Undo only a step this clear recorded: a clear that recorded none (or a history at its
+        // cap that dropped its oldest) must not make Undo pop an older, unrelated step.
+        if (clearPicks(ctx, state, b.t.axes, true) && state.undo_.length > 0 && state.undo_[state.undo_.length - 1] !== top) {
+            undoStep = state.undo_[state.undo_.length - 1]
             undoKey = undoStep ? b.t.key : null
             if (undoStep) undoTimer = setTimeout(() => { endUndo(); paint() }, UNDO_MS)
         }
@@ -257,11 +263,20 @@ export function buildClearButtons(
 
     const owns = (target: EventTarget | null) => [...boxes.values()].some((b) => target instanceof Node && b.el.contains(target))
 
+    // Placement scores the data under each corner, so it reruns only when what it reads changed:
+    // the size, the pointer kind, the plots and covers, where the view buttons sit, and whether
+    // a view has moved. A resize tick or a frame that changes none of these keeps the button put.
+    let lastKey = ""
     const layout = () => {
         const m = ctx.manifest_
         const k = pxPerCss()
         const coarse = coarseQuery?.matches === true
         const targets = clearTargets(m)
+        const key = JSON.stringify([k, coarse, m.width, m.height, m.occluders ?? null, moved(),
+            targets.map((t) => [t.key, t.rect, t.fields, t.groups, stackOf(t.rect)]),
+            Object.values(m.transforms).map((t) => t.viewport)])
+        if (key === lastKey) { paint(); return }
+        lastKey = key
         const keep = new Set(targets.map((t) => t.key))
         for (const [key, b] of boxes) if (!keep.has(key)) { b.el.remove(); boxes.delete(key) }
         if (undoKey !== null && !keep.has(undoKey)) endUndo()
@@ -323,7 +338,13 @@ export function buildClearButtons(
     const onFocusOut = (e: Event) => {
         if (e.target === ctx.surface_ && focused) { focused = false; paint() }
     }
-    const onKey = () => { if (!focused && ctx.shadowRoot_.activeElement === ctx.surface_) { focused = true; paint() } }
+    // mount.ts's keydown runs first and keeps pointer-focus for a modifier held for Cmd/Ctrl-click
+    // and for a Cmd/Ctrl/Alt chord (an undo after a click): neither is keyboard use.
+    const onKey = () => {
+        if (focused || ctx.shadowRoot_.activeElement !== ctx.surface_ || ctx.surface_.classList.contains("pointer-focus")) return
+        focused = true
+        paint()
+    }
     shadow.addEventListener("focusin", onFocusIn)
     shadow.addEventListener("focusout", onFocusOut)
     ctx.surface_.addEventListener("keydown", onKey)

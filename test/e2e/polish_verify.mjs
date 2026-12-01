@@ -1439,9 +1439,7 @@ try {
     passed.push("view3d/pan-handle-look");
   }
 
-
-  const IDLE = 0.6; // VB_IDLE_OPACITY in frontend/src/viewbuttons.ts
-  const IDLE_CLR = IDLE;
+  const IDLE = 0.6; // VB_IDLE_OPACITY in frontend/src/viewbuttons.ts, and the Clear button's
   // The Clear button (#681) on the `many` case: the box's state and its button's middle, and
   // the client px of the case's marks. `marks` reads the circles layer from the case's coords.
   const clrOf = (k) => page.evaluate((k) => {
@@ -1488,10 +1486,10 @@ try {
     await page.mouse.click(marks[0].x, marks[0].y);
     await page.mouse.click(marks[2].x, marks[2].y);
     await page.mouse.move(mid.x, mid.y + 2);
-    c = await untilClr(async () => { const v = await clrOf(k); return v.show && v.picks === 2 && Math.abs(v.opacity - IDLE_CLR) < 0.01 ? v : null; });
+    c = await untilClr(async () => { const v = await clrOf(k); return v.show && v.picks === 2 && Math.abs(v.opacity - IDLE) < 0.01 ? v : null; });
     const st = await clrOf(k);
     const fail = (m) => { throw new Error(`many-clear-button: ${m} (${JSON.stringify(st)})`); };
-    if (!c) fail(`two picks and the pointer on the plot did not show it at the idle ${IDLE_CLR}`);
+    if (!c) fail(`two picks and the pointer on the plot did not show it at the idle ${IDLE}`);
     if (st.text !== "Clear") fail("does not read Clear");
     if (st.bg !== st.tipBg || st.color !== st.tipColor || st.border !== st.tipBorder) fail("colours are not the tooltip's");
     if (st.radius !== "4px") fail("radius is not 4 px");
@@ -1504,6 +1502,50 @@ try {
     if (!(await untilClr(async () => (await clrOf(k)).picks === 0))) fail("Escape after Undo did not clear");
     await page.mouse.move(1, 1);
     passed.push("many/clear-button-look", "many/clear-button-press", "many/clear-button-undo");
+  }
+  // #681 beside the view buttons: on `marquee` (view buttons on the right axis, a legend in the
+  // left axis's top-right corner) each axis's Clear button stays inside its axis, clear of the
+  // view buttons and the legend, and the right one sits level with the stack's top, PAN_GAP (4 px)
+  // to its left.
+  {
+    const k = "marquee";
+    await marksOf(k); // scrolls the case into view
+    const marks = await page.evaluate((k) => {
+      const span = document.querySelector(`#coords_${k}`);
+      const host = [...document.querySelectorAll(".ip-host")].filter((h) => (h.compareDocumentPosition(span) & Node.DOCUMENT_POSITION_FOLLOWING)).at(-1);
+      let sr = null; host.querySelectorAll("*").forEach((el) => { if (el.shadowRoot) sr = el.shadowRoot; });
+      const b = host.querySelector("img, canvas").getBoundingClientRect();
+      const s = b.width / sr.querySelector("svg.masque-plain").viewBox.baseVal.width;
+      const ls = JSON.parse(span.textContent);
+      return ls.filter((l) => l.kind === "circles").map((l) => ({ axis: l.axis, x: b.left + l.geometry[0] * s, y: b.top + l.geometry[1] * s, vp: ls.find((v) => v.kind === "view")?.axis }));
+    }, k);
+    const look = () => page.evaluate((k) => {
+      const span = document.querySelector(`#coords_${k}`);
+      const host = [...document.querySelectorAll(".ip-host")].filter((h) => (h.compareDocumentPosition(span) & Node.DOCUMENT_POSITION_FOLLOWING)).at(-1);
+      let sr = null; host.querySelectorAll("*").forEach((el) => { if (el.shadowRoot) sr = el.shadowRoot; });
+      const r = (el) => { const q = el.getBoundingClientRect(); return { x: q.left, y: q.top, w: q.width, h: q.height }; };
+      const vb = sr.querySelector(".masque-vb");
+      return { clr: [...sr.querySelectorAll(".masque-clr")].map((e) => ({ axis: e.dataset.axis, corner: e.dataset.corner, show: e.classList.contains("show"), ...r(e) })), vb: vb ? r(vb) : null };
+    }, k);
+    const overlap = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+    const fail = (m, st) => { throw new Error(`marquee-clear-placement: ${m} (${JSON.stringify(st)})`); };
+    for (const p of marks) {
+      await page.mouse.click(p.x, p.y);
+      await page.mouse.move(p.x + 3, p.y - 30);
+      const st = await untilClr(async () => { const v = await look(); return v.clr.find((c) => c.axis === p.axis)?.show ? v : null; });
+      if (!st) fail(`no Clear button showed on ${p.axis} after a pick`, await look());
+      const c = st.clr.find((x) => x.axis === p.axis);
+      if (st.vb && overlap(c, st.vb)) fail(`${p.axis}'s button overlaps the view buttons`, st);
+      // The left axis's legend holds its top-right corner.
+      if (p.axis !== p.vp && c.corner === "tr") fail(`${p.axis}'s button took the legend's corner`, st);
+      if (p.axis === p.vp && st.vb) {
+        if (Math.abs(c.y - st.vb.y) > 1) fail("not level with the stack's top", st);
+        if (Math.abs(st.vb.x - (c.x + c.w) - 4) > 1.5) fail("not PAN_GAP to the stack's left", st);
+      }
+      await page.keyboard.press("Escape");
+    }
+    await page.mouse.move(1, 1);
+    passed.push("marquee/clear-button-beside-view-buttons");
   }
 
   // #525: the corner view buttons' look. Before the touch checks: CDP touch emulation leaves
@@ -2026,7 +2068,8 @@ try {
       await tapAt(marks[2].x, marks[2].y);
       const c = await untilClr(async () => { const v = await clrOf(k); return v.show && v.full && v.picks === 2 ? v : null; });
       if (!c) throw new Error(`touch/clear-button-shows: ${JSON.stringify(await clrOf(k))}`);
-      if (c.coarse && c.h !== 44) throw new Error(`touch/clear-button-size: ${c.h} px tall under a coarse pointer, want 44`);
+      if (!c.coarse) throw new Error("touch/clear-button-size: touch emulation did not make the pointer coarse, so the 44 px size went unchecked");
+      if (c.h !== 44) throw new Error(`touch/clear-button-size: ${c.h} px tall under a coarse pointer, want 44`);
       await tapAt(c.x, c.y);
       if (!(await untilClr(async () => { const v = await clrOf(k); return v.picks === 0 && v.text === "Undo" ? v : null; }))) throw new Error(`touch/clear-button-clears: ${JSON.stringify(await clrOf(k))}`);
       const u = await clrOf(k);

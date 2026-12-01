@@ -241,6 +241,28 @@ describe("the Clear button on a widget", () => {
         expect(box!.classList.contains("show")).toBe(false)
     })
 
+    it("a modifier held for Cmd/Ctrl-click, or Cmd/Ctrl+Z after a click, is not keyboard use", () => {
+        const { surface, box, click } = setup(manifestOf())
+        click(50, 50)
+        // As a press on the plot leaves it: focused, marked as a pointer's focus.
+        surface.classList.add("pointer-focus")
+        surface.focus()
+        const key = (k: string, extra: KeyboardEventInit = {}) =>
+            surface.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true, ...extra }))
+        for (const k of ["Meta", "Control", "Shift"]) key(k)
+        expect(box!.classList.contains("show")).toBe(false)
+        key("z", { metaKey: true })
+        key("z", { ctrlKey: true })
+        expect(box!.classList.contains("show")).toBe(false)
+        // Ctrl+Z undid the pick (off a Mac); pick again for the plain key below.
+        click(50, 50)
+        expect(box!.classList.contains("show")).toBe(false)
+        // A plain key is keyboard use: the button shows at full strength.
+        key("ArrowRight")
+        expect(box!.classList.contains("show")).toBe(true)
+        expect(box!.classList.contains("full")).toBe(true)
+    })
+
     it("works without a live channel, as Escape does", () => {
         const { surface, btn, click, picks } = setup(manifestOf(), false)
         click(50, 50)
