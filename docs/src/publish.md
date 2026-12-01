@@ -97,6 +97,27 @@ need a running Pluto notebook. A display that doesn't run the page's
 scripts shows the plain CairoMakie figure, or an empty box for
 WGLMakie.
 
+### DocumenterVitepress
+
+A site built with DocumenterVitepress, like this one, keeps the hover
+on CairoMakie widgets with nothing to set up. A reader with scripts
+off sees the figures, and the widgets keep working as the reader moves
+between pages.
+
+A site with a strict content security policy blocks the code each
+widget carries. Load Masque's loader once in the page head instead, in
+`docs/src/.vitepress/config.mts`:
+
+```ts
+head: [
+  ["script", { src: "https://cdn.jsdelivr.net/gh/jowch/Masque.jl@v0.5.6/assets/masque-loader.js" }],
+],
+```
+
+The policy then needs to allow scripts from `cdn.jsdelivr.net`. The
+loader works with any Masque version, and each widget still loads the
+overlay script of the Masque that built it.
+
 ## Show a widget to tools without a browser
 
 A tool that reads a notebook without a browser, such as an AI agent,

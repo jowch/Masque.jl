@@ -1695,9 +1695,12 @@ _hosts_overlay(io) = APD.is_supported_by_display(io, APD.Display.published_to_js
 _js_literal(io::IO, ::Union{Nothing, Missing}) = print(io, "null")
 _js_literal(io::IO, x::Bool) = print(io, x ? "true" : "false")
 _js_literal(io::IO, x::Integer) = print(io, x)
+# With `:masque_json => true` the output is JSON instead, for a widget that carries its
+# manifest in an attribute: NaN and ±Infinity become the strings `masque-loader.js` revives.
 function _js_literal(io::IO, x::AbstractFloat)
-    isnan(x) && return print(io, "NaN")
-    isinf(x) && return print(io, x > 0 ? "Infinity" : "-Infinity")
+    json = get(io, :masque_json, false)::Bool
+    isnan(x) && return json ? _js_literal(io, "\0NaN") : print(io, "NaN")
+    isinf(x) && return json ? _js_literal(io, x > 0 ? "\0Inf" : "\0-Inf") : print(io, x > 0 ? "Infinity" : "-Infinity")
     # Float32's shortest form ("0.1f0") keeps the payload as small as Pluto's; `f` → `e`
     # makes it a JS number.
     x isa Union{Float16, Float32} && return print(io, replace(string(Float32(x)), 'f' => 'e'))
@@ -1777,7 +1780,29 @@ _standalone_boot(::Nothing) = HypertextLiteral.JavaScript(
     _OVERLAY_JS[] * "\nconst load = Promise.resolve(window.Masque);\n"
 )
 
+# The script-free form (#668), for a site that only server-renders HTML without scripts
+# (DocumenterVitepress): the manifest and where to get the overlay script sit in attributes,
+# and the `<img>`'s `onload` runs `masque-loader.js`, which mounts every such widget on the
+# page. A site can load that file in `<head>` instead, which is all a strict content security
+# policy allows.
+function _script_free_html(w::MasqueWidget)
+    manifest = sprint(_js_literal, w.manifest; context = :masque_json => true)
+    cdn = _OVERLAY_CDN[]
+    overlay = cdn === nothing ?
+        (; data_masque_code = _OVERLAY_JS[], data_masque_key = string(hash(_OVERLAY_JS[]); base = 36)) :
+        (; data_masque_src = cdn.url, data_masque_integrity = cdn.integrity)
+    onload = "if(!window.__masqueMount){" * _LOADER_JS[] * "}window.__masqueMount(this.parentElement)"
+    return @htl(
+        """
+        <div class="ip-host" data-masque-manifest=$(manifest) $(overlay) style="position:relative; display:inline-block; width:100%; max-width:$(w.display_css)px;">
+          <img src="data:image/png;base64,$(w.b64)" style="display:block; width:100%; height:auto;" draggable="false" onload=$(onload)>
+        </div>
+        """
+    )
+end
+
 function _standalone_html(w::MasqueWidget)
+    _SCRIPT_FREE_HTML[] && return _script_free_html(w)
     boot = _standalone_boot(_OVERLAY_CDN[])
     manifest = HypertextLiteral.JavaScript(sprint(_js_literal, w.manifest))
     id = _standalone_id()

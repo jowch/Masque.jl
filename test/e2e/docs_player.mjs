@@ -674,11 +674,11 @@ try {
     });
     const host = page.locator(".ip-host").first();
     await host.scrollIntoViewIfNeeded();
-    // The manifest is inlined into the mount call; read the scatter's first point from it.
+    // The DocumenterVitepress extension writes the widget without a script (#668): the
+    // manifest is JSON in an attribute. Read the scatter's first point from it.
     const pt = await host.evaluate((h) => {
-      const src = h.querySelector("script").textContent;
-      const m = src.match(/mount\(img, (.*), new Promise/s);
-      const man = JSON.parse(m[1]);
+      if (h.querySelector("script")) throw new Error("the CairoMakie widget has a <script>");
+      const man = JSON.parse(h.dataset.masqueManifest);
       const layer = man.layers.find((l) => l.id === "scatter");
       const r = h.querySelector("img").getBoundingClientRect();
       const s = r.width / man.width;
@@ -701,25 +701,14 @@ try {
     if (errs.length) throw new Error(`@example widgets logged errors: ${errs.join(" | ")}`);
     console.log(`E2E OK [docs @example] — 3 widgets mounted without Pluto (one WGLMakie), hover tooltip ${JSON.stringify(tip)}`);
 
-    // The classic Jupyter Notebook inserts output HTML inertly and runs each script from
-    // `<head>` (jQuery's globalEval). The widget must still find its own host and mount.
-    const headMounted = await page.evaluate(async () => {
-      const src = document.querySelector(".ip-host");
-      const html = src.outerHTML.split(src.id).join("masque-headcopy");
-      const box = document.createElement("div");
-      document.body.appendChild(box);
-      box.innerHTML = html;
-      for (const old of box.querySelectorAll("script")) {
-        const s = document.createElement("script");
-        s.text = old.textContent;
-        document.head.appendChild(s).remove();
-      }
-      await new Promise((r) => requestAnimationFrame(r));
-      const host = document.getElementById("masque-headcopy");
-      return [...host.querySelectorAll("*")].some((el) => el.shadowRoot?.querySelector(".surface"));
-    });
-    if (!headMounted) throw new Error("@example widget: a script run from <head> did not mount its host");
-    console.log("E2E OK [docs @example] — a script run from <head>, as in the classic Jupyter Notebook, mounts its host");
+    // Each CairoMakie widget mounts once, and the overlay script loads once for the page.
+    const once = await page.evaluate(() => ({
+      surfaces: [...document.querySelectorAll(".ip-host")].slice(0, 2).map((h) =>
+        [...h.querySelectorAll("*")].filter((el) => el.shadowRoot?.querySelector(".surface")).length),
+      loads: Object.keys(window.__masqueLoads || {}).length,
+    }));
+    if (once.surfaces.some((n) => n !== 1) || once.loads !== 1) throw new Error(`@example widgets: overlays per widget ${JSON.stringify(once.surfaces)}, overlay loads ${once.loads}`);
+    console.log("E2E OK [docs @example] — each widget mounts once, from one load of the overlay script");
 
     // With scripts off, the same page shows each widget's plain figure.
     const noJs = await browser.newContext({ javaScriptEnabled: false });
@@ -729,6 +718,26 @@ try {
     await noJs.close();
     if (widths.length !== 2 || !widths.every((w) => w > 0)) throw new Error(`@example widgets with scripts off: image widths ${JSON.stringify(widths)}`);
     console.log("E2E OK [docs @example] — with scripts off, both widgets show their figure");
+
+    // Reached by the site's own navigation, the page mounts its widgets again (#668).
+    await page.goto(`http://127.0.0.1:${server.address().port}${base}`, { waitUntil: "load" });
+    await page.locator(`a[href*="publish"]:visible`).first().click();
+    await page.waitForFunction(() => {
+      const hosts = [...document.querySelectorAll(".ip-host")].slice(0, 2);
+      return hosts.length === 2 && hosts.every((h) => [...h.querySelectorAll("*")].some((el) => el.shadowRoot?.querySelector(".surface")));
+    }, null, { timeout: 30000 }).catch(() => {
+      throw new Error(`@example widgets: after navigating to the page, the CairoMakie widgets did not mount (${page.url()})`);
+    });
+    console.log("E2E OK [docs @example] — reached by the site's navigation, both widgets mount");
+
+    // Leaving the page by the site's navigation takes those overlays down (#668).
+    await page.evaluate(() => { window.__masqueLeft = [...document.querySelectorAll(".ip-host")].slice(0, 2); });
+    await page.locator(`.VPNavBarTitle a:visible`).first().click();
+    await page.waitForFunction(() => window.__masqueLeft.every((h) => h.masqueDead), null, { timeout: 10000 }).catch(async () => {
+      const st = await page.evaluate(() => ({ url: location.href, dead: window.__masqueLeft.map((h) => !!h.masqueDead), left: !!window.__masqueLeft }));
+      throw new Error(`@example widgets: after leaving the page by its navigation, overlays still up ${JSON.stringify(st)}`);
+    });
+    console.log("E2E OK [docs @example] — leaving the page by the site's navigation takes its overlays down");
   }
 
   // The page stays where the reader is while its players load. A `#segment=` address once
