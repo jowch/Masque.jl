@@ -71,10 +71,27 @@ it was. [Sliders, toggles and menus](@ref) lists the controls you can use.
 
 Some controls set the height of their row and the width of their column
 to their own size, as other Makie blocks do: a `Toggle`, a `RadioGroup`,
-a `CheckboxGroup`, or a `Menu` beside the axis. The axis in that row or
-column then shrinks to fit the control. Pass `tellwidth = false` to a
-control below the axis and `tellheight = false` to one beside it, and
-the axis keeps its size.
+a `CheckboxGroup`, a `Menu` beside the axis, and any control you give a
+fixed `width` or `height`. The axis in that row or column then shrinks to
+the size of the control. Pass `tellwidth = false` to a control below the
+axis and `tellheight = false` to one beside it:
+
+```julia
+class = Menu(
+    fig[2, 1];
+    options = ["good", "bad", "unsure"],
+    width = 160,
+    tellwidth = false,
+)
+scale = RadioGroup(
+    fig[1, 2];
+    options = ["linear", "log"],
+    tellheight = false,
+)
+```
+
+The axis then keeps its full size, and each control sits centered next
+to it.
 [Makie's layout tutorial](https://docs.makie.org/stable/tutorials/layout-tutorial)
 explains both keywords.
 
