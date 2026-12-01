@@ -68,6 +68,13 @@ end
     only(L for L in brushed["layers"] if L["id"] == "cells")["brush"] = "grid"
     @test !any(v -> v["layer"] == "cells", discrete_states(brushed))
 
+    # A `select = :many` layer posts every pick it holds, so its clicks aren't listed.
+    many = deepcopy(man)
+    for L in many["layers"]
+        L["id"] in ("pts", "legend", "cells", "sr") && (L["many"] = true)
+    end
+    @test isempty(discrete_states(many))
+
     # Sub-pixel cells ship no `values`: the clicks cannot be listed, so the notebook must change.
     sampled = Dict{String, Any}(
         "layers" => Any[
@@ -578,7 +585,7 @@ end
         "marks_bars", "legend_lines", "roi_table",
         "tooltips_stars", "tooltips_stars_default", "tooltips_stars_dark", "grids_heatmap", "readouts_axis",
         "custom_regions", "custom_type", "recipes_dumbbell", "linked_legend_wash",
-        "selection_start", "slice_spectra", "widgets_value", "explore_3d",
+        "selection_start", "selection_outlines", "slice_spectra", "widgets_value", "explore_3d",
         "linked_city", "linked_rows", "marks_lines", "controls_values", "grids_labels", "grids_edges", "home_try",
     ]
     for name in guides
