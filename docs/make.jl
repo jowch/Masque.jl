@@ -247,15 +247,15 @@ makedocs(;
 
 # The site used to be Documenter's, at `page/` URLs: links to it are out there (the README's
 # and General's history, posts, search results). Vitepress serves `page.html` at `page`, so give
-# each old URL a page that sends the reader on. A page that has a folder of its own
-# (`gallery`, `plots`) gets none: GitHub Pages might then serve the folder at `gallery`, and the
-# redirect would loop.
+# each old URL a page that sends the reader on. That includes pages with a folder of their
+# own (`gallery`, `plots`): GitHub Pages serves `gallery.html` at `gallery` even when a `gallery/`
+# folder exists, so the stub at `gallery/index.html` answers only `gallery/` and can't loop.
 for site in filter(d -> all(isdigit, d), readdir(DOCS_BUILD)), (dir, _, files) in walkdir(joinpath(DOCS_BUILD, site))
     occursin("embeds", relpath(dir, joinpath(DOCS_BUILD, site))) && continue
     for file in files
         (endswith(file, ".html") && file ∉ ("index.html", "404.html")) || continue
         name = file[1:(end - 5)]
-        ispath(joinpath(dir, name)) && continue
+        isfile(joinpath(dir, name, "index.html")) && continue
         mkpath(joinpath(dir, name))
         write(
             joinpath(dir, name, "index.html"),

@@ -64,6 +64,42 @@ jobs:
             ${{ runner.temp }}/heights.json
           key: docs-build-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: docs-build-
+      # DocumenterVitepress decides whether a tag also writes `stable` and its `vX.Y` alias from
+      # `git tag`, so a tag build needs the other tags: without them every tag counts as the
+      # newest, and a backport tagged after a newer minor would take over `stable`.
+      - name: Fetch tags (tag builds)
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: git fetch --depth=1 --force origin '+refs/tags/*:refs/tags/*'
+      # Documenter left `stable` and each `vX.Y` on gh-pages as symlinks to a version folder.
+      # DocumenterVitepress writes real folders there and stops at a symlink, so a tag build first
+      # replaces the two it will write with copies of what they point to. The site keeps serving
+      # the old pages at those URLs until the build below overwrites them.
+      - name: Turn version symlinks into folders (tag builds)
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          minor=$(echo "$TAG" | sed -E 's/^(v[0-9]+\.[0-9]+).*/\1/')
+          pages="$RUNNER_TEMP/gh-pages"
+          git fetch --depth=1 origin gh-pages
+          git worktree add --detach "$pages" FETCH_HEAD
+          cd "$pages"
+          changed=""
+          for name in stable "$minor"; do
+            [ -L "$name" ] || continue
+            target=$(readlink "$name")
+            git rm -q "$name"
+            cp -R "$target" "$name"
+            git add "$name"
+            changed="$changed $name"
+          done
+          if [ -n "$changed" ]; then
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -q -m "Replace the$changed symlinks with folders for DocumenterVitepress"
+            git push origin HEAD:gh-pages
+          fi
+          cd "$GITHUB_WORKSPACE"
+          git worktree remove --force "$pages"
       - name: Build and deploy
         run: julia --color=yes --project=docs docs/make.jl
         env:

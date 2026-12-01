@@ -187,7 +187,7 @@ try {
   // creates .ip-host. Same context the live Pluto click test uses.
   const context = await browser.newContext({ locale: "en-US", timezoneId: "UTC" });
   const page = await context.newPage();
-  page.on("console", (msg) => consoleLog.push(`${msg.type()}: ${msg.text()}`));
+  page.on("console", (msg) => consoleLog.push(`${msg.type()}: ${msg.text()}${msg.type() === "error" ? ` (at ${msg.location().url || "?"})` : ""}`));
   page.on("pageerror", (err) => consoleLog.push(`pageerror: ${err.message}`));
   const sharedFetched = [];
   page.on("request", (req) => { if (req.url().includes("/embeds/shared/")) sharedFetched.push(req.url()); });
@@ -762,6 +762,38 @@ try {
   if (settle.scrolls.length) throw new Error(`the page scrolled itself while its players loaded: ${settle.scrolls.join(", ")}`);
   if (settle.shift > 0.1) throw new Error(`the page moved by ${settle.shift.toFixed(3)} (layout shift) while its players loaded`);
   console.log(`E2E OK [docs layout] — the page stays put while its players load (layout shift ${settle.shift.toFixed(3)})`);
+
+  // A click from the home page loads the next page without a page load, so its players
+  // and clips must start without DOMContentLoaded: the player mounts and draws, and the
+  // autoplay clip plays.
+  const nav = await browser.newContext({ locale: "en-US", timezoneId: "UTC", viewport: { width: 1280, height: 860 } });
+  const page5 = await nav.newPage();
+  await page5.route(PLUTO_FRONTEND, async (route) => {
+    const file = localPlutoAsset(route.request().url());
+    if (file) await route.fulfill({ path: file });
+    else await route.continue();
+  });
+  await page5.goto(`http://127.0.0.1:${server.address().port}${base}`, { waitUntil: "load" });
+  await page5.evaluate(() => { window.masqueNoReload = true; });
+  await page5.locator(".VPFeature", { hasText: "Picks as a variable" }).first().click();
+  await page5.waitForURL(/\/selection/);
+  await page5.locator("iframe[data-masque-embed]").first().evaluate((el) => el.scrollIntoView({ block: "center" }));
+  await page5.waitForFunction(() => {
+    const f = document.querySelector("iframe[data-masque-embed]");
+    const d = f && f.contentDocument;
+    return d && d.querySelector("pluto-notebook pluto-cell");
+  }, null, { timeout: 30000 }).catch(() => {
+    throw new Error("after a click from the home page, the selection page's player never drew");
+  });
+  await page5.locator("video").first().evaluate((el) => el.scrollIntoView({ block: "center" }));
+  const clip = await page5.waitForFunction(() => {
+    const v = document.querySelector("video");
+    return v && !v.paused && v.currentTime > 0 && { src: v.currentSrc, reload: !window.masqueNoReload };
+  }, null, { timeout: 15000 }).then((h) => h.jsonValue()).catch(() => null);
+  await nav.close();
+  if (!clip) throw new Error("after a click from the home page, the selection page's clip did not play");
+  if (clip.reload) throw new Error("the click from the home page reloaded the page instead of navigating in place");
+  console.log("E2E OK [docs navigation] — after a click from the home page, the next page's player drew and its clip played, with no page load");
 
   // Pluto's frontend unreachable: the iframe never draws a cell, so the page hides it and
   // opens the text twin, whose code, idle figure, and readout need no CDN.
