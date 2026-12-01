@@ -205,13 +205,62 @@ function pluto_theme_css()
     return light * "\n" * dark
 end
 
+# JuliaMono for the players' code and text. Pluto 1.0 declares JuliaMono's small Latin files
+# first and its full 1 MB Regular, Bold and Italic files after them with no character range, so
+# the full files load for any text: about 3 MB per page. Here the full faces come first and the
+# Latin faces (27 KB) last, with the characters those files hold, so a full file loads only for
+# a character outside them. A family of our own leaves Pluto's faces unused, and
+# `--custom-code-font-stack` beats the `JuliaMono` that Pluto's frontend sets on the notebook.
+# Italic is drawn from the regular face. The line-number dot is the Latin file's U+00B7 instead
+# of U+22C5, which only the full file has. The site theme (`docs/src/.vitepress/theme/style.css`)
+# uses the same files and range, so a reader downloads each file once.
+const JULIAMONO_URL = "https://cdn.jsdelivr.net/gh/cormullion/juliamono@0.062/webfonts/"
+# The characters in JuliaMono-RegularLatin.woff2 and JuliaMono-BoldLatin.woff2 (0.062).
+const JULIAMONO_LATIN_RANGE = "U+0020-007E, U+00A0-00A3, U+00A5-00AC, U+00AE-00B4, U+00B6-00FF, U+0101, U+0103, U+0105, U+0107, U+010B, U+010D, U+010F, U+0111, U+0113, U+0117, U+0119, U+011B, U+011F, U+0121, U+0123, U+0127, U+012B, U+012F, U+0131, U+0137, U+013A, U+013C, U+013E, U+0141-0142, U+0144, U+0146, U+0148, U+014B, U+014D, U+0151-0153, U+0155, U+0157, U+0159, U+015B, U+015F-0161, U+0163, U+0165, U+0167, U+016B, U+016F, U+0171, U+0173, U+0175, U+0177-0178, U+017A, U+017C-017E, U+0192, U+0219, U+021B, U+02C6-02C7, U+02D8-02DD, U+0300-0304, U+0306-0308, U+030A-030C, U+0312, U+0326-0328, U+0394, U+03A9, U+03BC, U+03C0, U+1E81, U+1E83, U+1E85, U+1EF3, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2030, U+2039-203A, U+2044, U+20AC, U+2122, U+2190-2193, U+21D2, U+2202, U+220F, U+2211-2212, U+221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+2500, U+2502, U+250C, U+2510, U+2514, U+2518, U+251C, U+2524, U+253C, U+2550, U+2560-2561, U+25CA, U+26B2, U+E800, U+FB01-FB02"
+const PLAYER_FONT_CSS = """
+@font-face {
+  font-family: "Masque Mono";
+  src: url("$(JULIAMONO_URL)JuliaMono-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Masque Mono";
+  src: url("$(JULIAMONO_URL)JuliaMono-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Masque Mono";
+  src: url("$(JULIAMONO_URL)JuliaMono-RegularLatin.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: $JULIAMONO_LATIN_RANGE;
+}
+@font-face {
+  font-family: "Masque Mono";
+  src: url("$(JULIAMONO_URL)JuliaMono-BoldLatin.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+  unicode-range: $JULIAMONO_LATIN_RANGE;
+}
+:root {
+  --julia-mono-font-stack: "Masque Mono", Menlo, "Roboto Mono", "Lucida Sans Typewriter", "Source Code Pro", monospace !important;
+}
+pluto-notebook {
+  --custom-code-font-stack: "Masque Mono" !important;
+}
+.cm-editor .cm-lineNumbers .cm-gutterElement::after {
+  content: "\u00b7" !important;
+}
+"""
+
 # Cell chrome copied from Pluto `frontend/editor.css` (variables, notebook, output, cell,
 # trafficlight, assignee). Palette is not redefined here — it comes from the theme files.
 const PLAYER_LAYOUT_CSS = raw"""
 :root {
   --pluto-cell-spacing: 17px;
   --pluto-operator-ligatures: none;
-  --julia-mono-font-stack: JuliaMono, Menlo, "Roboto Mono", "Lucida Sans Typewriter", "Source Code Pro", monospace;
   --lato-ui-font-stack: "Lato", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Cantarell, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", system-ui, sans-serif;
   --custom-code-font-stack: "";
   --code-font-stack: var(--julia-mono-font-stack);
@@ -407,14 +456,16 @@ pluto-cell.masque-note pluto-output p {
 """
 
 function pluto_player_css()
-    return PLAYER_LAYOUT_CSS * "\n" * pluto_theme_css()
+    return PLAYER_FONT_CSS * "\n" * PLAYER_LAYOUT_CSS * "\n" * pluto_theme_css()
 end
 
-# Mirrors Documenter `themeswap.js`: `html.className = "theme--" + theme`. Light primary
-# leaves className empty. Anything else with `theme--` is treated as dark (Pluto dark).
+# The site (DocumenterVitepress) marks dark mode with `dark` on `<html>`, so the player
+# starts dark from its first paint instead of waiting for the page to push the theme in.
+# Documenter's `themeswap.js` classes (`theme--<name>`, empty for light) still work.
 const PARENT_IS_DOC_DARK_JS = raw"""function isDocDark() {
   var c = (window.parent && window.parent.document.documentElement.className) || "";
   if (!c) return false;
+  if (/(^|\s)dark(\s|$)/.test(c)) return true;
   if (/(^|\s)theme--(documenter-light|catppuccin-latte)(\s|$)/.test(c)) return false;
   return /(^|\s)theme--/.test(c);
 }"""

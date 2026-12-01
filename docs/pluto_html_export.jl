@@ -463,6 +463,7 @@ function postprocess_pluto_export(
     $segment_js
     $replay
     <style>
+    $PLAYER_FONT_CSS
     $theme
     $PLUTO_EXPORT_CSS
     </style>

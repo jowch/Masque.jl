@@ -191,6 +191,12 @@ try {
   page.on("pageerror", (err) => consoleLog.push(`pageerror: ${err.message}`));
   const sharedFetched = [];
   page.on("request", (req) => { if (req.url().includes("/embeds/shared/")) sharedFetched.push(req.url()); });
+  // JuliaMono's full files are about 1 MB each; this page needs only the 27 KB Latin ones
+  // (PLAYER_FONT_CSS in docs/export_embeds.jl, the theme's style.css). Pluto's hashed copies count.
+  const fullMono = [];
+  page.on("request", (req) => {
+    if (/JuliaMono-(Regular|Bold|RegularItalic|BoldItalic)(\.[0-9a-f]+)?\.woff2/.test(req.url())) fullMono.push(req.url());
+  });
   page.on("requestfailed", (req) => {
     const u = req.url();
     if (!u.includes("jsdelivr") && !u.includes("frontend-dist")) return;
@@ -220,6 +226,12 @@ try {
     if (src) el.src = src;
   });
   const frame = await waitMounted(iframe);
+
+  await frame.evaluate(() => document.fonts.ready);
+  await page.evaluate(() => document.fonts.ready);
+  if (fullMono.length) {
+    throw new Error(`the page loaded JuliaMono's full files instead of the Latin ones: ${fullMono.join(", ")}`);
+  }
 
   const mountType = await frame.evaluate(() => typeof window.Masque.mount);
   if (mountType !== "function") {
@@ -803,6 +815,48 @@ try {
   if (!clip) throw new Error("after a click from the home page, the selection page's clip did not play");
   if (clip.reload) throw new Error("the click from the home page reloaded the page instead of navigating in place");
   console.log("E2E OK [docs navigation] — after a click from the home page, the next page's player drew and its clip played, with no page load");
+
+  // One slow file (here the player's fonts, which never arrive) holds the player's load event
+  // back after it has drawn. The page keeps the player rather than swapping it for the text
+  // twin when the load event is late, and the player is dark from its first cell: it reads
+  // the site's theme itself, so a lazy player scrolled to late is never light either.
+  {
+    const slow = await browser.newContext({ locale: "en-US", timezoneId: "UTC", colorScheme: "dark" });
+    const page6 = await slow.newPage();
+    await page6.route(PLUTO_FRONTEND, async (route) => {
+      const file = localPlutoAsset(route.request().url());
+      if (file) await route.fulfill({ path: file });
+      else await route.continue();
+    });
+    await page6.route(/\.woff2?(\?|$)/, () => {}); // never answered
+    // In each player, note whether it was already dark when its first cell drew.
+    await page6.addInitScript(() => {
+      if (!location.pathname.includes("/embeds/")) return;
+      new MutationObserver((_, obs) => {
+        if (!document.querySelector("pluto-cell")) return;
+        window.masqueDarkAtFirstCell = document.documentElement.classList.contains("pluto-dark");
+        obs.disconnect();
+      }).observe(document, { childList: true, subtree: true });
+    });
+    await page6.goto(url, { waitUntil: "domcontentloaded" });
+    await page6.locator("#masque-gs-quickstart").evaluate((el) => el.scrollIntoView({ block: "center" }));
+    await sleep(22000); // past the page's 20 s wait for a load event
+    const st = await page6.evaluate(() => {
+      const el = document.getElementById("masque-gs-quickstart");
+      const wrap = el.closest(".masque-embed-wrap");
+      const doc = el.contentDocument;
+      return {
+        shown: wrap.style.display !== "none",
+        twin: wrap.nextElementSibling.classList.contains("masque-fallback-active"),
+        cells: doc ? doc.querySelectorAll("pluto-cell").length : -1,
+        dark: !!doc && doc.documentElement.classList.contains("pluto-dark"),
+        darkFirst: el.contentWindow.masqueDarkAtFirstCell,
+      };
+    });
+    await slow.close();
+    if (!st.shown || st.twin || st.cells < 1 || !st.dark || st.darkFirst !== true) throw new Error(`a player held back by a slow file: ${JSON.stringify(st)}`);
+    console.log(`E2E OK [docs player] — a slow file holds the load event back: the drawn player (${st.cells} cells) stays, dark from its first cell`);
+  }
 
   // Pluto's frontend unreachable: the iframe never draws a cell, so the page hides it and
   // opens the text twin, whose code, idle figure, and readout need no CDN.
