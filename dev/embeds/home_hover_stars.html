@@ -11,6 +11,7 @@
   function isDocDark() {
   var c = (window.parent && window.parent.document.documentElement.className) || "";
   if (!c) return false;
+  if (/(^|\s)dark(\s|$)/.test(c)) return true;
   if (/(^|\s)theme--(documenter-light|catppuccin-latte)(\s|$)/.test(c)) return false;
   return /(^|\s)theme--/.test(c);
 }
@@ -761,7 +762,7 @@ html.pluto-dark {
   <pluto-trafficlight></pluto-trafficlight>
   <pluto-output class="rich_output">
     <div id="masque-widget">
-      <bond def="pick" unique_id="vlyrkjnkfsvq"><div class="ip-host" style="position:relative; display:inline-block; width:100%; max-width:560px;">
+      <bond def="pick" unique_id="xixbsfvwtlkr"><div class="ip-host" style="position:relative; display:inline-block; width:100%; max-width:560px;">
   <img src="shared/85b29938f62e0e323095.png" style="display:block; width:100%; height:auto;" draggable="false">
   <script>
 {
