@@ -71,6 +71,8 @@ export const Theme: ThemeConfig = {
         muted: true,
         loop: true,
         playsinline: true,
+        disablepictureinpicture: true,
+        disableremoteplayback: true,
         // After a client-side navigation back to Home, Vue sets only the `muted` property, and a
         // browser autoplays only a muted video: mute and start it once it is mounted. If play()
         // is refused (iOS Low Power Mode), the poster stays.
