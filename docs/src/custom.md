@@ -49,9 +49,10 @@ own, so give each one a payload. Without `payloads`, a click reports
 only the region's `index`. `tooltip` works as it does for any other
 plot; see [Tooltips](@ref).
 
-The regions are not drawn on the figure, so only the hover highlight
-shows where one is. To show them all the time, draw their outlines with
-Makie.
+Masque does not draw the regions, so without help only the hover
+highlight shows where one is. Draw their outlines with Makie, as the
+example does with `scatter!` and `poly!`, so a reader can see them
+before hovering.
 
 When the regions mix kinds of shape, each kind is a part of the
 `@bind` value, as the parts of a recipe are in
@@ -150,76 +151,14 @@ Make your event type a subtype of [`InteractionEvent`](@ref). Put the
 type definitions in their own cell, so rebuilding the figure does not
 redefine them:
 
-```julia
-begin
-    struct CityPick <: InteractionEvent
-        layer::Symbol
-        index::Int
-        city::String
-        pop::Int
-    end
-
-    struct Cities <: AbstractInteractable
-        ax
-        pts
-        rows
-        id::Symbol
-    end
-
-    Masque.bondtype(::Cities) = CityPick
-
-    function Masque.hitlayers(i::Cities, ctx)
-        geom = Float64[]
-        for p in i.pts
-            q = data_to_image_px(ctx, i.ax, p)
-            r = 8 * ctx.scaling
-            push!(geom, q[1], q[2], r)
-        end
-        [
-            HitLayer(
-                i.id,
-                :circles,
-                geom,
-                Vector{Any}(i.rows),
-                Masque.axis_id(ctx, i.ax),
-                (:click, :hover),
-            ),
-        ]
-    end
-
-    function Masque.transform_bond(i::Cities, layer::HitLayer, index, js_payload)
-        row = i.rows[index]
-        CityPick(i.id, index, row.city, row.pop)
-    end
-end
+```@raw html
+<div class="masque-embed-wrap">
+<iframe id="masque-custom-type" data-masque-embed="custom_type" title="Three cities on a map. Click one to get a CityPick back." style="width:100%;--masque-h:1500px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+</div>
 ```
 
-```julia
-begin
-    fig = Figure()
-    ax = Axis(fig[1, 1]; xlabel = "lon", ylabel = "lat")
-    rows = [
-        (; city = "Tokyo", pop = 37),
-        (; city = "Delhi", pop = 32),
-        (; city = "Shanghai", pop = 27),
-    ]
-    pts = [(139.7, 35.7), (77.2, 28.6), (121.5, 31.2)]
-    scatter!(ax, [139.7, 77.2, 121.5], [35.7, 28.6, 31.2]; markersize = 16)
-    cities = Cities(ax, pts, rows, :cities)
-end
-```
-
-```julia
-@bind pick masque(fig, cities; auto = false, bind = cities)
-```
-
-`auto = false` leaves out the layer `masque` would add for the scatter
-itself, so a click on a city reaches `cities` and returns a `CityPick`,
-and `bind = cities` makes the value that `CityPick`, or `nothing` before
-the first click.
-
-```julia
-isnothing(pick) ? "click a city" : "$(pick.city), $(pick.pop) million"
+```@eval
+Main.masque_fallback("custom_type")
 ```
 
 `ctx.scaling` is the number of image pixels per logical pixel, so in
