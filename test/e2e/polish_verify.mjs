@@ -1439,6 +1439,73 @@ try {
     passed.push("view3d/pan-handle-look");
   }
 
+
+  const IDLE = 0.6; // VB_IDLE_OPACITY in frontend/src/viewbuttons.ts
+  const IDLE_CLR = IDLE;
+  // The Clear button (#681) on the `many` case: the box's state and its button's middle, and
+  // the client px of the case's marks. `marks` reads the circles layer from the case's coords.
+  const clrOf = (k) => page.evaluate((k) => {
+    const span = document.querySelector(`#coords_${k}`);
+    const host = [...document.querySelectorAll(".ip-host")].filter((h) => (h.compareDocumentPosition(span) & Node.DOCUMENT_POSITION_FOLLOWING)).at(-1);
+    let sr = null; host.querySelectorAll("*").forEach((el) => { if (el.shadowRoot) sr = el.shadowRoot; });
+    const box = sr.querySelector(".masque-clr");
+    if (!box) return null;
+    const cs = getComputedStyle(box), tip = getComputedStyle(sr.querySelector(".masque-tip"));
+    const r = box.querySelector("button").getBoundingClientRect();
+    return {
+      show: box.classList.contains("show"), full: box.classList.contains("full"), text: box.textContent, opacity: Number(cs.opacity),
+      bg: cs.backgroundColor, color: cs.color, border: cs.borderTopColor, radius: cs.borderTopLeftRadius,
+      tipBg: tip.backgroundColor, tipColor: tip.color, tipBorder: tip.borderTopColor, corner: box.dataset.corner,
+      x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height,
+      picks: (document.querySelector(`#bond_${k}`)?.innerText.match(/ElementEvent\(/g) ?? []).length, coarse: matchMedia("(any-pointer: coarse)").matches,
+    };
+  }, k);
+  const marksOf = (k) => page.evaluate((k) => {
+    const span = document.querySelector(`#coords_${k}`);
+    const host = [...document.querySelectorAll(".ip-host")].filter((h) => (h.compareDocumentPosition(span) & Node.DOCUMENT_POSITION_FOLLOWING)).at(-1);
+    host.scrollIntoView({ block: "center", behavior: "instant" });
+    let sr = null; host.querySelectorAll("*").forEach((el) => { if (el.shadowRoot) sr = el.shadowRoot; });
+    const b = host.querySelector("img, canvas").getBoundingClientRect();
+    const s = b.width / sr.querySelector("svg.masque-plain").viewBox.baseVal.width;
+    const g = JSON.parse(span.textContent).find((l) => l.kind === "circles").geometry;
+    const out = [];
+    for (let i = 0; i + 2 < g.length; i += 3) out.push({ x: b.left + g[i] * s, y: b.top + g[i + 1] * s });
+    return { marks: out, mid: { x: b.left + b.width / 2, y: b.top + b.height / 2 } };
+  }, k);
+  const untilClr = async (f, ms = 16000) => { const end = Date.now() + ms; let v; while (!(v = await f()) && Date.now() < end) await new Promise((r) => setTimeout(r, 200)); return v; };
+
+  // #681: the Clear button's look and a real mouse press. Before the touch checks, as for the
+  // view buttons. It wears the tooltip's colours and the view buttons' 4 px radius and idle
+  // opacity, shows only while the plot holds picks, clears on a press and reads Undo.
+  {
+    const k = "many";
+    const { marks, mid } = await marksOf(k);
+    await page.mouse.move(mid.x, mid.y);
+    await new Promise((r) => setTimeout(r, 300));
+    let c = await clrOf(k);
+    if (!c) throw new Error("many-clear-button: no .masque-clr");
+    if (c.show) throw new Error(`many-clear-button: shown before any pick (${JSON.stringify(c)})`);
+    await page.mouse.click(marks[0].x, marks[0].y);
+    await page.mouse.click(marks[2].x, marks[2].y);
+    await page.mouse.move(mid.x, mid.y + 2);
+    c = await untilClr(async () => { const v = await clrOf(k); return v.show && v.picks === 2 && Math.abs(v.opacity - IDLE_CLR) < 0.01 ? v : null; });
+    const st = await clrOf(k);
+    const fail = (m) => { throw new Error(`many-clear-button: ${m} (${JSON.stringify(st)})`); };
+    if (!c) fail(`two picks and the pointer on the plot did not show it at the idle ${IDLE_CLR}`);
+    if (st.text !== "Clear") fail("does not read Clear");
+    if (st.bg !== st.tipBg || st.color !== st.tipColor || st.border !== st.tipBorder) fail("colours are not the tooltip's");
+    if (st.radius !== "4px") fail("radius is not 4 px");
+    if (st.h !== 24) fail(`button ${st.h} px tall, want the view buttons' 24`);
+    await page.mouse.click(st.x, st.y);
+    if (!(await untilClr(async () => { const v = await clrOf(k); return v.picks === 0 && v.text === "Undo" && v.full ? v : null; }))) fail("a press did not clear the picks and read Undo");
+    await page.mouse.click(st.x, st.y);
+    if (!(await untilClr(async () => { const v = await clrOf(k); return v.picks === 2 && v.text === "Clear" ? v : null; }))) fail("Undo did not put the two picks back");
+    await page.keyboard.press("Escape");
+    if (!(await untilClr(async () => (await clrOf(k)).picks === 0))) fail("Escape after Undo did not clear");
+    await page.mouse.move(1, 1);
+    passed.push("many/clear-button-look", "many/clear-button-press", "many/clear-button-undo");
+  }
+
   // #525: the corner view buttons' look. Before the touch checks: CDP touch emulation leaves
   // `(hover: hover)` false on this page even once it is turned off, so the hover tint would
   // never apply after it. ("Visual language (settled)"). Hovered by the real
@@ -1447,7 +1514,6 @@ try {
   // dark after the figure; 4 px radius; 24 px buttons with 14 px icons at stroke 1.75; the
   // tooltip's fade; reset out until the view moves; the idle opacity on the plot, full on the
   // box with a tint on the button under the pointer; the pixels on screen are the box's.
-  const IDLE = 0.6; // VB_IDLE_OPACITY in frontend/src/viewbuttons.ts
   for (const [key, corner, dark] of [["view", "tr", false], ["view_dark", "tl", true]]) {
     const vp = await page.evaluate((k) => {
       const span = document.querySelector(`#coords_${k}`);
@@ -1949,6 +2015,28 @@ try {
       throw new Error(`touch/swipe-scrolls: a plain swipe moved the page ${moved}px, so the hold check proves nothing (under the finger: ${under}; a swipe in the page margin moved it ${m1 - m0}px; touchmove ${prev})`);
     }
     passed.push("touch/swipe-scrolls");
+    // #681 on touch: two taps pick two marks, the Clear button shows at full strength after a
+    // touch on the plot, a tap on it clears them and it reads Undo, and a tap on Undo puts them
+    // back. A finger has no Escape or Cmd/Ctrl+Z: this is its way to start over.
+    {
+      const k = "many";
+      const { marks } = await marksOf(k);
+      await new Promise((r) => setTimeout(r, 300));
+      await tapAt(marks[0].x, marks[0].y);
+      await tapAt(marks[2].x, marks[2].y);
+      const c = await untilClr(async () => { const v = await clrOf(k); return v.show && v.full && v.picks === 2 ? v : null; });
+      if (!c) throw new Error(`touch/clear-button-shows: ${JSON.stringify(await clrOf(k))}`);
+      if (c.coarse && c.h !== 44) throw new Error(`touch/clear-button-size: ${c.h} px tall under a coarse pointer, want 44`);
+      await tapAt(c.x, c.y);
+      if (!(await untilClr(async () => { const v = await clrOf(k); return v.picks === 0 && v.text === "Undo" ? v : null; }))) throw new Error(`touch/clear-button-clears: ${JSON.stringify(await clrOf(k))}`);
+      const u = await clrOf(k);
+      await tapAt(u.x, u.y);
+      if (!(await untilClr(async () => { const v = await clrOf(k); return v.picks === 2 && v.text === "Clear" ? v : null; }))) throw new Error(`touch/clear-button-undo: ${JSON.stringify(await clrOf(k))}`);
+      const again = await clrOf(k);
+      await tapAt(again.x, again.y);
+      if (!(await untilClr(async () => (await clrOf(k)).picks === 0))) throw new Error("touch/clear-button: the closing clear did not land");
+      passed.push("touch/clear-button-shows", "touch/clear-button-clears", "touch/clear-button-undo");
+    }
     await cdp.send("Emulation.setTouchEmulationEnabled", { enabled: false });
     await cdp.detach();
   }

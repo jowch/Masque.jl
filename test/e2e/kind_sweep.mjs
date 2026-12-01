@@ -2477,6 +2477,38 @@ try {
       t = await step("escape-after-click-clears", t, () => page.keyboard.press("Escape"), [], 0);
       t = await step("undo-after-escape", t, () => page.keyboard.press("ControlOrMeta+z"), [2, 1], 4);
       t = await step("redo", t, () => page.keyboard.press("ControlOrMeta+Shift+z"), [], 0);
+      // The Clear button (#681): it shows over the plot once it holds picks; a real press clears
+      // them as one step and the button reads Undo, which puts them back.
+      const clearBtn = () => page.evaluate((k) => {
+        const span = document.querySelector(`#coords_${k}`);
+        const host = [...document.querySelectorAll(".ip-host")].filter((h) => (h.compareDocumentPosition(span) & Node.DOCUMENT_POSITION_FOLLOWING)).at(-1);
+        let sr = null; host.querySelectorAll("*").forEach((el) => { if (el.shadowRoot) sr = el.shadowRoot; });
+        const box = sr.querySelector(".masque-clr");
+        if (!box) return null;
+        const r = box.querySelector("button").getBoundingClientRect();
+        return { show: box.classList.contains("show"), text: box.textContent, x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height, opacity: Number(getComputedStyle(box).opacity) };
+      }, key);
+      {
+        const b0 = await clearBtn();
+        if (!b0) throw new Error(`${key}/clear-button: no .masque-clr on a select = :many plot`);
+        if (b0.show) throw new Error(`${key}/clear-button: shown with no picks`);
+      }
+      t = await step("pick-for-clear", t, () => mouseClickAt(key, p[0].x, p[0].y), [1], 2);
+      t = await step("pick-for-clear-2", t, () => mouseClickAt(key, p[2].x, p[2].y), [1, 3], 4);
+      {
+        const b = await clearBtn();
+        if (!b?.show || b.text !== "Clear") throw new Error(`${key}/clear-button-shows: ${JSON.stringify(b)}`);
+        if (b.h < 24 || b.w < 40) throw new Error(`${key}/clear-button-size: ${b.w}x${b.h} CSS px`);
+        passed.push(`${key}/clear-button-shows`);
+      }
+      t = await step("clear-button-clears", t, async () => { const b = await clearBtn(); await page.mouse.click(b.x, b.y); }, [], 0);
+      {
+        const b = await clearBtn();
+        if (!b?.show || b.text !== "Undo") throw new Error(`${key}/clear-button-undo-label: ${JSON.stringify(b)}`);
+        passed.push(`${key}/clear-button-undo-label`);
+      }
+      t = await step("clear-button-undo", t, async () => { const b = await clearBtn(); await page.mouse.click(b.x, b.y); }, [1, 3], 4);
+      t = await step("escape-after-undo", t, () => page.keyboard.press("Escape"), [], 0);
       await dispatchAt(key, 1, 1, "pointermove");
       console.error(`OK  ${key} — ${t.slice(0, 160)}`);
       continue;

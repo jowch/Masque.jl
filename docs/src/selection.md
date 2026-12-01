@@ -69,7 +69,10 @@ on a city adds it to the selection, and a click on a selected city takes
 it out again, so `[c.city for c in sel.cities]` lists the cities picked,
 in the order they were picked. A click never throws the other picks
 away, and a click on empty space keeps them too, since a near miss is
-easy among many small marks; to start over, press Escape.
+easy among many small marks. To start over, press the Clear button in
+the corner of the plot, which shows while the plot holds picks and the
+pointer or a finger is on it, or press Escape. For a few seconds after
+a clear the button reads Undo, which puts the picks back.
 Cmd-click (on a Mac) and Ctrl-click (elsewhere) do the same as a click. A legend entry and an
 [`AxisInteractable`](@ref) take `select = :many` the same way and give a
 vector of their events; a colorbar's pick is one value, so it raises an

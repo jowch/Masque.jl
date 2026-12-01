@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+### Added
+- A plot built with `select = :many` shows a Clear button in its corner while it holds
+  picks. One press clears them, and for a few seconds the button reads Undo, which puts them
+  back. It works with a finger, where there is no Escape or Cmd/Ctrl-Z (#681).
+
 ### Fixed
 - Widgets in a docs site built with DocumenterVitepress keep their hover. Before, the site
   showed only the picture. With DocumenterVitepress loaded, a CairoMakie widget shows as plain
