@@ -25,15 +25,24 @@
 @container (min-width: 590px) { #masque-controls-wave-value { height: calc(86px + (100cqw - 590px) * 0.0000); } }
 @container (min-width: 622px) { #masque-controls-wave-value { height: calc(86px + (100cqw - 622px) * 0.0000); } }
 @container (min-width: 686px) { #masque-controls-wave-value { height: 86px; } }
-#masque-custom-regions { height: 1267px; }
-@container (min-width: 310px) { #masque-custom-regions { height: calc(1267px + (100cqw - 310px) * -0.5667); } }
-@container (min-width: 340px) { #masque-custom-regions { height: calc(1250px + (100cqw - 340px) * -1.1500); } }
-@container (min-width: 380px) { #masque-custom-regions { height: calc(1204px + (100cqw - 380px) * -0.7889); } }
-@container (min-width: 470px) { #masque-custom-regions { height: calc(1133px + (100cqw - 470px) * 0.1875); } }
-@container (min-width: 550px) { #masque-custom-regions { height: calc(1148px + (100cqw - 550px) * -0.3500); } }
-@container (min-width: 590px) { #masque-custom-regions { height: calc(1134px + (100cqw - 590px) * 0.4063); } }
-@container (min-width: 622px) { #masque-custom-regions { height: calc(1147px + (100cqw - 622px) * -0.8438); } }
-@container (min-width: 686px) { #masque-custom-regions { height: 1093px; } }
+#masque-custom-regions { height: 1666px; }
+@container (min-width: 310px) { #masque-custom-regions { height: calc(1666px + (100cqw - 310px) * -2.9333); } }
+@container (min-width: 340px) { #masque-custom-regions { height: calc(1578px + (100cqw - 340px) * -2.1750); } }
+@container (min-width: 380px) { #masque-custom-regions { height: calc(1491px + (100cqw - 380px) * -1.7889); } }
+@container (min-width: 470px) { #masque-custom-regions { height: calc(1330px + (100cqw - 470px) * 0.1875); } }
+@container (min-width: 550px) { #masque-custom-regions { height: calc(1345px + (100cqw - 550px) * -0.2500); } }
+@container (min-width: 590px) { #masque-custom-regions { height: calc(1335px + (100cqw - 590px) * -0.1250); } }
+@container (min-width: 622px) { #masque-custom-regions { height: calc(1331px + (100cqw - 622px) * -1.1875); } }
+@container (min-width: 686px) { #masque-custom-regions { height: 1255px; } }
+#masque-custom-type { height: 2217px; }
+@container (min-width: 310px) { #masque-custom-type { height: calc(2217px + (100cqw - 310px) * -5.4667); } }
+@container (min-width: 340px) { #masque-custom-type { height: calc(2053px + (100cqw - 340px) * -3.7250); } }
+@container (min-width: 380px) { #masque-custom-type { height: calc(1904px + (100cqw - 380px) * -1.9889); } }
+@container (min-width: 470px) { #masque-custom-type { height: calc(1725px + (100cqw - 470px) * -0.2500); } }
+@container (min-width: 550px) { #masque-custom-type { height: calc(1705px + (100cqw - 550px) * 0.0750); } }
+@container (min-width: 590px) { #masque-custom-type { height: calc(1708px + (100cqw - 590px) * 0.4063); } }
+@container (min-width: 622px) { #masque-custom-type { height: calc(1721px + (100cqw - 622px) * -0.2813); } }
+@container (min-width: 686px) { #masque-custom-type { height: 1703px; } }
 #masque-explore-3d { height: 1809px; }
 @container (min-width: 310px) { #masque-explore-3d { height: calc(1809px + (100cqw - 310px) * -3.9667); } }
 @container (min-width: 340px) { #masque-explore-3d { height: calc(1690px + (100cqw - 340px) * -2.4500); } }
