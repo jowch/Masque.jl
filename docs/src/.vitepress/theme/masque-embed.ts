@@ -5,9 +5,10 @@
 // The text twin is the `details` block (`Main.masque_fallback` in docs/make.jl) right after
 // the iframe's `.masque-embed-wrap`. A `pluto_html` player draws its cells only once Pluto's
 // frontend loads from jsDelivr. If no `pluto-cell` appears within LOAD_GRACE_MS of the
-// iframe's load event, or the iframe never loads within HANG_MS of scrolling into view, the
-// iframe is hidden and the twin opens. A player that renders within GIVE_UP_MS of loading
-// swaps back.
+// iframe's load event, or within HANG_MS of scrolling into view when the load event never
+// comes, the iframe is hidden and the twin opens. A player that renders within GIVE_UP_MS
+// swaps back. The cells decide, not the load event: one slow file can hold the load event
+// back long after the player has drawn, and that player must stay (and get its theme).
 //
 // `data-masque-segment="<name>"` shows one segment of the notebook (`docs/player_segments.jl`).
 // The iframes of one notebook share its value: the one showing the widget posts each value
@@ -86,12 +87,25 @@ function mount(el: HTMLIFrameElement, base: string) {
     })()
   })
 
+  // Before the load event, watch for the cells, so a drawn player gets its theme and counts as
+  // rendered even while a slow file holds the load event back.
+  const t0 = Date.now()
+  ;(function early() {
+    if (!el.isConnected || rendered || loaded) return
+    const doc = frameDoc(el)
+    if (doc && doc.URL !== 'about:blank' && drew()) {
+      pushTheme()
+      return showPlayer()
+    }
+    if (Date.now() - t0 < GIVE_UP_MS) setTimeout(early, 250)
+  })()
+
   if (twin && 'IntersectionObserver' in window) {
     const io = new IntersectionObserver((entries) => {
       if (!entries.some((e) => e.isIntersecting)) return
       io.disconnect()
       setTimeout(() => {
-        if (!loaded) showTwin()
+        if (!loaded && drew() !== true) showTwin()
       }, HANG_MS)
     })
     io.observe(wrap)

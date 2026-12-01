@@ -804,6 +804,37 @@ try {
   if (clip.reload) throw new Error("the click from the home page reloaded the page instead of navigating in place");
   console.log("E2E OK [docs navigation] — after a click from the home page, the next page's player drew and its clip played, with no page load");
 
+  // One slow file (here the player's fonts, which never arrive) holds the player's load event
+  // back after it has drawn. The page keeps the player, in the site's theme, rather than
+  // swapping it for the text twin when the load event is late.
+  {
+    const slow = await browser.newContext({ locale: "en-US", timezoneId: "UTC", colorScheme: "dark" });
+    const page6 = await slow.newPage();
+    await page6.route(PLUTO_FRONTEND, async (route) => {
+      const file = localPlutoAsset(route.request().url());
+      if (file) await route.fulfill({ path: file });
+      else await route.continue();
+    });
+    await page6.route(/\.woff2?(\?|$)/, () => {}); // never answered
+    await page6.goto(url, { waitUntil: "domcontentloaded" });
+    await page6.locator("#masque-gs-quickstart").evaluate((el) => el.scrollIntoView({ block: "center" }));
+    await sleep(22000); // past the page's 20 s wait for a load event
+    const st = await page6.evaluate(() => {
+      const el = document.getElementById("masque-gs-quickstart");
+      const wrap = el.closest(".masque-embed-wrap");
+      const doc = el.contentDocument;
+      return {
+        shown: wrap.style.display !== "none",
+        twin: wrap.nextElementSibling.classList.contains("masque-fallback-active"),
+        cells: doc ? doc.querySelectorAll("pluto-cell").length : -1,
+        dark: !!doc && doc.documentElement.classList.contains("pluto-dark"),
+      };
+    });
+    await slow.close();
+    if (!st.shown || st.twin || st.cells < 1 || !st.dark) throw new Error(`a player held back by a slow file: ${JSON.stringify(st)}`);
+    console.log(`E2E OK [docs player] — a slow file holds the load event back: the drawn player (${st.cells} cells) stays, in the dark theme`);
+  }
+
   // Pluto's frontend unreachable: the iframe never draws a cell, so the page hides it and
   // opens the text twin, whose code, idle figure, and readout need no CDN.
   const blocked = await browser.newContext({ locale: "en-US", timezoneId: "UTC" });
