@@ -154,27 +154,48 @@ function _accepted_kwargs(f)
     f isa Type && f <: Makie.Block && return Set{Symbol}([_declared(f); collect(Makie.attribute_names(f))])
     f === Masque.masque && return Set{Symbol}([_declared(f); collect(Masque._MASQUE_KWARGS)])
     _slurps(f) || return Set{Symbol}(_declared(f))
+    # This is a superset: a keyword passes if any interactable type takes it, so renaming one
+    # that several types share (`select`) still passes for `interactables(p; select = …)`. A
+    # direct constructor call is checked against that type's own keywords.
     return Set{Symbol}([_declared(f); collect(_INTERACTABLE_KWARGS)])
 end
 
-# The keyword names passed in a call, leaving out splats (`kw...`), which can't be checked.
+# The keywords passed in a call, each with its value (`nothing` for `f(; x)`), leaving out
+# splats (`kw...`), which can't be checked.
 function _call_kwargs(ex::Expr)
-    ks = Symbol[]
+    ks = Pair{Symbol, Any}[]
     for a in ex.args[2:end]
         if a isa Expr && a.head === :kw && a.args[1] isa Symbol
-            push!(ks, a.args[1])
+            push!(ks, a.args[1] => a.args[2])
         elseif a isa Expr && a.head === :parameters
             for p in a.args
                 if p isa Expr && p.head === :kw && p.args[1] isa Symbol
-                    push!(ks, p.args[1])
+                    push!(ks, p.args[1] => p.args[2])
                 elseif p isa Symbol  # `f(; x)` passes `x = x`
-                    push!(ks, p)
+                    push!(ks, p => nothing)
                 end
             end
         end
     end
-    return filter(k -> !endswith(string(k), "..."), ks)
+    return filter(kv -> !endswith(string(first(kv)), "..."), ks)
 end
+
+# The keys of a NamedTuple literal, `(; a = 1, b)` or `(a = 1,)`; empty for anything else.
+function _namedtuple_keys(ex)
+    ex isa Expr && ex.head === :tuple || return Symbol[]
+    items = isempty(ex.args) ? Any[] :
+        ex.args[1] isa Expr && ex.args[1].head === :parameters ? ex.args[1].args : ex.args
+    return Symbol[
+        it isa Symbol ? it : it.args[1] for it in items
+            if it isa Symbol || (it isa Expr && it.head in (:(=), :kw) && it.args[1] isa Symbol)
+    ]
+end
+
+# `masque`'s style keywords take a NamedTuple whose keys are API too (renamed in 0.3).
+const _STYLE_KEYS = Dict(
+    :tooltipstyle => keys(Masque._TOOLTIP_STYLE_KEYS),
+    :overlaystyle => keys(Masque._OVERLAY_STYLE_KEYS),
+)
 
 # The type names in a type position (`x::T`, `T <: S`, `isa(x, T)`, `Vector{T}`).
 function _type_names(e::Expr)
@@ -211,8 +232,12 @@ function _check_snippet(ex, page, loc)
             obj = _masque_callee(f)
             if obj !== nothing
                 ok = _accepted_kwargs(obj)
-                for k in _call_kwargs(e)
+                for (k, v) in _call_kwargs(e)
                     k in ok || push!(problems, "$loc: `$(e.args[1])` takes no keyword `$k`")
+                    obj === Masque.masque && haskey(_STYLE_KEYS, k) || continue
+                    for sk in _namedtuple_keys(v)
+                        sk in _STYLE_KEYS[k] || push!(problems, "$loc: `$k` has no key `$sk`")
+                    end
                 end
             end
         end
