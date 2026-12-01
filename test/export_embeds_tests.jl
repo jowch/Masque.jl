@@ -579,7 +579,7 @@ end
         "tooltips_stars", "tooltips_stars_default", "tooltips_stars_dark", "grids_heatmap", "readouts_axis",
         "custom_regions", "recipes_dumbbell", "linked_legend_wash",
         "selection_start", "slice_spectra", "widgets_value", "explore_3d",
-        "linked_city", "linked_rows", "marks_lines", "controls_values", "grids_labels", "grids_edges",
+        "linked_city", "linked_rows", "marks_lines", "controls_values", "grids_labels", "grids_edges", "home_try",
     ]
     for name in guides
         player = parse_player_toml(joinpath(root, "docs", "src", "embeds", name * ".jl"))

@@ -64,8 +64,11 @@ earlier, pass `selected` a matrix the size of `img` that is `true` at
 those cells:
 
 ```julia
-@bind sel masque(fig, (region = interactables(hm; select = :many),);
-    selected = (region = saved_mask,))
+@bind sel masque(
+    fig,
+    (region = interactables(hm; select = :many),);
+    selected = (region = saved_mask,),
+)
 ```
 
 The cells start highlighted, `sel.region` holds them before anyone
