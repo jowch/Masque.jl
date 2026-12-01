@@ -805,8 +805,9 @@ try {
   console.log("E2E OK [docs navigation] — after a click from the home page, the next page's player drew and its clip played, with no page load");
 
   // One slow file (here the player's fonts, which never arrive) holds the player's load event
-  // back after it has drawn. The page keeps the player, in the site's theme, rather than
-  // swapping it for the text twin when the load event is late.
+  // back after it has drawn. The page keeps the player rather than swapping it for the text
+  // twin when the load event is late, and the player is dark from its first cell: it reads
+  // the site's theme itself, so a lazy player scrolled to late is never light either.
   {
     const slow = await browser.newContext({ locale: "en-US", timezoneId: "UTC", colorScheme: "dark" });
     const page6 = await slow.newPage();
@@ -816,6 +817,15 @@ try {
       else await route.continue();
     });
     await page6.route(/\.woff2?(\?|$)/, () => {}); // never answered
+    // In each player, note whether it was already dark when its first cell drew.
+    await page6.addInitScript(() => {
+      if (!location.pathname.includes("/embeds/")) return;
+      new MutationObserver((_, obs) => {
+        if (!document.querySelector("pluto-cell")) return;
+        window.masqueDarkAtFirstCell = document.documentElement.classList.contains("pluto-dark");
+        obs.disconnect();
+      }).observe(document, { childList: true, subtree: true });
+    });
     await page6.goto(url, { waitUntil: "domcontentloaded" });
     await page6.locator("#masque-gs-quickstart").evaluate((el) => el.scrollIntoView({ block: "center" }));
     await sleep(22000); // past the page's 20 s wait for a load event
@@ -828,11 +838,12 @@ try {
         twin: wrap.nextElementSibling.classList.contains("masque-fallback-active"),
         cells: doc ? doc.querySelectorAll("pluto-cell").length : -1,
         dark: !!doc && doc.documentElement.classList.contains("pluto-dark"),
+        darkFirst: el.contentWindow.masqueDarkAtFirstCell,
       };
     });
     await slow.close();
-    if (!st.shown || st.twin || st.cells < 1 || !st.dark) throw new Error(`a player held back by a slow file: ${JSON.stringify(st)}`);
-    console.log(`E2E OK [docs player] — a slow file holds the load event back: the drawn player (${st.cells} cells) stays, in the dark theme`);
+    if (!st.shown || st.twin || st.cells < 1 || !st.dark || st.darkFirst !== true) throw new Error(`a player held back by a slow file: ${JSON.stringify(st)}`);
+    console.log(`E2E OK [docs player] — a slow file holds the load event back: the drawn player (${st.cells} cells) stays, dark from its first cell`);
   }
 
   // Pluto's frontend unreachable: the iframe never draws a cell, so the page hides it and

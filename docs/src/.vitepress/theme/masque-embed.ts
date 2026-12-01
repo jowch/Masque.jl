@@ -89,15 +89,20 @@ function mount(el: HTMLIFrameElement, base: string) {
 
   // Before the load event, watch for the cells, so a drawn player gets its theme and counts as
   // rendered even while a slow file holds the load event back.
-  const t0 = Date.now()
+  // The clock starts when the frame's document does: a lazy player only loads once the
+  // reader scrolls near it.
+  let t0 = 0
   ;(function early() {
     if (!el.isConnected || rendered || loaded) return
     const doc = frameDoc(el)
-    if (doc && doc.URL !== 'about:blank' && drew()) {
-      pushTheme()
-      return showPlayer()
+    if (doc && doc.URL !== 'about:blank') {
+      if (drew()) {
+        pushTheme()
+        return showPlayer()
+      }
+      t0 = t0 || Date.now()
     }
-    if (Date.now() - t0 < GIVE_UP_MS) setTimeout(early, 250)
+    if (!t0 || Date.now() - t0 < GIVE_UP_MS) setTimeout(early, 250)
   })()
 
   if (twin && 'IntersectionObserver' in window) {
