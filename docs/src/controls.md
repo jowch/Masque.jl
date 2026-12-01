@@ -78,10 +78,8 @@ series = CheckboxGroup(
 ```
 
 In the clip, an `onchange` function redraws the lines from `opts`, as in
-[Redraw the figure from a control](@ref). `tellheight = false` and `tellwidth = false` let
-the axis keep its size. Without them the radio group's row is only as tall as the group,
-and the checkbox list's column only as wide as the list, so the axis shrinks to fit, as it
-would beside any Makie block.
+[Redraw the figure from a control](@ref). `tellheight = false` and `tellwidth = false` keep
+the axis at full size, as [Keep the axis at full size](@ref widgets-tell-size) explains.
 
 The reader picks an option by clicking its button or its label. In a
 radio group, Tab reaches the chosen option (the first one when none is

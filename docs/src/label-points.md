@@ -43,6 +43,9 @@ begin
 end
 ```
 
+The menu has a fixed width, so `tellwidth = false` keeps the axis at its
+full width (see [Keep the axis at full size](@ref widgets-tell-size)).
+
 Keep the labels in a cell of their own, from each point's position in
 `xs` to its class:
 
