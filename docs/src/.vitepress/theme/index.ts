@@ -71,15 +71,16 @@ export const Theme: ThemeConfig = {
         muted: true,
         loop: true,
         playsinline: true,
-        // Vue sets `muted` as a property, so the server-rendered video is not muted, and a
-        // browser autoplays only a muted video: mute and start it once it is mounted.
+        // After a client-side navigation back to Home, Vue sets only the `muted` property, and a
+        // browser autoplays only a muted video: mute and start it once it is mounted. If play()
+        // is refused (iOS Low Power Mode), the poster stays.
         onVnodeMounted: (vnode: { el: HTMLVideoElement | null }) => {
           const v = vnode.el
           if (!v) return
           v.muted = true
           if (v.paused) v.play().catch(() => {})
         },
-        'aria-label': 'A map of world cities in Pluto: hovering over Tokyo shows its population, clicking Lagos, São Paulo and Tokyo picks them, dragging a box over Europe adds its cities, and Ctrl-Z takes the box back, while the cell below lists the picked cities',
+        'aria-label': 'A map of world cities in Pluto: hovering over Tokyo shows its population, clicking Lagos, São Paulo and Tokyo selects them while the other cities fade, dragging a box over Europe adds its seven cities, and Ctrl-Z takes the box back; the cell below lists the selected cities each time',
       }),
     })
   },

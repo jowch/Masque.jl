@@ -57,6 +57,9 @@ shows the UI text sharp. Pages show a guide clip at most 640 px wide and a Home 
   them with libwebp's animation encoder through Pillow, which stores only what changed between
   frames. Where the whole figure moves, lossless WebP is 5–18× the MP4 (view-pan: 2.8 MB
   against 155 KB), and ffmpeg's own WebP encoder, which stores whole frames, is worse still.
+  One exception: Home's hero plays an MP4 encode of the README loop
+  (`docs/dev/readme-demo/hero_mp4.py`), because it loads beside the "Try it" notebook and the MP4
+  is a fifth of the WebP's size; side by side the two look the same.
 
 Re-record from `test/e2e`, with a Pluto server whose notebooks can load this checkout
 (`serve.jl` with `MASQUE_DEV_ENV` set to a warmed env, see `CLAUDE.md`) and `ffmpeg` on
