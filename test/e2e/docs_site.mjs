@@ -34,6 +34,11 @@ export function builtSite(dir) {
   const root = sites[0];
   const index = join(root, "index.html");
   const base = existsSync(index) ? /<script src="([^"]*)siteinfo\.js"/.exec(readFileSync(index, "utf8"))?.[1] ?? "/" : "/";
+  // A local build serves at `/`; a CI build at the site's path on GitHub Pages. Any other base
+  // means the build would deploy pages whose CSS and scripts load from the wrong address.
+  if (base !== "/" && !base.startsWith("/Masque.jl/")) {
+    throw new Error(`the built site's base is ${base}, not under /Masque.jl/: check deploy_url in docs/make.jl`);
+  }
   return { root, base, sites };
 }
 
