@@ -39,8 +39,9 @@ be a player, so their page shows a clip of the live notebook instead:
 | `docs/src/assets/choices.mp4` | Sliders, toggles and menus › Radio buttons and checkbox lists | `choices_notebook.jl` | `test/e2e/docs_clip.mjs choices` |
 | `docs/src/assets/keyboard.mp4` | Keyboard and screen readers (top) | `keyboard_notebook.jl` | `test/e2e/docs_clip.mjs keyboard` |
 
-The Home page's four loops have their own recorders: see `docs/dev/home-gifs/README.md`. The
-README loop is `docs_clip.mjs readme`: see `docs/dev/readme-demo/README.md`.
+The Home page's hover loop has its own recorder: see `docs/dev/home-gifs/README.md`. Its
+selection loop is `selection-many.mp4` above. The README loop is `docs_clip.mjs readme`: see
+`docs/dev/readme-demo/README.md`.
 
 ## Formats
 
@@ -49,10 +50,10 @@ shows the UI text sharp. Pages show a guide clip at most 640 px wide and a Home 
 720 px.
 
 - **MP4** for the guide clips (15–25 s), which a reader pauses and replays, and for the short
-  loops where the whole figure moves (`view-pan`, `view-orbit`, `view-buttons`, Home's
-  orbit). `assemble_mp4.sh` writes H.264 at CRF 22 with `-tune animation`.
-- **Lossless animated WebP** for the Home loops where only the overlay changes (hover, click,
-  legend): sharper than a GIF and shown with a plain markdown image. `assemble_webp.py` writes
+  loops where the whole figure moves (`view-pan`, `view-orbit`, `view-buttons`).
+  `assemble_mp4.sh` writes H.264 at CRF 22 with `-tune animation`.
+- **Lossless animated WebP** for loops where only the overlay changes (Home's hover loop, the
+  README loop): sharper than a GIF and shown with a plain markdown image. `assemble_webp.py` writes
   them with libwebp's animation encoder through Pillow, which stores only what changed between
   frames. Where the whole figure moves, lossless WebP is 5–18× the MP4 (view-pan: 2.8 MB
   against 155 KB), and ffmpeg's own WebP encoder, which stores whole frames, is worse still.
@@ -88,9 +89,9 @@ below it. Its notebooks keep the guide page's code, with a title that says what 
 
 Julia compiles each redraw the first time it runs, so on a fresh kernel the first click or
 drag takes seconds to answer, and a clip recorded cold opens on a figure that seems stuck.
-Every live recorder (`docs_clip.mjs`, `cluster_clip.mjs`, `home_orbit_gif.mjs`) therefore
-makes its moves once with capture off, then reruns the figure cell (cell 2 in every clip
-notebook) through its hidden run button and waits for the widget to mount again
+Every live recorder (`docs_clip.mjs`, `cluster_clip.mjs`) therefore makes its moves once
+with capture off, then reruns the figure cell (cell 2 in every clip notebook) through its
+hidden run button and waits for the widget to mount again
 (`test/e2e/clip_warmup.mjs`). The recorded take starts from the notebook's first state on a
 kernel that has compiled every redraw in it; the recorder stops if the reset brings back a
 different figure or readout. Each answer's wait is logged, `warm-up: …` for the cold pass

@@ -1,5 +1,4 @@
-// Shared by the live clip recorders (docs_clip.mjs, cluster_clip.mjs, home_orbit_gif.mjs): an
-// unrecorded warm-up. Julia compiles each redraw the first time it runs, so a clip recorded on
+// Shared by the live clip recorders (docs_clip.mjs, cluster_clip.mjs): an unrecorded warm-up. Julia compiles each redraw the first time it runs, so a clip recorded on
 // a fresh kernel opens with seconds of a figure that doesn't answer, which a reader takes for
 // the package being slow. The recorders make their moves once with capture off, then rerun
 // the figure cell with `resetFigure` so the clip starts from the notebook's first state on a

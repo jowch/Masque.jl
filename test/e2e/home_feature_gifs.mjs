@@ -1,4 +1,5 @@
-// Record the Home feature loops from harvested docs players (static overlay HTML).
+// Record the Home hover loop from a harvested docs player (static overlay HTML). The legend
+// scenario recorded a loop Home no longer shows; it stays as a check of the legend's fade.
 // Run from test/e2e. Docs must already be served at BASE:
 //
 //   node home_feature_gifs.mjs http://localhost:8765 <scenario> <frames-dir>
