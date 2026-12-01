@@ -65,8 +65,9 @@ Main.masque_fallback("plots_scatter"; segment = "many")
 
 With `@bind sel` in front, `sel.scatter` is then a vector of events,
 one per selected marker.
-See [Select several marks](@ref). To select every marker inside a box
-you drag, see [Brush a region](@ref).
+Dragging a box over the plot selects every marker inside it, as
+[Select several marks](@ref) shows. For a box that stays on the plot and
+can be moved, see [Brush a region](@ref).
 
 ## Supported axes
 

@@ -75,7 +75,7 @@ For usage, see [Tooltips](@ref).
 
 ## Tooltip styling
 
-Pass `tooltipstyle` to `masque` to change how the tooltip card looks in
+Pass `tooltipstyle` to `masque` to change how the tooltip looks in
 that widget. Name only the parts you want to change; the rest keep the
 built-in look. A part you set stays the same on light and dark figures:
 
