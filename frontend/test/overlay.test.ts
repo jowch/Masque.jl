@@ -6616,7 +6616,13 @@ describe("marquee and legend picks under select = :many (#335)", () => {
             const m = many()
             m.layers.push({ id: "view", kind: "view", axis: "ax1", events: ["drag"], payloads: [],
                 geometry: { mode: "pan", x: 0, y: 0, w: 1200, h: 800 } as unknown as HitLayer["geometry"] })
-            const { host, surface } = mounted(m)
+            const { host, shadow, surface } = mounted(m)
+            // Ctrl on a Mac is the context click: no box, no pick.
+            ptr(surface, "pointerdown", 50, 50, { ctrlKey: true })
+            ptr(surface, "pointermove", 350, 250, { ctrlKey: true })
+            expect(shadow.querySelector("rect.masque-marquee")).toBeNull()
+            ptr(surface, "pointerup", 350, 250, { ctrlKey: true })
+            expect(val(host).pts).toEqual({ items: [] })
             drag(surface, [50, 50], [350, 250], { metaKey: true })
             expect(val(host).pts).toEqual(items(0, 1))
             // Cmd from the picked point 1 takes out what it covers, as a plain box does.

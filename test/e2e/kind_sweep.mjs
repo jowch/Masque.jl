@@ -2665,9 +2665,9 @@ try {
     // Marquee and legend picks under `select = :many` (#335, #358, #682). Left axis (no view):
     // a drag adds the marks inside, with or without Ctrl, and one starting on a picked mark
     // takes out what it covers; a legend click picks every mark of `a`. Right axis (pan
-    // view): Alt-drag and Ctrl-drag pick, a plain drag pans and picks nothing. Mid-drag the box is the ROI outline recipe (1px chrome, no fill); on
-    // release it is gone. Each step checks host.value, the printed `@bind` value, and how many
-    // picks are drawn.
+    // view): Alt-drag and Ctrl-drag pick, a plain drag pans and picks nothing. Mid-drag the
+    // box is the ROI outline recipe (1px chrome, no fill); on release it is gone. Each step
+    // checks host.value, the printed `@bind` value, and how many picks are drawn.
     if (spec.mode === "marquee") {
       const la = layers.find((l) => l.id === "a"), lb = layers.find((l) => l.id === "b");
       const leg = layers.find((l) => l.links?.some((ls) => ls.includes("a")));
