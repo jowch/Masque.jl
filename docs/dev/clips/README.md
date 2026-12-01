@@ -9,7 +9,10 @@ be a player, so their page shows a clip of the live notebook instead:
   of the widget's controls (`control_states`) and for each single click (`discrete_states`);
 - it holds several picks at once (`select = :many`), and a player records one change at a
   time;
-- its brush has more distinct boxes than `BRUSH_STATES_MAX`.
+- its brush has more distinct boxes than `BRUSH_STATES_MAX`;
+- it shows the keyboard, a view's buttons, or a `RadioGroup` and `CheckboxGroup` at work,
+  which a player doesn't record. The `keyboard` clip has no pointer (`noCursor`), and a
+  badge shows each key it presses.
 
 | Clip | Page | Notebook | Recorder |
 |---|---|---|---|
@@ -32,6 +35,9 @@ be a player, so their page shows a clip of the live notebook instead:
 | `docs/src/assets/readout-threshold.mp4` | Read coordinates › Drag a threshold | `readout_threshold_notebook.jl` | `test/e2e/docs_clip.mjs readout-threshold` |
 | `docs/src/assets/readout-colorbar-threshold.mp4` | Read coordinates › Drag a cutoff on a colorbar | `readout_colorbar_threshold_notebook.jl` | `test/e2e/docs_clip.mjs readout-colorbar-threshold` |
 | `docs/src/assets/readout-band.mp4` | Read coordinates › Set a range with two thresholds | `band_notebook.jl` | `test/e2e/docs_clip.mjs band` |
+| `docs/src/assets/view-buttons.mp4` | Pan, zoom and orbit › Buttons | `view_buttons_notebook.jl` | `test/e2e/docs_clip.mjs view-buttons` |
+| `docs/src/assets/choices.mp4` | Sliders, toggles and menus › Radio buttons and checkbox lists | `choices_notebook.jl` | `test/e2e/docs_clip.mjs choices` |
+| `docs/src/assets/keyboard.mp4` | Keyboard and screen readers (top) | `keyboard_notebook.jl` | `test/e2e/docs_clip.mjs keyboard` |
 
 The Home page's four loops have their own recorders: see `docs/dev/home-gifs/README.md`. The
 README loop is `docs_clip.mjs readme`: see `docs/dev/readme-demo/README.md`.
@@ -43,8 +49,8 @@ shows the UI text sharp. Pages show a guide clip at most 640 px wide and a Home 
 720 px.
 
 - **MP4** for the guide clips (15–25 s), which a reader pauses and replays, and for the short
-  loops where the whole figure moves (the two `view-*` loops, Home's orbit). `assemble_mp4.sh`
-  writes H.264 at CRF 22 with `-tune animation`.
+  loops where the whole figure moves (`view-pan`, `view-orbit`, `view-buttons`, Home's
+  orbit). `assemble_mp4.sh` writes H.264 at CRF 22 with `-tune animation`.
 - **Lossless animated WebP** for the Home loops where only the overlay changes (hover, click,
   legend): sharper than a GIF and shown with a plain markdown image. `assemble_webp.py` writes
   them with libwebp's animation encoder through Pillow, which stores only what changed between
@@ -71,7 +77,8 @@ node docs_clip.mjs http://127.0.0.1:1240 "$PWD/../../docs/dev/clips/view_pan_not
 lower one, pull a corner in to half of it) and waits after each release until Julia has
 redrawn the histogram, so every histogram in the clip is a real recomputation.
 `assemble_mp4.sh` keeps the captured pacing; its optional third argument sets how long the
-last frame holds (1500 ms, or 40 for the `view-*` loops, which end where they start).
+last frame holds (1500 ms, or 40 for the `view-pan`, `view-orbit` and `view-buttons` loops,
+which end where they start).
 
 `docs_clip.mjs` aims from the widget's manifest, which each guide notebook writes into a
 hidden cell, and after each move it waits until Julia has redrawn the figure or the readout

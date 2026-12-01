@@ -5,6 +5,12 @@ between its marks and Enter or Space to select one. A screen reader
 announces each mark as you move to it. A `masque` widget needs no extra
 setup for this.
 
+```@raw html
+<video id="masque-keyboard-clip" src="./assets/keyboard.mp4" title="Pressing Tab to focus a scatter of cities, the arrow keys to move between them, Enter to pick one and Escape to clear it, with CairoMakie"
+       controls muted loop playsinline autoplay
+       style="width:100%;max-width:640px;height:auto;border:0;background:transparent;"></video>
+```
+
 ## Keyboard shortcuts
 
 | Key | What it does |

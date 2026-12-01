@@ -107,6 +107,12 @@ on a touch screen. They take a corner a legend leaves free, the one
 with the least data in it, and a plot too small for them goes without
 (drag, the wheel, the keys and a double-click still work).
 
+```@raw html
+<video id="masque-view-buttons" src="./assets/view-buttons.mp4" title="Zooming an Axis3 in with the + button, panning it with the round handle, and pressing reset, with CairoMakie"
+       controls muted loop playsinline autoplay
+       style="width:100%;max-width:640px;height:auto;border:0;background:transparent;"></video>
+```
+
 To keep them on screen, or to leave them out:
 
 ```julia
