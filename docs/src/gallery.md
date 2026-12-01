@@ -33,11 +33,11 @@ A click or a box feeds the next step of an analysis.
 </a>
 <a class="masque-gallery-card" href="gallery/boxselect">
   <img alt="A two-group scatter with a selection box" src="./assets/gallery/boxselect.png">
-  <span>Box-select scatter</span>
+  <span>Summarize the points in a box</span>
 </a>
 <a class="masque-gallery-card" href="gallery/image">
   <img alt="An RGB image with a region box" src="./assets/gallery/image.png">
-  <span>Image ROI</span>
+  <span>Measure a region of an image</span>
 </a>
 </div>
 ```

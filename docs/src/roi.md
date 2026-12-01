@@ -123,5 +123,6 @@ from takes no clicks, since the box sets its field. The box needs a 2D
 `Axis`; see
 [Supported plots and axes](@ref) for which axes and scales.
 
-For larger examples, [Box-select scatter](@ref) summarizes two groups
-of points inside the box, and [Image ROI](@ref) brushes an image.
+For larger examples, [Summarize the points in a box](@ref) counts and
+averages two groups of points inside the box, and
+[Measure a region of an image](@ref) measures the pixels under it.

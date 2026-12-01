@@ -223,8 +223,8 @@ makedocs(;
             "Annotate a segmentation" => "gallery/segmentation.md",
             "Filter one plot from another" => "gallery/linked.md",
             "From a heatmap cell to its trace" => "gallery/heatmap-trace.md",
-            "Box-select scatter" => "gallery/boxselect.md",
-            "Image ROI" => "gallery/image.md",
+            "Summarize the points in a box" => "gallery/boxselect.md",
+            "Measure a region of an image" => "gallery/image.md",
         ],
         "Reference" => [
             "Supported plots and axes" => "support.md",

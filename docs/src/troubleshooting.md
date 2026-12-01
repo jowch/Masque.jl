@@ -322,7 +322,7 @@ value the event itself:
 Here `s` is what `scatter!` returned. See
 [What the `@bind` value holds](@ref).
 
-### The widget is a PNG after `activate!(type = "svg")`
+### [The widget is a PNG after `activate!(type = "svg")`](@id troubleshooting-svg-png)
 
 **Cause:** `type = "svg"` chooses how a bare `Figure` displays, but
 `masque` always shows a PNG on CairoMakie, or a canvas on WGLMakie,

@@ -7,7 +7,7 @@ below, then click one:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-plots-text-default" data-masque-embed="plots_text" data-masque-segment="default" title="Six cities labelled on a map grid. Hover a name, or click one to see what it returns." style="width:100%;--masque-h:860px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-plots-text-default" data-masque-embed="plots_text" data-masque-segment="default" title="Six cities labeled on a map grid. Hover a name, or click one to see what it returns." style="width:100%;--masque-h:860px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 
@@ -15,7 +15,7 @@ below, then click one:
 Main.masque_fallback("plots_text"; segment = "default")
 ```
 
-The grey markers under the names respond too, as a `scatter!`.
+The gray markers under the names respond too, as a `scatter!`.
 
 ## What a click returns
 
