@@ -7,7 +7,7 @@ nonzero ones, respond. Hover the entries below, then click one:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-plots-spy-default" data-masque-embed="plots_spy" data-masque-segment="default" title="The nonzero links between 20 pages. Hover an entry, or click one to see what it returns." style="width:100%;height:860px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-plots-spy-default" data-masque-embed="plots_spy" data-masque-segment="default" title="The nonzero links between 20 pages. Hover an entry, or click one to see what it returns." style="width:100%;--masque-h:860px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 
@@ -35,7 +35,7 @@ A tooltip template can use `i`, `j` and `value`:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-plots-spy-data" data-masque-embed="plots_spy" data-masque-segment="data" title="The same links with a tooltip naming the two pages and the weight." style="width:100%;height:600px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-plots-spy-data" data-masque-embed="plots_spy" data-masque-segment="data" title="The same links with a tooltip naming the two pages and the weight." style="width:100%;--masque-h:600px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 

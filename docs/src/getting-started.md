@@ -72,7 +72,7 @@ Replace the figure cell with this one:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-gs-figure" data-masque-embed="home_quickstart" data-masque-segment="figure" title="The figure cell: a four-point scatter with a name for each point." style="width:100%;height:360px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-gs-figure" data-masque-embed="home_quickstart" data-masque-segment="figure" title="The figure cell: a four-point scatter with a name for each point." style="width:100%;--masque-h:360px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 
@@ -84,7 +84,7 @@ and pass `pts` to `masque` in the `@bind` cell:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-gs-quickstart" data-masque-embed="home_quickstart" data-masque-segment="value" title="Four-point scatter. Click a point and the readout names it." style="width:100%;height:760px;border:0;background:transparent;overflow:hidden;" scrolling="no"></iframe>
+<iframe id="masque-gs-quickstart" data-masque-embed="home_quickstart" data-masque-segment="value" title="Four-point scatter. Click a point and the readout names it." style="width:100%;--masque-h:760px;border:0;background:transparent;overflow:hidden;" scrolling="no"></iframe>
 </div>
 ```
 

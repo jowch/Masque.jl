@@ -7,7 +7,7 @@ middle sits under a marker, then click one:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-plots-errorbars-default" data-masque-embed="plots_errorbars" data-masque-segment="default" title="Mean response at five doses with error bars. Hover a bar, or click one to see what it returns." style="width:100%;height:820px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-plots-errorbars-default" data-masque-embed="plots_errorbars" data-masque-segment="default" title="Mean response at five doses with error bars. Hover a bar, or click one to see what it returns." style="width:100%;--masque-h:820px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 
@@ -38,7 +38,7 @@ click then returns the payload's fields, and the bar's place moves from
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-plots-errorbars-data" data-masque-embed="plots_errorbars" data-masque-segment="data" title="The same error bars with a tooltip giving the dose and the mean with its error." style="width:100%;height:560px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-plots-errorbars-data" data-masque-embed="plots_errorbars" data-masque-segment="data" title="The same error bars with a tooltip giving the dose and the mean with its error." style="width:100%;--masque-h:560px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 

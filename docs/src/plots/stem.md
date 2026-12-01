@@ -7,7 +7,7 @@ it to your notebook. Hover a point or a stem below, then click one:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-plots-stem-default" data-masque-embed="plots_stem" data-masque-segment="default" title="A decaying signal drawn as stems. Hover a point or a stem, or click one to see what it returns." style="width:100%;height:820px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-plots-stem-default" data-masque-embed="plots_stem" data-masque-segment="default" title="A decaying signal drawn as stems. Hover a point or a stem, or click one to see what it returns." style="width:100%;--masque-h:820px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 
@@ -35,7 +35,7 @@ sample number, and each gets its own template, since a point's value is
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-plots-stem-data" data-masque-embed="plots_stem" data-masque-segment="data" title="The same signal, where hovering a point or a stem names its sample." style="width:100%;height:560px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-plots-stem-data" data-masque-embed="plots_stem" data-masque-segment="data" title="The same signal, where hovering a point or a stem names its sample." style="width:100%;--masque-h:560px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 

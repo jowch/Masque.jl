@@ -8,7 +8,7 @@ its own field. Hover an arc below, then click it:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-plots-arc-default" data-masque-embed="plots_arc" data-masque-segment="default" title="Two arcs, an inner half circle and an outer quarter. Click an arc to pick a point on it." style="width:100%;height:820px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-plots-arc-default" data-masque-embed="plots_arc" data-masque-segment="default" title="Two arcs, an inner half circle and an outer quarter. Click an arc to pick a point on it." style="width:100%;--masque-h:820px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 
@@ -39,7 +39,7 @@ template:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-plots-arc-data" data-masque-embed="plots_arc" data-masque-segment="data" title="The same arcs with tooltips naming each track and its radius." style="width:100%;height:560px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-plots-arc-data" data-masque-embed="plots_arc" data-masque-segment="data" title="The same arcs with tooltips naming each track and its radius." style="width:100%;--masque-h:560px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 

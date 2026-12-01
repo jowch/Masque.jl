@@ -7,7 +7,7 @@ describes.
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-legend-lines" data-masque-embed="legend_lines" data-masque-segment="widget" title="Two lines with a legend. Click an entry and the readout names that series." style="width:100%;height:820px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-legend-lines" data-masque-embed="legend_lines" data-masque-segment="widget" title="Two lines with a legend. Click an entry and the readout names that series." style="width:100%;--masque-h:820px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 
@@ -41,7 +41,7 @@ that uses `pick`. In the same notebook as above:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-legend-fade" data-masque-embed="legend_lines" data-masque-segment="fade" title="A second figure that fades the line whose legend entry you did not click." style="width:100%;height:600px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-legend-fade" data-masque-embed="legend_lines" data-masque-segment="fade" title="A second figure that fades the line whose legend entry you did not click." style="width:100%;--masque-h:600px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 
@@ -60,7 +60,7 @@ both panels highlight its points:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-lv-legend-wash" data-masque-embed="linked_legend_wash" title="Two scatter panels with a legend. Hover an entry to highlight its series on both." style="width:100%;height:720px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-lv-legend-wash" data-masque-embed="linked_legend_wash" title="Two scatter panels with a legend. Hover an entry to highlight its series on both." style="width:100%;--masque-h:720px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 

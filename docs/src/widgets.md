@@ -6,17 +6,9 @@ other cells get one value that holds all of it. By the end of this
 section you can build one that labels points into classes:
 
 ```@raw html
-<video id="masque-widgets-classes-clip" title="Labeling three points good, switching the menu to bad and boxing a group of points, labeling one point unsure, then clicking a good point to take its label off, with CairoMakie"
+<video id="masque-widgets-classes-clip" src="./assets/widgets-classes.mp4" title="Labeling three points good, switching the menu to bad and boxing a group of points, labeling one point unsure, then clicking a good point to take its label off, with CairoMakie"
        controls muted loop playsinline autoplay
        style="width:100%;max-width:640px;height:auto;border:0;background:transparent;"></video>
-<script>
-(function () {
-  var pretty = /\/$/.test(location.pathname) || /\/index\.html$/.test(location.pathname);
-  var el = document.getElementById("masque-widgets-classes-clip");
-  if (!el) return;
-  el.src = (pretty ? "../assets/" : "assets/") + "widgets-classes.mp4";
-})();
-</script>
 ```
 
 Its code is on [Label points into classes](@ref), the last page of this
@@ -29,7 +21,7 @@ become the fields of the value. The example below has two plots:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-widgets-value" data-masque-embed="widgets_value" title="A scatter of samples and a bar chart of batches. Click a point and a bar, and the readout names both." style="width:100%;height:780px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-widgets-value" data-masque-embed="widgets_value" title="A scatter of samples and a bar chart of batches. Click a point and a bar, and the readout names both." style="width:100%;--masque-h:780px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 

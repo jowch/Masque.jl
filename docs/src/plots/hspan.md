@@ -7,7 +7,7 @@ the two shaded periods below, then click one:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-plots-hspan-default" data-masque-embed="plots_hspan" data-masque-segment="default" title="A price over 100 days with two shaded periods. Hover a period, or click one to see what it returns." style="width:100%;height:820px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-plots-hspan-default" data-masque-embed="plots_hspan" data-masque-segment="default" title="A price over 100 days with two shaded periods. Hover a period, or click one to see what it returns." style="width:100%;--masque-h:820px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 
@@ -37,7 +37,7 @@ the order of your data, and a tooltip template that uses its fields:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-plots-hspan-data" data-masque-embed="plots_hspan" data-masque-segment="data" title="The same price with a tooltip naming each shaded period and its days." style="width:100%;height:560px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-plots-hspan-data" data-masque-embed="plots_hspan" data-masque-segment="data" title="The same price with a tooltip naming each shaded period and its days." style="width:100%;--masque-h:560px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 

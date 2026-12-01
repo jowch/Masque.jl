@@ -6,7 +6,7 @@ sends it to your notebook. Hover the violins below, then click one:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-plots-violin-default" data-masque-embed="plots_violin" data-masque-segment="default" title="Three violins of penguin weights. Hover a violin, or click one to see what it returns." style="width:100%;height:820px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-plots-violin-default" data-masque-embed="plots_violin" data-masque-segment="default" title="Three violins of penguin weights. Hover a violin, or click one to see what it returns." style="width:100%;--masque-h:820px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 
@@ -36,7 +36,7 @@ right, and a tooltip template that uses its fields:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-plots-violin-data" data-masque-embed="plots_violin" data-masque-segment="data" title="The same violins with a tooltip giving each species, its count and its median." style="width:100%;height:560px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-plots-violin-data" data-masque-embed="plots_violin" data-masque-segment="data" title="The same violins with a tooltip giving each species, its count and its median." style="width:100%;--masque-h:560px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 
@@ -55,7 +55,7 @@ to the selection or takes it out again:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-plots-violin-many" data-masque-embed="plots_violin" data-masque-segment="many" title="The same violins. Click two to select both." style="width:100%;height:420px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-plots-violin-many" data-masque-embed="plots_violin" data-masque-segment="many" title="The same violins. Click two to select both." style="width:100%;--masque-h:420px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 
@@ -77,7 +77,7 @@ the violins no longer respond on their own:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-plots-violin-axis" data-masque-embed="plots_violin" data-masque-segment="axis" title="The same violins with a readout of the weight under the pointer." style="width:100%;height:420px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-plots-violin-axis" data-masque-embed="plots_violin" data-masque-segment="axis" title="The same violins with a readout of the weight under the pointer." style="width:100%;--masque-h:420px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 

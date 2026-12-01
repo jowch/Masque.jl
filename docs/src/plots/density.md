@@ -6,7 +6,7 @@ to your notebook. Hover the curves below, then click one:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-plots-density-default" data-masque-embed="plots_density" data-masque-segment="default" title="Two overlapping density curves of height. Hover a curve, or click one to see what it returns." style="width:100%;height:820px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-plots-density-default" data-masque-embed="plots_density" data-masque-segment="default" title="Two overlapping density curves of height. Hover a curve, or click one to see what it returns." style="width:100%;--masque-h:820px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 
@@ -29,7 +29,7 @@ curve, give each plot one payload and a tooltip template:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-plots-density-data" data-masque-embed="plots_density" data-masque-segment="data" title="The same curves with a tooltip naming each group." style="width:100%;height:560px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-plots-density-data" data-masque-embed="plots_density" data-masque-segment="data" title="The same curves with a tooltip naming each group." style="width:100%;--masque-h:560px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 
@@ -50,7 +50,7 @@ the curves no longer respond on their own:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-plots-density-axis" data-masque-embed="plots_density" data-masque-segment="axis" title="The same curves with a readout of the height under the pointer." style="width:100%;height:420px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-plots-density-axis" data-masque-embed="plots_density" data-masque-segment="axis" title="The same curves with a readout of the height under the pointer." style="width:100%;--masque-h:420px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 

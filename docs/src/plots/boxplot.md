@@ -7,7 +7,7 @@ below, then click one:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-plots-boxplot-default" data-masque-embed="plots_boxplot" data-masque-segment="default" title="Box plots of trip times on three routes. Hover a box, or click one to see what it returns." style="width:100%;height:860px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-plots-boxplot-default" data-masque-embed="plots_boxplot" data-masque-segment="default" title="Box plots of trip times on three routes. Hover a box, or click one to see what it returns." style="width:100%;--masque-h:860px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 
@@ -35,7 +35,7 @@ template can use the box's own fields, such as `median`, next to yours:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-plots-boxplot-data" data-masque-embed="plots_boxplot" data-masque-segment="data" title="The same boxes with a tooltip giving each route, its stops and its median." style="width:100%;height:560px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-plots-boxplot-data" data-masque-embed="plots_boxplot" data-masque-segment="data" title="The same boxes with a tooltip giving each route, its stops and its median." style="width:100%;--masque-h:560px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 
@@ -56,7 +56,7 @@ box. `radius` sets how many pixels around each one respond:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-plots-boxplot-outliers" data-masque-embed="plots_boxplot" data-masque-segment="outliers" title="The same boxes, where hovering an outlier shows its trip number." style="width:100%;height:520px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-plots-boxplot-outliers" data-masque-embed="plots_boxplot" data-masque-segment="outliers" title="The same boxes, where hovering an outlier shows its trip number." style="width:100%;--masque-h:520px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 

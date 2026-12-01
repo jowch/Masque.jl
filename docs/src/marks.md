@@ -21,7 +21,7 @@ tell which segment was clicked:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-marks-bars" data-masque-embed="marks_bars" title="Stacked bars of sales by quarter. Click a segment and the readout names it." style="width:100%;height:1000px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-marks-bars" data-masque-embed="marks_bars" title="Stacked bars of sales by quarter. Click a segment and the readout names it." style="width:100%;--masque-h:1000px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 
@@ -80,7 +80,7 @@ clicked. To click lines from separate `lines!` calls, name each one in
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-marks-lines" data-masque-embed="marks_lines" title="A sine and a cosine. Click either line to pick its nearest point." style="width:100%;height:820px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-marks-lines" data-masque-embed="marks_lines" title="A sine and a cosine. Click either line to pick its nearest point." style="width:100%;--masque-h:820px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 

@@ -176,7 +176,8 @@ Profiling exists to inform the design, not to sit in a file. The loop is anchore
   fanned out as a workflow (see how Phase 0 was propagated).
 
 ## Layout
-- User docs are the Documenter site, built from `docs/src/` (`docs/make.jl`, deployed by
+- User docs are a Documenter site rendered by DocumenterVitepress, built from `docs/src/`
+  (`docs/make.jl`; theme, nav and the players' script in `docs/src/.vitepress/`; deployed by
   `.github/workflows/Documentation.yml`). Maintainer/design docs live in `docs/dev/`
   (architecture.md = the contract; perf-findings.md = the measured payload/latency envelope +
   the single source of those numbers; frontend-delivery.md = build/delivery decisions).

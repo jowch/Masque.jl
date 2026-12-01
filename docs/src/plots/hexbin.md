@@ -7,7 +7,7 @@ then click one:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-plots-hexbin-default" data-masque-embed="plots_hexbin" data-masque-segment="default" title="Height and weight of 800 people, binned in hexagons. Hover a hexagon, or click one to see what it returns." style="width:100%;height:820px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-plots-hexbin-default" data-masque-embed="plots_hexbin" data-masque-segment="default" title="Height and weight of 800 people, binned in hexagons. Hover a hexagon, or click one to see what it returns." style="width:100%;--masque-h:820px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 
@@ -37,7 +37,7 @@ than payloads. The template can use `x`, `y` and `count`:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-plots-hexbin-data" data-masque-embed="plots_hexbin" data-masque-segment="data" title="The same people with a tooltip giving the count and the hexagon's center." style="width:100%;height:560px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-plots-hexbin-data" data-masque-embed="plots_hexbin" data-masque-segment="data" title="The same people with a tooltip giving the count and the hexagon's center." style="width:100%;--masque-h:560px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 

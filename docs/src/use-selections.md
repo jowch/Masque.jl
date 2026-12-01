@@ -52,7 +52,7 @@ plots that city's series:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-lv-city" data-masque-embed="linked_city" data-masque-segment="widget" title="A map of three cities. Click a city to plot its series in the next cell." style="width:100%;height:760px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-lv-city" data-masque-embed="linked_city" data-masque-segment="widget" title="A map of three cities. Click a city to plot its series in the next cell." style="width:100%;--masque-h:760px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 
@@ -66,7 +66,7 @@ the first click.
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-lv-city-detail" data-masque-embed="linked_city" data-masque-segment="detail" title="The detail cell: the clicked city's series." style="width:100%;height:420px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-lv-city-detail" data-masque-embed="linked_city" data-masque-segment="detail" title="The detail cell: the clicked city's series." style="width:100%;--masque-h:420px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 

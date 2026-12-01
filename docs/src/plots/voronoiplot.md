@@ -6,7 +6,7 @@ and sends it to your notebook. Hover the cells below, then click one:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-plots-voronoiplot-default" data-masque-embed="plots_voronoiplot" data-masque-segment="default" title="Rainfall at 18 stations, as the area nearest each one. Hover a cell, or click one to see what it returns." style="width:100%;height:820px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-plots-voronoiplot-default" data-masque-embed="plots_voronoiplot" data-masque-segment="default" title="Rainfall at 18 stations, as the area nearest each one. Hover a cell, or click one to see what it returns." style="width:100%;--masque-h:820px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 
@@ -35,7 +35,7 @@ Give each cell a payload, one per site in the order of your points:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-plots-voronoiplot-data" data-masque-embed="plots_voronoiplot" data-masque-segment="data" title="The same cells with a tooltip naming each station and its rainfall." style="width:100%;height:560px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-plots-voronoiplot-data" data-masque-embed="plots_voronoiplot" data-masque-segment="data" title="The same cells with a tooltip naming each station and its rainfall." style="width:100%;--masque-h:560px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 

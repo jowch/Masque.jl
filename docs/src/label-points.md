@@ -83,17 +83,9 @@ points:
 ```
 
 ```@raw html
-<video id="masque-widgets-classes-clip" title="Labeling three points good, switching the menu to bad and boxing a group of points, labeling one point unsure, then clicking a good point to take its label off, with CairoMakie"
+<video id="masque-widgets-classes-clip" src="./assets/widgets-classes.mp4" title="Labeling three points good, switching the menu to bad and boxing a group of points, labeling one point unsure, then clicking a good point to take its label off, with CairoMakie"
        controls muted loop playsinline autoplay
        style="width:100%;max-width:640px;height:auto;border:0;background:transparent;"></video>
-<script>
-(function () {
-  var pretty = /\/$/.test(location.pathname) || /\/index\.html$/.test(location.pathname);
-  var el = document.getElementById("masque-widgets-classes-clip");
-  if (!el) return;
-  el.src = (pretty ? "../assets/" : "assets/") + "widgets-classes.mp4";
-})();
-</script>
 ```
 
 ## Use the labels in another cell

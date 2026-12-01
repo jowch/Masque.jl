@@ -7,7 +7,7 @@ contour below, then click one:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-plots-contour-default" data-masque-embed="plots_contour" data-masque-segment="default" title="Contours of a hill's height. Click a contour to pick a point on it." style="width:100%;height:820px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-plots-contour-default" data-masque-embed="plots_contour" data-masque-segment="default" title="Contours of a hill's height. Click a contour to pick a point on it." style="width:100%;--masque-h:820px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 
@@ -38,7 +38,7 @@ several parts](@ref):
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-plots-contour-labels" data-masque-embed="plots_contour" data-masque-segment="labels" title="The same contours with their levels labelled. Hover a label to see its level." style="width:100%;height:420px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-plots-contour-labels" data-masque-embed="plots_contour" data-masque-segment="labels" title="The same contours with their levels labelled. Hover a label to see its level." style="width:100%;--masque-h:420px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 

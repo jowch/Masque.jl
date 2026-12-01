@@ -6,7 +6,7 @@ Hover the markers below, then click one:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-plots-scatter-default" data-masque-embed="plots_scatter" data-masque-segment="default" title="Homes by size and price. Hover a marker, or click one to see what it returns." style="width:100%;height:820px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-plots-scatter-default" data-masque-embed="plots_scatter" data-masque-segment="default" title="Homes by size and price. Hover a marker, or click one to see what it returns." style="width:100%;--masque-h:820px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 
@@ -36,7 +36,7 @@ marker's own `x` and `y` next to yours:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-plots-scatter-data" data-masque-embed="plots_scatter" data-masque-segment="data" title="The same homes with a tooltip giving each street, its rooms, its size and its price." style="width:100%;height:560px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-plots-scatter-data" data-masque-embed="plots_scatter" data-masque-segment="data" title="The same homes with a tooltip giving each street, its rooms, its size and its price." style="width:100%;--masque-h:560px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 
@@ -55,7 +55,7 @@ takes it out again:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-plots-scatter-many" data-masque-embed="plots_scatter" data-masque-segment="many" title="The same homes. Click two markers to select both." style="width:100%;height:420px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-plots-scatter-many" data-masque-embed="plots_scatter" data-masque-segment="many" title="The same homes. Click two markers to select both." style="width:100%;--masque-h:420px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 

@@ -4,9 +4,10 @@
 // A player's height depends on the column: its picture scales with the width and its code
 // cells rewrap. So this opens every page with players once, widens the window through several
 // widths, waits at each for every iframe to settle at its own height, and writes the heights
-// into the page as container queries on the iframe's `.masque-embed-wrap`, joined by straight
-// lines between the measured widths. The iframe's `height:` in the Markdown is dropped: it was
-// one number for every width.
+// as container queries on the iframe's `.masque-embed-wrap`, joined by straight lines between
+// the measured widths, into `embeds/heights.css`. Every page links that file (config.mts):
+// Vitepress swaps pages without reloading, so a page's own <head> can't carry them. A rule
+// selects its iframe by id, so it wins over the `--masque-h` height written in the Markdown.
 //
 //   node measure_players.mjs <docs/build>
 
@@ -14,24 +15,23 @@ import { chromium } from "playwright";
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { join, normalize, relative, sep } from "node:path";
-import { localPlutoAsset, PLUTO_FRONTEND, serve } from "./docs_site.mjs";
+import { join, relative, sep } from "node:path";
+import { builtSite, localPlutoAsset, PLUTO_FRONTEND, serve } from "./docs_site.mjs";
 
 const rootArg = process.argv[2];
 if (!rootArg) {
   console.error("usage: node measure_players.mjs <docs/build>");
   process.exit(2);
 }
-const root = normalize(rootArg);
+const { root, base, sites } = builtSite(rootArg);
 
-// Phones up to the widest column. Documenter shows the sidebar from 1056 px; past 1280 the
-// column stops growing.
-const WIDTHS = [360, 390, 430, 520, 600, 640, 800, 1056, 1280];
+// Phones up to the widest column. Vitepress shows the sidebar from 960 px and the outline
+// from 1280 px; past 1440 the column stops growing.
+const WIDTHS = [360, 390, 430, 520, 600, 640, 768, 959, 1280, 1440];
 const SETTLE_MS = 1500;
 const TIMEOUT_MS = 45000;
 // A player still resizing this late may have settled short of its height: say so.
 const LATE_MS = 20000;
-const STYLE_ID = "masque-player-heights";
 
 function htmlFiles(dir) {
   return readdirSync(dir).flatMap((name) => {
@@ -55,16 +55,18 @@ const sha = (...parts) => {
   for (const p of parts) h.update(p).update("\0");
   return h.digest("hex");
 };
+// The site's stylesheet and its theme script, which mounts the players. Each page's own
+// script is left out: a page's iframe tags are part of its key below.
 function siteStyleHash() {
-  const dir = join(root, "assets");
   const files = [];
   const walk = (d) => readdirSync(d).forEach((n) => {
     const p = join(d, n);
     if (statSync(p).isDirectory()) walk(p);
-    else if (/\.(css|js)$/.test(n)) files.push(p);
+    else if (/^(style|app|theme)\.[\w-]+\.(css|js)$/.test(n)) files.push(p);
   });
+  const dir = join(root, "assets");
   if (existsSync(dir)) walk(dir);
-  return sha(...files.sort().flatMap((f) => [relative(root, f), readFileSync(f)]));
+  return sha(...files.sort().flatMap((f) => [relative(root, f).replace(/\.[\w-]+\.(css|js)$/, ".$1"), readFileSync(f)]));
 }
 // The browser that measures is part of the key: Chromium comes from the Playwright pin, and
 // docs_site.mjs decides which Pluto frontend each player boots.
@@ -90,13 +92,13 @@ if (CACHE_FILE && existsSync(CACHE_FILE)) {
 const keys = new Map(CACHE_FILE ? pages.map((f) => [f, pageKey(f)]) : []);
 
 // Load every player at once, not as the reader scrolls to it.
-const server = serve(root, (html) => html.replaceAll('loading="lazy"', 'loading="eager"'));
+const server = serve(root, (html) => html.replaceAll('loading="lazy"', 'loading="eager"'), base);
 await new Promise((r) => server.listen(0, "127.0.0.1", r));
 const origin = `http://127.0.0.1:${server.address().port}`;
 
 function urlOf(file) {
   const rel = relative(root, file).split(sep).join("/");
-  return `${origin}/${rel.endsWith("index.html") ? rel.slice(0, -"index.html".length) : rel}`;
+  return `${origin}${base}${rel.endsWith("index.html") ? rel.slice(0, -"index.html".length) : rel}`;
 }
 
 // Every iframe's id => the [column width, height] pairs it settled at.
@@ -226,24 +228,26 @@ function rules(id, byWidth) {
 }
 
 const pageIds = new Map();
+const css = [];
+const seen = new Map();
 for (const file of pages) {
-  let html = readFileSync(file, "utf8");
-  const css = [];
+  const html = readFileSync(file, "utf8");
   pageIds.set(file, []);
-  // The measured rules decide the height; the iframe sets its own once it has drawn.
-  html = html.replace(/<iframe\b[^>]*\bdata-masque-embed=[^>]*>/g, (tag) => {
+  for (const tag of html.match(IFRAME_RE) || []) {
     const id = /\sid="([^"]+)"/.exec(tag)?.[1];
     const byWidth = id && heights.get(id);
     if (!byWidth) throw new Error(`${relative(root, file)}: no height measured for ${id || tag}`);
+    // One stylesheet serves every page, so an id may only be used once on the site.
+    if (seen.has(id) && seen.get(id) !== file) {
+      throw new Error(`${id} is on both ${relative(root, seen.get(id))} and ${relative(root, file)}`);
+    }
+    seen.set(id, file);
     pageIds.get(file).push(id);
     css.push(rules(id, byWidth));
-    return tag.replace(/\bstyle="([^"]*)"/, (_, style) => `style="${style.replace(/(^|;)\s*height:\s*[\d.]+px;?/, "$1")}"`);
-  });
-  html = html.replace(new RegExp(`<style id="${STYLE_ID}">[\\s\\S]*?</style>`), "");
-  html = html.replace("</head>", `<style id="${STYLE_ID}">\n${css.join("\n")}\n</style></head>`);
-  writeFileSync(file, html);
-  console.log(`${relative(root, file)}: ${css.length} player${css.length === 1 ? "" : "s"}`);
+  }
+  console.log(`${relative(root, file)}: ${pageIds.get(file).length} player${pageIds.get(file).length === 1 ? "" : "s"}`);
 }
+for (const site of sites) writeFileSync(join(site, "embeds", "heights.css"), css.join("\n") + "\n");
 
 if (CACHE_FILE) {
   // Only this build's pages, so the cache doesn't grow with every change.

@@ -6,7 +6,7 @@ can see. Hover the surface below:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-plots-surface-default" data-masque-embed="plots_surface" data-masque-segment="default" title="A surface of two hills. Hover it to read the height under the pointer." style="width:100%;height:600px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-plots-surface-default" data-masque-embed="plots_surface" data-masque-segment="default" title="A surface of two hills. Hover it to read the height under the pointer." style="width:100%;--masque-h:600px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 
@@ -34,7 +34,7 @@ A tooltip template can use `i`, `j`, `x`, `y` and `z`:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-plots-surface-data" data-masque-embed="plots_surface" data-masque-segment="data" title="The same surface with a tooltip giving the height in kilometers." style="width:100%;height:600px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-plots-surface-data" data-masque-embed="plots_surface" data-masque-segment="data" title="The same surface with a tooltip giving the height in kilometers." style="width:100%;--masque-h:600px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 

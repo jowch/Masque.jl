@@ -6,7 +6,7 @@ sends it to your notebook. Hover the triangles below, then click one:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-plots-triplot-default" data-masque-embed="plots_triplot" data-masque-segment="default" title="The triangles between 12 points. Hover a triangle, or click one to see what it returns." style="width:100%;height:820px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-plots-triplot-default" data-masque-embed="plots_triplot" data-masque-segment="default" title="The triangles between 12 points. Hover a triangle, or click one to see what it returns." style="width:100%;--masque-h:820px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 
@@ -34,7 +34,7 @@ payloads. The template can use `vertices`:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-plots-triplot-data" data-masque-embed="plots_triplot" data-masque-segment="data" title="The same triangles with a tooltip listing each one's points." style="width:100%;height:560px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-plots-triplot-data" data-masque-embed="plots_triplot" data-masque-segment="data" title="The same triangles with a tooltip listing each one's points." style="width:100%;--masque-h:560px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 

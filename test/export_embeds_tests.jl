@@ -124,7 +124,7 @@ end
     # A `#segment=` fragment made Pluto's frontend scroll the docs page to the iframe, and
     # sizing the iframe before Pluto drew its notebook grew it a few px every frame.
     src = read(joinpath(@__DIR__, "..", "docs", "pluto_html_export.jl"), String)
-    embed = read(joinpath(@__DIR__, "..", "docs", "src", "assets", "masque-embed.js"), String)
+    embed = read(joinpath(@__DIR__, "..", "docs", "src", ".vitepress", "theme", "masque-embed.ts"), String)
     @test occursin("exec(location.search)", src)
     @test !occursin("location.hash", src)
     @test occursin("\"?segment=\"", embed)
@@ -650,7 +650,7 @@ end
     @test embeds_href("a.png"; build = "/b", pretty = true, cwd = "/b/gallery") == "../../embeds/a.png"
     @test embeds_href("a.png"; build = "/b", pretty = true, cwd = "/b") == "../embeds/a.png"
     @test embeds_href("a.png"; build = "/b", pretty = false, cwd = "/b/gallery") == "../embeds/a.png"
-    @test embeds_href("a.png"; build = "/b", pretty = false, cwd = "/b") == "embeds/a.png"
+    @test embeds_href("a.png"; build = "/b", pretty = false, cwd = "/b") == "./embeds/a.png"
 end
 
 @testset "player segments: named cell ranges of one notebook" begin

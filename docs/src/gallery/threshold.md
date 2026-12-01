@@ -8,17 +8,9 @@ the figure says how much of the picture is above the cutoff after
 each release.
 
 ```@raw html
-<video id="masque-threshold-clip" title="Dragging a cutoff line across a brightness histogram while the red mask over a picture of cells grows and shrinks, with CairoMakie"
+<video id="masque-threshold-clip" src="../assets/example-threshold.mp4" title="Dragging a cutoff line across a brightness histogram while the red mask over a picture of cells grows and shrinks, with CairoMakie"
        controls muted loop playsinline autoplay
        style="width:100%;max-width:720px;height:auto;border:0;background:transparent;"></video>
-<script>
-(function () {
-  var pretty = /\/$/.test(location.pathname) || /\/index\.html$/.test(location.pathname);
-  var el = document.getElementById("masque-threshold-clip");
-  if (!el) return;
-  el.src = (pretty ? "../../assets/" : "../assets/") + "example-threshold.mp4";
-})();
-</script>
 ```
 
 First, make a picture: a dim, noisy background with eighteen bright

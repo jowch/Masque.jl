@@ -18,7 +18,7 @@ is that event:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-readouts-player" data-masque-embed="readouts_axis" title="Sine plot. Hover to see the coordinates under the pointer." style="width:100%;height:640px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-readouts-player" data-masque-embed="readouts_axis" title="Sine plot. Hover to see the coordinates under the pointer." style="width:100%;--masque-h:640px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 
@@ -71,17 +71,9 @@ end
 ```
 
 ```@raw html
-<video id="masque-readout-colorbar-clip" title="Hovering a colorbar, then clicking two values while the readout shows each, with CairoMakie"
+<video id="masque-readout-colorbar-clip" src="./assets/readout-colorbar.mp4" title="Hovering a colorbar, then clicking two values while the readout shows each, with CairoMakie"
        controls muted loop playsinline autoplay
        style="width:100%;max-width:640px;height:auto;border:0;background:transparent;"></video>
-<script>
-(function () {
-  var pretty = /\/$/.test(location.pathname) || /\/index\.html$/.test(location.pathname);
-  var el = document.getElementById("masque-readout-colorbar-clip");
-  if (!el) return;
-  el.src = (pretty ? "../assets/" : "assets/") + "readout-colorbar.mp4";
-})();
-</script>
 ```
 
 `pick` is `nothing` until the first click on the colorbar. The cells
@@ -129,17 +121,9 @@ end
 ```
 
 ```@raw html
-<video id="masque-readout-threshold-clip" title="Dragging a horizontal threshold down and then up while the readout counts the points above it, with CairoMakie"
+<video id="masque-readout-threshold-clip" src="./assets/readout-threshold.mp4" title="Dragging a horizontal threshold down and then up while the readout counts the points above it, with CairoMakie"
        controls muted loop playsinline autoplay
        style="width:100%;max-width:640px;height:auto;border:0;background:transparent;"></video>
-<script>
-(function () {
-  var pretty = /\/$/.test(location.pathname) || /\/index\.html$/.test(location.pathname);
-  var el = document.getElementById("masque-readout-threshold-clip");
-  if (!el) return;
-  el.src = (pretty ? "../assets/" : "assets/") + "readout-threshold.mp4";
-})();
-</script>
 ```
 
 On a categorical axis, the line shows the category while you drag.
@@ -180,17 +164,9 @@ end
 ```
 
 ```@raw html
-<video id="masque-readout-band-clip" title="Dragging the lower line up and the upper line down while the readout counts the points between them, with CairoMakie"
+<video id="masque-readout-band-clip" src="./assets/readout-band.mp4" title="Dragging the lower line up and the upper line down while the readout counts the points between them, with CairoMakie"
        controls muted loop playsinline autoplay
        style="width:100%;max-width:640px;height:auto;border:0;background:transparent;"></video>
-<script>
-(function () {
-  var pretty = /\/$/.test(location.pathname) || /\/index\.html$/.test(location.pathname);
-  var el = document.getElementById("masque-readout-band-clip");
-  if (!el) return;
-  el.src = (pretty ? "../assets/" : "assets/") + "readout-band.mp4";
-})();
-</script>
 ```
 
 Then `band.low.value` and `band.high.value` are the two lines'
@@ -230,17 +206,9 @@ end
 ```
 
 ```@raw html
-<video id="masque-readout-colorbar-threshold-clip" title="Dragging a cutoff down and then up a colorbar while the readout counts the heatmap cells above it, with CairoMakie"
+<video id="masque-readout-colorbar-threshold-clip" src="./assets/readout-colorbar-threshold.mp4" title="Dragging a cutoff down and then up a colorbar while the readout counts the heatmap cells above it, with CairoMakie"
        controls muted loop playsinline autoplay
        style="width:100%;max-width:640px;height:auto;border:0;background:transparent;"></video>
-<script>
-(function () {
-  var pretty = /\/$/.test(location.pathname) || /\/index\.html$/.test(location.pathname);
-  var el = document.getElementById("masque-readout-colorbar-threshold-clip");
-  if (!el) return;
-  el.src = (pretty ? "../assets/" : "assets/") + "readout-colorbar-threshold.mp4";
-})();
-</script>
 ```
 
 The line runs across the bar, so leave `orientation` out: it is

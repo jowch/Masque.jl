@@ -7,7 +7,7 @@ notebook. Hover the markers below, then click one:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-plots-points3d-default" data-masque-embed="plots_points3d" data-masque-segment="default" title="Response by dose and age in 3D. Hover a marker, or click one to see what it returns." style="width:100%;height:860px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-plots-points3d-default" data-masque-embed="plots_points3d" data-masque-segment="default" title="Response by dose and age in 3D. Hover a marker, or click one to see what it returns." style="width:100%;--masque-h:860px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 
@@ -33,7 +33,7 @@ The template can use `x`, `y` and `z` next to your fields:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-plots-points3d-data" data-masque-embed="plots_points3d" data-masque-segment="data" title="The same markers with a tooltip naming each patient and their response." style="width:100%;height:600px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-plots-points3d-data" data-masque-embed="plots_points3d" data-masque-segment="data" title="The same markers with a tooltip naming each patient and their response." style="width:100%;--masque-h:600px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 
@@ -49,7 +49,7 @@ the one nearer the camera where two overlap:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-plots-points3d-lines" data-masque-embed="plots_points3d" data-masque-segment="lines" title="A helix with spheres along it. Hover the line or a sphere." style="width:100%;height:460px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-plots-points3d-lines" data-masque-embed="plots_points3d" data-masque-segment="lines" title="A helix with spheres along it. Hover the line or a sphere." style="width:100%;--masque-h:460px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 

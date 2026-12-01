@@ -1,7 +1,7 @@
 # A page can show one notebook as several iframes with prose between them. The player TOML
 # names each cell range in `[player.segments]`, as `name = [cell ids]`; an iframe shows one
 # with `data-masque-segment="<name>"`, and all the iframes of one notebook share its `@bind`
-# value (`assets/masque-embed.js` passes it between them). Harvest (`pluto_html_export.jl`)
+# value (`.vitepress/theme/masque-embed.ts` passes it between them). Harvest (`pluto_html_export.jl`)
 # and the text twin (`player_fallback.jl`) both include this file.
 
 # Segment name => its cell ids, in the player's `cells` order (the order the export draws).

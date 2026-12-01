@@ -13,7 +13,7 @@ See
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-gal-image" data-masque-embed="gallery_image" title="Image ROI" style="width:100%;height:1560px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-gal-image" data-masque-embed="gallery_image" title="Image ROI" style="width:100%;--masque-h:1560px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 

@@ -6,7 +6,7 @@ and sends it to your notebook. Hover the bars below, then click one:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-plots-waterfall-default" data-masque-embed="plots_waterfall" data-masque-segment="default" title="A waterfall of a month's money, from the starting balance through each change. Hover a bar, or click one to see what it returns." style="width:100%;height:820px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-plots-waterfall-default" data-masque-embed="plots_waterfall" data-masque-segment="default" title="A waterfall of a month's money, from the starting balance through each change. Hover a bar, or click one to see what it returns." style="width:100%;--masque-h:820px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 
@@ -41,7 +41,7 @@ its fields:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-plots-waterfall-data" data-masque-embed="plots_waterfall" data-masque-segment="data" title="The same waterfall with a tooltip giving each step's name, its change and the running balance." style="width:100%;height:560px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-plots-waterfall-data" data-masque-embed="plots_waterfall" data-masque-segment="data" title="The same waterfall with a tooltip giving each step's name, its change and the running balance." style="width:100%;--masque-h:560px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 

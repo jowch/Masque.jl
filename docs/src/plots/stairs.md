@@ -7,7 +7,7 @@ staircase below, then click a step:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-plots-stairs-default" data-masque-embed="plots_stairs" data-masque-segment="default" title="Staff on shift over ten days, drawn as steps. Click a step to pick it." style="width:100%;height:820px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-plots-stairs-default" data-masque-embed="plots_stairs" data-masque-segment="default" title="Staff on shift over ten days, drawn as steps. Click a step to pick it." style="width:100%;--masque-h:820px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 
@@ -35,7 +35,7 @@ to your fields:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-plots-stairs-data" data-masque-embed="plots_stairs" data-masque-segment="data" title="The same steps with a tooltip naming the team and the day." style="width:100%;height:520px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-plots-stairs-data" data-masque-embed="plots_stairs" data-masque-segment="data" title="The same steps with a tooltip naming the team and the day." style="width:100%;--masque-h:520px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 

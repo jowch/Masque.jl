@@ -6,7 +6,7 @@ sends it to your notebook. Hover the ring below:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-plots-datashader-default" data-masque-embed="plots_datashader" data-masque-segment="default" title="40,000 points drawn with datashader. Hover a pixel to see how many points fell in it." style="width:100%;height:560px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-plots-datashader-default" data-masque-embed="plots_datashader" data-masque-segment="default" title="40,000 points drawn with datashader. Hover a pixel to see how many points fell in it." style="width:100%;--masque-h:560px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 
@@ -36,7 +36,7 @@ A tooltip template can use `value`, `i` and `j`:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-plots-datashader-data" data-masque-embed="plots_datashader" data-masque-segment="data" title="The same points with a tooltip giving the count in words." style="width:100%;height:560px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-plots-datashader-data" data-masque-embed="plots_datashader" data-masque-segment="data" title="The same points with a tooltip giving the count in words." style="width:100%;--masque-h:560px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 

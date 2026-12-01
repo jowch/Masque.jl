@@ -38,17 +38,9 @@ Each click adds a point, as in
 for other cells.
 
 ```@raw html
-<video id="masque-onchange-clip" title="Clicking points one at a time while the red line refits to them, then clicking one again to take it out, with CairoMakie"
+<video id="masque-onchange-clip" src="./assets/onchange.mp4" title="Clicking points one at a time while the red line refits to them, then clicking one again to take it out, with CairoMakie"
        controls muted loop playsinline autoplay
        style="width:100%;max-width:640px;height:auto;border:0;background:transparent;"></video>
-<script>
-(function () {
-  var pretty = /\/$/.test(location.pathname) || /\/index\.html$/.test(location.pathname);
-  var el = document.getElementById("masque-onchange-clip");
-  if (!el) return;
-  el.src = (pretty ? "../assets/" : "assets/") + "onchange.mp4";
-})();
-</script>
 ```
 
 `state` has one field for each plot you can select from and each control,

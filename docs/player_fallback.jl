@@ -3,7 +3,7 @@
 # sees inside the iframe. This builds the same teaching cells as Documenter Markdown: notes
 # as prose, code as `julia` blocks, the idle figure and plain-text readouts. It goes into a
 # `details` admonition after the player (`Main.masque_fallback` in an `@eval` block).
-# `assets/masque-embed.js` opens it and hides the iframe when the player fails to render.
+# `.vitepress/theme/masque-embed.ts` opens it and hides the iframe when the player fails to render.
 #
 # No Pluto: this parses the notebook file, so a docs build with
 # MASQUE_SKIP_EMBED_EXPORT still gets the code and notes. Harvest (`emit_pluto_notebook`)
@@ -99,8 +99,9 @@ end
 # Relative URL from the page an `@eval` block is rendering to `embeds/<file>`. Documenter
 # runs `@eval` with `pwd()` in the page's build directory and does not rewrite relative
 # image links in its output. With pretty URLs a non-index page is one directory deeper.
+# Vitepress bundles a Markdown image only when its path starts with `./` or `../`.
 function embeds_href(file::AbstractString; build::AbstractString, pretty::Bool, cwd::AbstractString = pwd())
     rel = relpath(cwd, build)
     depth = (rel == "." ? 0 : length(splitpath(rel))) + (pretty ? 1 : 0)
-    return join([fill("..", depth); "embeds"; file], "/")
+    return join([depth == 0 ? ["."] : fill("..", depth); "embeds"; file], "/")
 end
