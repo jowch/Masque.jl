@@ -103,6 +103,14 @@ Documenter warns at 100 KiB per page and fails at 200 KiB. With a registered ins
 PNG sets the budget: two default-size widgets warn, three fail. From a checkout (this
 repo's own docs build) one widget already warns and two fail.
 
+With DocumenterVitepress loaded (#668), the block has no `<script>`: the manifest goes into
+an attribute as JSON, where every `"` costs six bytes (`&quot;`), and each `<img>` carries the
+1.9 KB loader in its `onload`. For the 4-point scatter at 400×300 (15.4 KB PNG; 2026-12-01,
+the #668 branch on `f95069c`), the block outside the PNG is 4.1 KB registered against 1.9 KB
+with a script, and the whole block 269 KB from a checkout against 238 KB, the 221 KB bundle
+dominating both. DocumenterVitepress has no page limit, and it writes each block twice, once
+in the HTML and once in the page's script.
+
 ### What scales the manifest
 
 - **Element count**, linearly: ~38 B/element (three integer coordinates at 1–3 B each,

@@ -55,9 +55,17 @@ const _OVERLAY_JS = Ref{String}("")
 # Where a page outside Pluto loads that bundle from: `(url, integrity)`, or `nothing` to
 # inline it in every widget.
 const _OVERLAY_CDN = Ref{Union{Nothing, NamedTuple{(:url, :integrity), Tuple{String, String}}}}(nothing)
+# The script that mounts script-free widgets (`assets/masque-loader.js`), minus its comment
+# lines, since each widget carries it in an attribute.
+const _LOADER_JS = Ref{String}("")
+# Set by the DocumenterVitepress extension: show widgets outside Pluto without a `<script>`
+# and offer no PNG, so the site server-renders the HTML (#668).
+const _SCRIPT_FREE_HTML = Ref(false)
 function __init__()
     dir = normpath(joinpath(@__DIR__, ".."))
     _OVERLAY_JS[] = read(joinpath(dir, "assets", "overlay.js"), String)
+    loader = readlines(joinpath(dir, "assets", "masque-loader.js"))
+    _LOADER_JS[] = join((strip(l) for l in loader if !startswith(lstrip(l), "//")), "\n")
     _OVERLAY_CDN[] = _overlay_cdn(dir, pkgversion(@__MODULE__), _OVERLAY_JS[])
     return nothing
 end

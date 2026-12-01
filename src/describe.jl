@@ -17,7 +17,9 @@ with_titles(w::MasqueWidget, titles) = MasqueWidget(w.b64, w.manifest, w.display
 # The picture as the page shows it now: the last settled frame of a pan, zoom or `onchange`
 # redraw, else the first picture (#637). The PNG in the cell's HTML stays the first one, since
 # Pluto keeps the output it was given; asking the widget again gets the latest.
-Base.showable(::MIME"image/png", w::MasqueWidget) = !isempty(w.b64)
+# A docs site that ranks PNG above HTML (DocumenterVitepress) would show only the picture, so
+# its extension turns the PNG off there (#668).
+Base.showable(::MIME"image/png", w::MasqueWidget) = !isempty(w.b64) && !_SCRIPT_FREE_HTML[]
 function Base.show(io::IO, ::MIME"image/png", w::MasqueWidget)
     png = _latest_png(w.render_frame)
     return png === nothing ? write(io, base64decode(w.b64)) : write(io, png)
