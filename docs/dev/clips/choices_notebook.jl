@@ -38,9 +38,7 @@ begin
     xs = 1:20
     fig = Figure(size = (560, 380))
     ax = Axis(fig[1, 1]; title = "pick a scale, tick the series")
-    for (k, name) in enumerate(["a", "b", "c"])
-        lines!(ax, xs, k .* xs; label = name)
-    end
+    plots = [lines!(ax, xs, k .* xs; label = name) for (k, name) in enumerate(["a", "b", "c"])]
     scale = RadioGroup(
         fig[1, 2];
         options = ["linear", ("sqrt", sqrt), ("log", log1p)],
@@ -53,7 +51,17 @@ begin
         orientation = :horizontal,
         tellwidth = false,
     )
-    wid = masque(fig, (; scale, series))
+    # Redraw from the controls: the radio group's scale, and only the ticked series.
+    function redraw(state)
+        f = state.scale == "linear" ? identity : state.scale
+        for (k, (p, name)) in enumerate(zip(plots, ["a", "b", "c"]))
+            update!(p, xs, f.(k .* xs); visible = name in state.series)
+        end
+        reset_limits!(ax)
+        return
+    end
+    redraw((scale = "linear", series = ["a", "b"]))
+    wid = masque(fig, (; scale, series); onchange = redraw)
 end;
 
 # ╔═╡ c1d50023-0001-4000-8000-000000000003
