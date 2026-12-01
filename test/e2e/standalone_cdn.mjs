@@ -94,6 +94,18 @@ try {
       }, body);
       if (!late) throw new Error(`${what}: a widget added later did not mount`);
       console.log(`E2E OK [CDN] — ${what}: a widget added later mounts`);
+
+      // Dropping a widget from the page takes its overlay down, so a site's navigation
+      // doesn't leave listeners behind; a widget moved within the page keeps its overlay.
+      const dropped = await p.evaluate(async () => {
+        const [moved, gone] = document.querySelectorAll(".ip-host");
+        document.body.appendChild(moved);
+        gone.remove();
+        for (let i = 0; i < 20 && !gone.masqueDead; i++) await new Promise((r) => setTimeout(r, 50));
+        return { gone: !!gone.masqueDead, moved: !moved.masqueDead };
+      });
+      if (!dropped.gone || !dropped.moved) throw new Error(`${what}: after a drop and a move ${JSON.stringify(dropped)}`);
+      console.log(`E2E OK [CDN] — ${what}: a dropped widget's overlay is taken down, a moved one stays`);
     }
 
     // The classic Jupyter Notebook inserts output HTML inertly and runs each script from

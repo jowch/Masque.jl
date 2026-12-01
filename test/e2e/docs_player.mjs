@@ -729,6 +729,15 @@ try {
       throw new Error(`@example widgets: after navigating to the page, the CairoMakie widgets did not mount (${page.url()})`);
     });
     console.log("E2E OK [docs @example] — reached by the site's navigation, both widgets mount");
+
+    // Leaving the page by the site's navigation takes those overlays down (#668).
+    await page.evaluate(() => { window.__masqueLeft = [...document.querySelectorAll(".ip-host")].slice(0, 2); });
+    await page.locator(`.VPNavBarTitle a:visible`).first().click();
+    await page.waitForFunction(() => window.__masqueLeft.every((h) => h.masqueDead), null, { timeout: 10000 }).catch(async () => {
+      const st = await page.evaluate(() => ({ url: location.href, dead: window.__masqueLeft.map((h) => !!h.masqueDead), left: !!window.__masqueLeft }));
+      throw new Error(`@example widgets: after leaving the page by its navigation, overlays still up ${JSON.stringify(st)}`);
+    });
+    console.log("E2E OK [docs @example] — leaving the page by the site's navigation takes its overlays down");
   }
 
   // The page stays where the reader is while its players load. A `#segment=` address once

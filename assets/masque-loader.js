@@ -4,7 +4,8 @@
 // own Masque version: `data-masque-src` (+ `data-masque-integrity`), or the script itself in
 // `data-masque-code` for a git checkout. The widget's <img> runs this file from its `onload`;
 // a site can also load it in <head>, which needs no inline code. Either way it mounts every
-// widget on the page once, now and as pages add them. The <img> gets this file without its
+// widget on the page once, now and as pages add them, and takes an overlay down once the page
+// drops its widget, as a site's own navigation does. The <img> gets this file without its
 // comment lines, one statement per line, so keep every comment on a line of its own.
 (function () {
   if (window.__masqueMount) return;
@@ -40,8 +41,10 @@
     if (!img || host.__masqueMounted) return;
     host.__masqueMounted = true;
     var manifest = JSON.parse(host.getAttribute("data-masque-manifest"), revive);
+    // The overlay's listeners live on window; resolving this takes them down (see drop).
+    var gone = new Promise(function (ok) { host.__masqueDrop = ok; });
     overlay(host).then(function (Masque) {
-      Masque.mount(img, manifest, new Promise(function () {}), null);
+      Masque.mount(img, manifest, gone, null);
     }, function () {
       console.warn("Masque: the overlay script didn't load, so this figure has no hover.");
     });
@@ -52,10 +55,22 @@
     if (host) mount(host);
     node.querySelectorAll(SEL).forEach(mount);
   }
+  function drop(node) {
+    if (node.nodeType !== 1) return;
+    var hosts = Array.prototype.slice.call(node.querySelectorAll(SEL));
+    if (node.matches(SEL)) hosts.push(node);
+    hosts.forEach(function (host) {
+      // A widget the page moved rather than dropped is back in the document by now.
+      if (host.isConnected || !host.__masqueDrop) return;
+      host.__masqueDrop();
+      host.__masqueDrop = null;
+      host.__masqueMounted = false;
+    });
+  }
   window.__masqueMount = mount;
   scan(document.documentElement);
   new MutationObserver(function (records) {
-    records.forEach(function (r) { r.addedNodes.forEach(scan); });
+    records.forEach(function (r) { r.removedNodes.forEach(drop); r.addedNodes.forEach(scan); });
   }).observe(document.documentElement, { childList: true, subtree: true });
   document.addEventListener("DOMContentLoaded", function () { scan(document.documentElement); });
 })();

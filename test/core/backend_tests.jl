@@ -469,7 +469,9 @@ end
     json(x) = sprint(Masque._js_literal, x; context = :masque_json => true)
     @test json([NaN, Inf, -Inf, 1.5]) == "[\"\\u0000NaN\",\"\\u0000Inf\",\"\\u0000-Inf\",1.5]"
     @test JSON3.read(json([NaN, Inf])) == ["\0NaN", "\0Inf"]
-    # The picture runs the loader, which has no comment left to swallow the next line.
+    # The picture runs the loader, which has no comment left to swallow the next line. Its
+    # header asks for one statement per line and comments on lines of their own; a `//`
+    # inside a string (a URL) would need this check to change.
     onload = attr(html, "onload")
     @test startswith(onload, "if(!window.__masqueMount){") && endswith(onload, "window.__masqueMount(this.parentElement)")
     @test occursin(Masque._LOADER_JS[], onload)
