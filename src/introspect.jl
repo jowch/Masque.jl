@@ -995,7 +995,9 @@ function _boxplot_whiskers(ax, p; id = :whiskers, payloads = nothing, tol = noth
     dims = _along(_value_dim(!horiz), :low, :high)
     pl = _merge_payloads(_unconvert_payloads(ax, defaults), payloads, "SegmentInteractable"; dims)
     i = _whole_lines(ax, paths, id, pl, something(tol, _line_tol(segs)), label; tooltip)
-    return _with_linewidth(i, segs)
+    # A whisker's vertices are its ends and its cap's, not data points: it reads out as a whole,
+    # its payload alone, rather than the vertex nearest the pointer.
+    return _with_linewidth(_with_samples(i, nothing, nothing), segs)
 end
 
 # The outliers are the box plot's `scatter!`, one element per point, box by box and in the

@@ -1997,6 +1997,10 @@ end
         @test [pl.high for pl in wh.payloads][[2, 4]] == [9.0, 19.0]         # upper whisker ends
         @test [pl.high for pl in wh.payloads][[1, 3]] ≈ [box.payloads[1].q1, box.payloads[2].q1]
         @test [pl.low for pl in wh.payloads][[2, 4]] ≈ [box.payloads[1].q3, box.payloads[2].q3]
+        # A whisker reads out as a whole, its payload alone: it ships no data samples, so the
+        # tooltip names its ends rather than the vertex nearest the pointer.
+        wl = only(filter(l -> l["id"] == "boxplot.whiskers", masque(fig).manifest["layers"]))
+        @test wl["kind"] == "lines" && !haskey(wl, "points")
         # The default `whiskerwidth = 0` draws no cap: each whisker is a single segment.
         @test all(length(pth) == 2 for pth in wh.paths)
         # Outliers: category, value, and where each is in the data, box by box.

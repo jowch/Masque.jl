@@ -2441,12 +2441,19 @@ end
 # its numbers in 1/q image px (#588), which the overlay divides out as the manifest lands.
 function coords_layers(w)
     return map(w.manifest["layers"]) do l
-        haskey(l, "q") || return l
-        d = Dict{String, Any}(k => v for (k, v) in l if k != "q")
-        d["geometry"] = Masque._geometry_px(l)
+        haskey(l, "q") || return _nan_null(l)
+        d = Dict{String, Any}(k => _nan_null(v) for (k, v) in l if k != "q")
+        d["geometry"] = _nan_null(Masque._geometry_px(l))
         return d
     end
 end
+# JSON has no NaN: a gap in a line (a box plot's whisker and its cap) goes out as `null`, which
+# the drivers skip as they skip a non-finite number.
+_nan_null(x::AbstractFloat) = isnan(x) ? nothing : x
+_nan_null(x::AbstractVector{<:AbstractVector}) = Any[_nan_null(v) for v in x]
+_nan_null(x::AbstractVector{<:Real}) = any(isnan, x) ? Any[_nan_null(v) for v in x] : x
+_nan_null(x::AbstractDict) = Dict{String, Any}(string(k) => _nan_null(v) for (k, v) in x)
+_nan_null(x) = x
 
 # The text a notebook prints for one sweep widget's `@bind` value `ev`: the field the case is
 # about (its `field`, else its `layerId`), or the whole value for `"*"`. A widget without that
