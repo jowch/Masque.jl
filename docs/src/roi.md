@@ -5,6 +5,12 @@ covers: the points inside it, a block of heatmap cells, or the box's own
 coordinates. Cells that use the value respond when you release the box,
 not while you drag it.
 
+The box on this page stays on the plot after you release it, and the
+reader can move and resize it. To let the reader select marks by
+dragging a box that goes away once it has selected them, you don't need
+this page: pass the plot with `select = :many`, as
+[Select several marks](@ref) shows.
+
 Drag the box over the stations below:
 
 ```@raw html

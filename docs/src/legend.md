@@ -34,10 +34,12 @@ without it in a cell that uses `pick`, the way the next section does.
 A figure with a second legend gives `sel.legend_2` in the same way, and
 plots that take clicks keep their own fields.
 
-## Fade the other series
+## Use the clicked series in another figure
 
-To fade the series you did not click, create a second figure in a cell
-that uses `pick`. In the same notebook as above:
+A click fades the other series in the widget itself. To show the same
+choice in another figure, create it in a cell that uses `pick`. In the
+same notebook as above, a second figure fades the series you did not
+click:
 
 ```@raw html
 <div class="masque-embed-wrap">

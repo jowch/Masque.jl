@@ -1,29 +1,31 @@
 # Design and limitations
 
 Masque works differently from other interactive plotting libraries in
-a few places, and a few features are not finished yet. Below is how
-Masque behaves today and, where there is one, what to do instead.
+a few places. Below is how Masque behaves and, where you might expect
+something else, what to do instead.
 
 ## How Masque behaves
 
 Tooltips and highlights respond in the browser without Julia, so they
-are instant. The `@bind` value changes only when you click. To use a
+are instant. The `@bind` value changes when you click a mark, release a
+box or a threshold line, or move a control, and never on hover. To use a
 mark in Julia, click it. See [How interactions work](@ref).
 
 A click selects one mark of a plot and replaces that plot's previous
-selection, and each plot in the figure keeps its own. To select several
-marks at once, drag a box over them with an [`ROIInteractable`](@ref).
-The box is a rectangle and selects from one layer: a set of points, or
-a heatmap or image.
+selection, and each plot in the figure keeps its own. To let the reader
+select several marks, by clicking or by dragging a box over them, pass
+the plot with `select = :many`; see [Select several marks](@ref). Ctrl-Z
+(Cmd-Z on a Mac) takes back the last change.
 
 Your figure stays as you created it. Highlights are drawn on top of the
-image, so a click on its own cannot hide a series, recolor a mark, or
-zoom in. Do those in Julia from the `@bind` value. For example,
-[Legend](@ref) fades the other series when you click a legend entry.
+image, so a click on its own cannot hide a series or recolor a mark. To
+change the plots as the reader clicks, pass `onchange`; see
+[Update the figure](@ref), or create a second figure in a cell that
+uses the `@bind` value, as [Legend](@ref) does.
 
-A pan or orbit stays where you left it until you double-click an empty
-part of the plot, which puts it back, or the figure is created again.
-See [Pan, zoom and orbit](@ref).
+A pan or orbit stays where you left it until you press the reset button
+in the plot's corner, double-click an empty part of the plot, or the
+figure is created again. See [Pan, zoom and orbit](@ref).
 
 Each widget knows only its own figure. To have a click in one plot
 highlight the same observation in another, connect the two in Pluto

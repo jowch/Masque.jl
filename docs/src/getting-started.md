@@ -103,8 +103,8 @@ were recorded from a real notebook (see
 - [How Masque works](@ref): how hover, clicks, payloads, and `@bind` fit together
 - [Tooltips](@ref): templates, number formatting, and dark figures
 - [What each mark returns](@ref): bars, polygons, lines, and polar points
-- [Brush a region](@ref): drag a box and get the points inside it
-- [Selection](@ref): start with a mark selected, or keep one across a rebuild
+- [Selection](@ref): select several marks, or drag a box over them
+- [Brush a region](@ref): a box that stays on the plot, with the points inside it
 - [Use selections in other cells](@ref): update another plot or a table from a click
 - [Examples](@ref): worked examples to copy
 - [Backends](@ref): CairoMakie or WGLMakie
