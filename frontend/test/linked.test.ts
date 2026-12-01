@@ -170,6 +170,39 @@ describe("linked selections (#346)", () => {
         expect(fadeKept(shadow).sort()).toEqual(["a:0", "a:2", "b:0", "b:2"])
     })
 
+    it("a legend entry's click picks where hover finds it, on either side of its edge (#673)", () => {
+        // Chromium cuts a click's client px to whole px but keeps the pointer events' fraction.
+        const press = (s: HTMLElement, x: number, y: number) => {
+            ptr(s, "pointermove", x, y)
+            const hot = s.classList.contains("hot")
+            ptr(s, "pointerdown", x, y, { button: 0 })
+            ptr(s, "pointerup", x, y, { button: 0 })
+            click(s, Math.trunc(x), Math.trunc(y))
+            return hot
+        }
+        // The entry is centred at image (500, 60), 80 x 40: client x 230 to 270, y 20 to 40.
+        const legend: HitLayer = { id: "legend", kind: "rects", geometry: [500, 60, 80, 40], payloads: [{ label: "a" }], axis: "ax1",
+            events: ["click", "hover"], links: [["a:1", "a:3"]], bond: "legend" }
+        // In a linked group, and over a plot of its own with no group.
+        const linkedM = panels({ many: true })
+        linkedM.layers.unshift(legend)
+        const plain: Manifest = { width: 1200, height: 800, scaling: 2, transforms: { ax1: tf(0) }, fields: ["a"], initial: { a: { items: [] } },
+            layers: [legend, { ...panels().layers[0], group: undefined, many: true }] }
+        for (const [m, picked, none] of [
+            [linkedM, (v: Record<string, unknown>) => v.cells, { rows: [] }],
+            [plain, (v: Record<string, unknown>) => v.a, { items: [] }],
+        ] as const) {
+            const { host, surface } = setup(m)
+            const value = () => picked((host as unknown as { value: Record<string, unknown> }).value)
+            // Just past the corner, where hover finds nothing, though the click's whole px is inside.
+            expect(press(surface, 270.3, 40.4)).toBe(false)
+            expect(value()).toEqual(none)
+            // Just inside it, where the click's whole px is too.
+            expect(press(surface, 269.7, 39.6)).toBe(true)
+            expect(value()).not.toEqual(none)
+        }
+    })
+
     it("a group's picks fade every plot of the group, also one that holds none of them", () => {
         // `c` shares `a`'s axis and draws only row 3, which isn't picked; `d` is a member `onchange` hid.
         const m = panels({ many: true, n: 4, members: ["a", "b", "c", "d"], rows: { a: [0, 1, 2], b: [0, 1, 2], c: [3], d: [3] } })

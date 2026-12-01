@@ -238,11 +238,10 @@ const CLIPS = {
       await c.glide(to, 1700, 40);
       await c.page.mouse.up();
       await c.settle(1600);
-      // The legend's entries, as rects (x, y, w, h); Japan is the lowest.
+      // The legend's entries, as rects (centre x, centre y, w, h); Japan is the lowest.
       const g = c.mf.layers.find((l) => l.id === "legend").geometry;
       const rects = [0, 1, 2].map((k) => g.slice(4 * k, 4 * k + 4)).sort((p, q) => p[1] - q[1]);
-      const [x, y, w, h] = rects[2];
-      const japan = c.px(x + w / 2, y + h / 2);
+      const japan = c.px(rects[2][0], rects[2][1]);
       await c.glide(japan, 1000);
       await sleep(500);
       // Ctrl-click adds the entry's cars; a plain click would replace the box's.
