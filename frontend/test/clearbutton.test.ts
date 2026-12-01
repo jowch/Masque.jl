@@ -196,6 +196,38 @@ describe("the Clear button on a widget", () => {
         expect(box.style.left).toContain(`${INSET + boxBreadth(24) + PAN_GAP + clearWidth(24)}px`)
     })
 
+    it("a select = :many grid: a cell picked shows it, and a press clears the cells", () => {
+        const grid: HitLayer = {
+            id: "cells", kind: "grid", axis: "ax1", events: ["click", "hover"], payloads: [], many: true,
+            geometry: { xedges: [0, 600, 1200], yedges: [0, 400, 800], ncols: 2, nrows: 2 } as never,
+        }
+        const { host, shadow, surface, click } = setup({ ...manifestOf(), layers: [grid] })
+        const box = shadow.querySelector(".masque-clr") as HTMLElement
+        const btn = box.querySelector("button") as HTMLButtonElement
+        click(100, 100)
+        const runs = () => ((host as unknown as { value: Record<string, { runs?: unknown[] }> }).value.cells?.runs ?? []).length
+        expect(runs()).toBeGreaterThan(0)
+        pointer(surface, "pointermove", 300, 200)
+        expect(box.classList.contains("show")).toBe(true)
+        btn.click()
+        expect(runs()).toBe(0)
+        expect(btn.textContent).toBe("Undo")
+    })
+
+    it("keyboard focus on the figure shows it at full strength; a pointer's focus does not", () => {
+        const { surface, box, click } = setup(manifestOf())
+        click(50, 50)
+        surface.classList.add("pointer-focus")
+        surface.dispatchEvent(new FocusEvent("focusin", { bubbles: true, composed: true }))
+        expect(box!.classList.contains("show")).toBe(false)
+        surface.classList.remove("pointer-focus")
+        surface.dispatchEvent(new FocusEvent("focusin", { bubbles: true, composed: true }))
+        expect(box!.classList.contains("show")).toBe(true)
+        expect(box!.classList.contains("full")).toBe(true)
+        surface.dispatchEvent(new FocusEvent("focusout", { bubbles: true, composed: true }))
+        expect(box!.classList.contains("show")).toBe(false)
+    })
+
     it("works without a live channel, as Escape does", () => {
         const { surface, btn, click, picks } = setup(manifestOf(), false)
         click(50, 50)
