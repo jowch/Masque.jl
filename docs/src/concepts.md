@@ -5,6 +5,7 @@ made: hovering a mark shows its data, and clicking a mark, or dragging a
 box or a threshold line, sends a value to your notebook through `@bind`.
 
 ```@raw html
+<div class="masque-diagram-wrap">
 <svg class="masque-diagram" viewBox="0 0 560 250" role="img" style="width:100%;max-width:560px;height:auto;display:block;margin:16px auto;"
      aria-label="Your notebook creates a figure and binds masque(fig) to sel, which shows the figure on the page. Hovering the figure shows a tooltip and leaves sel as it is. A click sets sel, and the cells that use sel respond.">
   <defs>
@@ -41,6 +42,7 @@ box or a threshold line, sends a value to your notebook through `@bind`.
     <text x="274" y="224" text-anchor="middle" font-size="12" style="fill:var(--vp-c-text-2)">sets <tspan style="font-family:var(--vp-font-family-mono)">sel</tspan></text>
   </g>
 </svg>
+</div>
 ```
 
 ## One figure, one widget
