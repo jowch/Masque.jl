@@ -8,7 +8,7 @@ click one:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-plots-qqplot-default" data-masque-embed="plots_qqplot" data-masque-segment="default" title="A normal quantile plot of 80 waiting times, with a reference line. Hover a point, or click one to see what it returns." style="width:100%;height:860px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-plots-qqplot-default" data-masque-embed="plots_qqplot" data-masque-segment="default" title="A normal quantile plot of 80 waiting times, with a reference line. Hover a point, or click one to see what it returns." style="width:100%;--masque-h:860px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 
@@ -44,7 +44,7 @@ its default tooltip:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-plots-qqplot-data" data-masque-embed="plots_qqplot" data-masque-segment="data" title="The same plot with a tooltip naming the customer each point is." style="width:100%;height:560px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-plots-qqplot-data" data-masque-embed="plots_qqplot" data-masque-segment="data" title="The same plot with a tooltip naming the customer each point is." style="width:100%;--masque-h:560px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 

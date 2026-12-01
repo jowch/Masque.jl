@@ -9,7 +9,7 @@ or traces at one time.
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-slice-player" data-masque-embed="slice_spectra" data-masque-segment="widget" title="Three absorbance spectra. Hover to read each spectrum at the wavelength under the pointer." style="width:100%;height:950px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-slice-player" data-masque-embed="slice_spectra" data-masque-segment="widget" title="Three absorbance spectra. Hover to read each spectrum at the wavelength under the pointer." style="width:100%;--masque-h:950px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 
@@ -71,7 +71,7 @@ wavelength you clicked, and a later cell can read your data there:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-slice-value" data-masque-embed="slice_spectra" data-masque-segment="value" title="A cell that reads each spectrum at the clicked wavelength." style="width:100%;height:240px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-slice-value" data-masque-embed="slice_spectra" data-masque-segment="value" title="A cell that reads each spectrum at the clicked wavelength." style="width:100%;--masque-h:240px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 

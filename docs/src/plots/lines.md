@@ -8,7 +8,7 @@ its own field. Hover a line below, then click it:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-plots-lines-default" data-masque-embed="plots_lines" data-masque-segment="default" title="Temperatures in Berlin and Oslo over a day. Click a line to pick its nearest hour." style="width:100%;height:820px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-plots-lines-default" data-masque-embed="plots_lines" data-masque-segment="default" title="Temperatures in Berlin and Oslo over a day. Click a line to pick its nearest hour." style="width:100%;--masque-h:820px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 
@@ -42,7 +42,7 @@ your fields:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-plots-lines-data" data-masque-embed="plots_lines" data-masque-segment="data" title="The same lines with a tooltip naming the city and the hour." style="width:100%;height:560px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-plots-lines-data" data-masque-embed="plots_lines" data-masque-segment="data" title="The same lines with a tooltip naming the city and the hour." style="width:100%;--masque-h:560px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 
@@ -60,7 +60,7 @@ using the lines' `label`s:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-plots-lines-slice" data-masque-embed="plots_lines" data-masque-segment="slice" title="The same lines, where hovering shows both temperatures at the hour under the pointer." style="width:100%;height:420px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-plots-lines-slice" data-masque-embed="plots_lines" data-masque-segment="slice" title="The same lines, where hovering shows both temperatures at the hour under the pointer." style="width:100%;--masque-h:420px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 

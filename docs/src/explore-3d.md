@@ -12,7 +12,7 @@ the surface below shows the height under the pointer:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-explore-3d" data-masque-embed="explore_3d" title="A terrain surface with five stations. Hover the surface or a station, and click a station." style="width:100%;height:1290px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-explore-3d" data-masque-embed="explore_3d" title="A terrain surface with five stations. Hover the surface or a station, and click a station." style="width:100%;--masque-h:1290px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 

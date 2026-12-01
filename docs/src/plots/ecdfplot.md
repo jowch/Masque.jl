@@ -8,7 +8,7 @@ it:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-plots-ecdfplot-default" data-masque-embed="plots_ecdfplot" data-masque-segment="default" title="The share of 60 trains by delay. Click the curve to pick a delay." style="width:100%;height:820px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-plots-ecdfplot-default" data-masque-embed="plots_ecdfplot" data-masque-segment="default" title="The share of 60 trains by delay. Click the curve to pick a delay." style="width:100%;--masque-h:820px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 
@@ -40,7 +40,7 @@ as a percentage:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-plots-ecdfplot-data" data-masque-embed="plots_ecdfplot" data-masque-segment="data" title="The same curve with a tooltip that reads the share as a sentence." style="width:100%;height:520px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-plots-ecdfplot-data" data-masque-embed="plots_ecdfplot" data-masque-segment="data" title="The same curve with a tooltip that reads the share as a sentence." style="width:100%;--masque-h:520px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 

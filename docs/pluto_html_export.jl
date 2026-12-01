@@ -330,7 +330,7 @@ const PLUTO_EXPORT_SIM_JS = raw"""
   }
   // The segments of one notebook share its value: the iframe showing the widget posts each
   // value to the page, and the page passes it to the notebook's other iframes
-  // (`assets/masque-embed.js`), which patch their own cells.
+  // (`.vitepress/theme/masque-embed.ts`), which patch their own cells.
   const framed = window.parent && window.parent !== window;
   const showsWidget = !window.masqueSegment || window.masqueSegment.indexOf(WIDGET_ID) !== -1;
   function announce(v) {

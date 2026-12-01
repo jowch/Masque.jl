@@ -25,17 +25,9 @@ clicking empty space inside the axis, or pressing Escape clears it: the
 plot is back to full color and `sel.cities` is `nothing` again.
 
 ```@raw html
-<video id="masque-selection-replace-clip" title="Clicking Tokyo, then Lagos, which replaces it, clicking Lagos again to clear it, then picking Lima and clearing it with a click on empty space, and picking Delhi and clearing it with Escape, with CairoMakie"
+<video id="masque-selection-replace-clip" src="./assets/selection-replace.mp4" title="Clicking Tokyo, then Lagos, which replaces it, clicking Lagos again to clear it, then picking Lima and clearing it with a click on empty space, and picking Delhi and clearing it with Escape, with CairoMakie"
        controls muted loop playsinline autoplay
        style="width:100%;max-width:640px;height:auto;border:0;background:transparent;"></video>
-<script>
-(function () {
-  var pretty = /\/$/.test(location.pathname) || /\/index\.html$/.test(location.pathname);
-  var el = document.getElementById("masque-selection-replace-clip");
-  if (!el) return;
-  el.src = (pretty ? "../assets/" : "assets/") + "selection-replace.mp4";
-})();
-</script>
 ```
 
 Each plot keeps its own selection, so in a figure with two scatters,
@@ -100,17 +92,9 @@ adds them instead, and clicking a selected entry again takes them out.
 On a legend built with `select = :many`, a click adds them.
 
 ```@raw html
-<video id="masque-selection-many-clip" title="Clicking three cities, clicking one again to take it out, then dragging a box that adds two more, with CairoMakie"
+<video id="masque-selection-many-clip" src="./assets/selection-many.mp4" title="Clicking three cities, clicking one again to take it out, then dragging a box that adds two more, with CairoMakie"
        controls muted loop playsinline autoplay
        style="width:100%;max-width:640px;height:auto;border:0;background:transparent;"></video>
-<script>
-(function () {
-  var pretty = /\/$/.test(location.pathname) || /\/index\.html$/.test(location.pathname);
-  var el = document.getElementById("masque-selection-many-clip");
-  if (!el) return;
-  el.src = (pretty ? "../assets/" : "assets/") + "selection-many.mp4";
-})();
-</script>
 ```
 
 A selected point, bar, or shape with no other selected mark near it
@@ -135,7 +119,7 @@ anyone clicks. Click another city to replace it:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-selection-start" data-masque-embed="selection_start" title="Four cities with Tokyo selected. Click another and the readout names it." style="width:100%;height:820px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-selection-start" data-masque-embed="selection_start" title="Four cities with Tokyo selected. Click another and the readout names it." style="width:100%;--masque-h:820px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 

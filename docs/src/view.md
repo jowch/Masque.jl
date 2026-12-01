@@ -6,17 +6,9 @@ plot to pan it, Ctrl+scroll (Cmd+scroll on a Mac) to zoom, or drag an
 so cells that use it do not respond.
 
 ```@raw html
-<video id="masque-view-clip" title="Dragging a 2D scatter to pan it, with CairoMakie"
+<video id="masque-view-clip" src="./assets/view-pan.mp4" title="Dragging a 2D scatter to pan it, with CairoMakie"
        controls muted loop playsinline autoplay
        style="width:100%;max-width:640px;height:auto;border:0;background:transparent;"></video>
-<script>
-(function () {
-  var pretty = /\/$/.test(location.pathname) || /\/index\.html$/.test(location.pathname);
-  var el = document.getElementById("masque-view-clip");
-  if (!el) return;
-  el.src = (pretty ? "../assets/" : "assets/") + "view-pan.mp4";
-})();
-</script>
 ```
 
 ## Pan and zoom a 2D axis
@@ -76,17 +68,9 @@ directions they share. Only the axes you want to drag from need a
 `ViewInteractable`.
 
 ```@raw html
-<video id="masque-linkaxes-clip" title="Dragging the left of two linked axes to pan it while the right one pans with it, with CairoMakie"
+<video id="masque-linkaxes-clip" src="./assets/view-linkaxes.mp4" title="Dragging the left of two linked axes to pan it while the right one pans with it, with CairoMakie"
        controls muted loop playsinline autoplay
        style="width:100%;max-width:640px;height:auto;border:0;background:transparent;"></video>
-<script>
-(function () {
-  var pretty = /\/$/.test(location.pathname) || /\/index\.html$/.test(location.pathname);
-  var el = document.getElementById("masque-linkaxes-clip");
-  if (!el) return;
-  el.src = (pretty ? "../assets/" : "assets/") + "view-linkaxes.mp4";
-})();
-</script>
 ```
 
 If the same axis has a threshold line or a brushing box, a plain drag
@@ -140,17 +124,9 @@ elevation) instead of panning. It works on both backends, and you can
 hover over and click the marks as the view turns.
 
 ```@raw html
-<video id="masque-view-orbit" title="Dragging an Axis3 to orbit three markers, with CairoMakie"
+<video id="masque-view-orbit" src="./assets/view-orbit.mp4" title="Dragging an Axis3 to orbit three markers, with CairoMakie"
        controls muted loop playsinline autoplay
        style="width:100%;max-width:640px;height:auto;border:0;background:transparent;"></video>
-<script>
-(function () {
-  var pretty = /\/$/.test(location.pathname) || /\/index\.html$/.test(location.pathname);
-  var el = document.getElementById("masque-view-orbit");
-  if (!el) return;
-  el.src = (pretty ? "../assets/" : "assets/") + "view-orbit.mp4";
-})();
-</script>
 ```
 
 ```julia
@@ -216,17 +192,9 @@ end
 ```
 
 ```@raw html
-<video id="masque-linkcameras-clip" title="Dragging the left of two Axis3 panels while the right one turns with it, with CairoMakie"
+<video id="masque-linkcameras-clip" src="./assets/view-linkcameras.mp4" title="Dragging the left of two Axis3 panels while the right one turns with it, with CairoMakie"
        controls muted loop playsinline autoplay
        style="width:100%;max-width:640px;height:auto;border:0;background:transparent;"></video>
-<script>
-(function () {
-  var pretty = /\/$/.test(location.pathname) || /\/index\.html$/.test(location.pathname);
-  var el = document.getElementById("masque-linkcameras-clip");
-  if (!el) return;
-  el.src = (pretty ? "../assets/" : "assets/") + "view-linkcameras.mp4";
-})();
-</script>
 ```
 
 Give each panel its own `ViewInteractable` to drag any of them. Zoom and

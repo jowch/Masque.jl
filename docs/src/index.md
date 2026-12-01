@@ -1,13 +1,42 @@
-# Masque.jl
+```@raw html
+---
+layout: home
 
-Masque adds tooltips and click selection to Makie figures in a Pluto
-notebook. Clicking a mark updates a `@bind` variable, so the rest of your
-notebook can respond. [Ready to get started?](getting-started.md)
+hero:
+  name: Masque.jl
+  text: Your Makie plots in Pluto, ready to hover and click
+  tagline: Tooltips, click and box selection, and Makie sliders and menus for CairoMakie and WGLMakie. What the reader picks comes back to your notebook as a variable.
+  actions:
+    - theme: brand
+      text: Get started
+      link: /getting-started
+    - theme: alt
+      text: See the examples
+      link: /gallery
+    - theme: alt
+      text: GitHub
+      link: https://github.com/jowch/Masque.jl
+
+features:
+  - title: Tooltips you write
+    details: Hover over a point, line, bar, heatmap cell or polygon to see its data.
+    link: /tooltips
+  - title: Picks as a variable
+    details: Click or box-select marks, and the cells that use the variable respond.
+    link: /selection
+  - title: Widgets in the figure
+    details: Makie sliders, toggles and menus work in the notebook, in the same variable.
+    link: /widgets
+  - title: No server
+    details: An exported notebook keeps its tooltips and highlights, with no Julia running.
+    link: /publish
+---
+```
 
 ## [Tooltips](@id home-tooltips)
 
 ```@raw html
-<img src="assets/home/hover.webp" width="1168" height="768"
+<img class="masque-loop" src="./assets/home/hover.webp" width="1168" height="768"
      alt="Hovering over a star shows its name, spectral type, and distance">
 ```
 
@@ -15,11 +44,6 @@ Hover over a point, bar, heatmap cell, or polygon to see its data in a
 tooltip. You choose what the tooltip says. See [Tooltips](@ref).
 
 ## Select marks
-
-```@raw html
-<img src="assets/demo.webp" width="1448" height="834"
-     alt="Clicking Lagos, São Paulo and Tokyo on a map of cities, dragging a box over Europe to add its cities, then pressing Ctrl-Z to take the box back, while the cell below lists the picked cities">
-```
 
 Click a mark to send it to your notebook. With `select = :many`, each
 click adds a mark, and dragging a box picks every mark inside it.
@@ -30,7 +54,7 @@ Ctrl-Z (Cmd-Z on a Mac) takes back the last change. See
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-home-controls" data-masque-embed="controls_wave" data-masque-segment="widget" title="A sine curve with a frequency slider and a dotted-line toggle. Moving either redraws the curve." style="width:100%;height:620px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-home-controls" data-masque-embed="controls_wave" data-masque-segment="widget" title="A sine curve with a frequency slider and a dotted-line toggle. Moving either redraws the curve." style="width:100%;--masque-h:620px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 
@@ -43,7 +67,7 @@ one that labels points into classes.
 ## [Pan, zoom and orbit](@id home-pan-orbit)
 
 ```@raw html
-<video class="masque-loop" src="assets/home/orbit.mp4" width="1456" height="828"
+<video class="masque-loop" src="./assets/home/orbit.mp4" width="1456" height="828"
        muted loop playsinline autoplay
        aria-label="Dragging the pointer on an Axis3 trefoil knot in a Pluto cell orbits the camera"></video>
 ```
@@ -54,7 +78,7 @@ Drag a 2D axis to pan, or an `Axis3` to orbit, and Ctrl+scroll
 ## Highlight from the legend
 
 ```@raw html
-<img src="assets/home/legend.webp" width="1188" height="878"
+<img class="masque-loop" src="./assets/home/legend.webp" width="1188" height="878"
      alt="Clicking a species in the legend keeps that class and fades the others">
 ```
 
@@ -69,7 +93,7 @@ notebook, like the figure below: hover over a borough to try it. See
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-home-export" data-masque-embed="home_export" title="New York City boroughs. Hover a borough to see its name." style="width:100%;height:520px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-home-export" data-masque-embed="home_export" title="New York City boroughs. Hover a borough to see its name." style="width:100%;--masque-h:520px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 

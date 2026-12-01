@@ -1,0 +1,162 @@
+/* Players: a Pluto notebook's cells in an iframe (masque-embed.ts loads them). The wrap
+   clips the iframe to the code-block radius so it reads as part of the page, with no inner
+   scrollbars. */
+.masque-embed-wrap {
+  /* measure_players.mjs writes each player's height for the wrap's width as container
+     queries in embeds/heights.css, so the page holds the player's space while it loads. */
+  container-type: inline-size;
+  border-radius: 8px;
+  overflow: hidden;
+  margin-block: 16px;
+  border: 1px solid var(--vp-c-divider);
+}
+.masque-embed-wrap iframe {
+  display: block;
+  width: 100%;
+  border: 0;
+  overflow: hidden;
+  /* The height written in the Markdown, until heights.css (which wins by id) or the player
+     itself (an inline height, once it has drawn) says otherwise. */
+  height: var(--masque-h, 300px);
+}
+
+/* Markdown `|---|` separators compile to inline `text-align: right` (and `:---:` to
+   center). Left-align headers and cells on every docs page. */
+.vp-doc table th,
+.vp-doc table td {
+  text-align: left !important;
+}
+
+/* Gallery index: one card per demo. Screenshots are the figure only; the player lives on
+   the linked page. */
+.masque-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+  margin-block: 16px;
+}
+.vp-doc a.masque-gallery-card {
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  color: inherit;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--vp-c-divider);
+  background: #fff;
+  transition: border-color 0.2s;
+}
+.masque-gallery-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  background: #fff;
+}
+.masque-gallery-card span {
+  padding: 10px 12px 12px;
+  font-weight: 600;
+  color: var(--vp-c-text-1);
+  background: var(--vp-c-bg-soft);
+}
+.vp-doc a.masque-gallery-card:hover {
+  border-color: var(--vp-c-brand-1);
+}
+
+/* The Home loops are recorded at 2x (1168-1456 px), so cap them at 720 px wide.
+   `height: auto` keeps the video's width/height attributes from stretching it. */
+.vp-doc img.masque-loop,
+.vp-doc video.masque-loop {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 720px;
+}
+
+/* Pictures carry their width and height so the page keeps their space while they load;
+   `height: auto` scales them with the column. */
+.vp-doc img[width][height] {
+  height: auto;
+}
+
+/* The text twin under a working player is for search and for readers who want the code as
+   text, so it sits as one quiet line. When the player fails, masque-embed.ts adds
+   `masque-fallback-active` and the twin keeps the full `details` block look. */
+.masque-embed-wrap + .details.custom-block:not(.masque-fallback-active) {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  margin-top: -8px;
+}
+.masque-embed-wrap + .details.custom-block:not(.masque-fallback-active) > summary {
+  color: var(--vp-c-text-3);
+  font-size: 13px;
+  font-weight: 400;
+  margin: 0;
+}
+.masque-embed-wrap + .details.custom-block:not(.masque-fallback-active) > summary:hover {
+  text-decoration: underline;
+}
+
+/* Home hero: the loop sits where Vitepress puts a hero image, at its full column width. */
+.VPHero .image-container:has(.masque-hero-loop) {
+  width: 100%;
+  height: auto;
+  transform: none;
+}
+.VPHero .image-bg {
+  display: none;
+}
+.masque-hero-loop {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  border: 1px solid var(--vp-c-divider);
+  box-shadow: var(--vp-shadow-3);
+}
+@media (min-width: 960px) {
+  .VPHero.has-image .image {
+    flex-basis: 55%;
+  }
+  .VPHero.has-image .main {
+    max-width: 45%;
+  }
+}
+:root,
+:root.dark {
+  --vp-home-hero-name-color: var(--vp-c-brand-1);
+  --vp-home-hero-name-background: none;
+}
+/* One blue in both themes, as on the light pages, instead of the template's dark green. */
+:root.dark {
+  --vp-c-brand: #4cb3f5;
+  --vp-c-brand-1: #4cb3f5;
+  --vp-c-brand-2: #6fc2f7;
+  --vp-c-brand-3: #0a7ac2;
+  --vp-button-brand-border: #0a7ac2;
+  --vp-button-brand-bg: #0a7ac2;
+  --vp-button-brand-hover-border: #0a7ac2;
+  --vp-button-brand-hover-bg: #0b6aa8;
+  --vp-custom-block-tip-border: #0a7ac2;
+}
+/* Below 960px Vitepress pulls a hero image up under the nav bar to centre a logo; the loop
+   is wider than tall, so it sits in the flow under the text instead. */
+@media (max-width: 959px) {
+  .VPHero.has-image .image {
+    order: 2;
+    margin: 32px 0 0;
+  }
+}
+@media (min-width: 960px) {
+  .VPHero .name,
+  .VPHero .text {
+    font-size: 44px;
+    line-height: 52px;
+  }
+  .VPHero .tagline {
+    font-size: 19px;
+    line-height: 30px;
+  }
+}

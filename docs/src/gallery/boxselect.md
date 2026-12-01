@@ -13,7 +13,7 @@ in the box. An empty box gives `[]` rather than `nothing`. See
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-gal-boxselect" data-masque-embed="gallery_boxselect" title="Box-select scatter" style="width:100%;height:1400px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-gal-boxselect" data-masque-embed="gallery_boxselect" title="Box-select scatter" style="width:100%;--masque-h:1400px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 

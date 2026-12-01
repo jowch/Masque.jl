@@ -7,17 +7,9 @@ the figure lists the objects left out and the mean area of the rest. One
 click lands on a good cell by mistake, and Ctrl-Z takes it back.
 
 ```@raw html
-<video id="masque-segmentation-clip" title="Clicking three objects that are cells stuck together, clicking a round cell by mistake and pressing Ctrl-Z to take it back, while the cell below lists the objects left out, with CairoMakie"
+<video id="masque-segmentation-clip" src="../assets/example-segmentation.mp4" title="Clicking three objects that are cells stuck together, clicking a round cell by mistake and pressing Ctrl-Z to take it back, while the cell below lists the objects left out, with CairoMakie"
        controls muted loop playsinline autoplay
        style="width:100%;max-width:640px;height:auto;border:0;background:transparent;"></video>
-<script>
-(function () {
-  var pretty = /\/$/.test(location.pathname) || /\/index\.html$/.test(location.pathname);
-  var el = document.getElementById("masque-segmentation-clip");
-  if (!el) return;
-  el.src = (pretty ? "../../assets/" : "../assets/") + "example-segmentation.mp4";
-})();
-</script>
 ```
 
 First, make a picture of bright cells on a dim background:

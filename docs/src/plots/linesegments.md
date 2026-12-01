@@ -7,7 +7,7 @@ one:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-plots-linesegments-default" data-masque-embed="plots_linesegments" data-masque-segment="default" title="A project schedule drawn as five segments. Hover a segment, or click one to see what it returns." style="width:100%;height:820px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-plots-linesegments-default" data-masque-embed="plots_linesegments" data-masque-segment="default" title="A project schedule drawn as five segments. Hover a segment, or click one to see what it returns." style="width:100%;--masque-h:820px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 
@@ -36,7 +36,7 @@ them. The tooltip then shows your fields:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-plots-linesegments-data" data-masque-embed="plots_linesegments" data-masque-segment="data" title="The same schedule with a tooltip naming each task and its days." style="width:100%;height:560px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-plots-linesegments-data" data-masque-embed="plots_linesegments" data-masque-segment="data" title="The same schedule with a tooltip naming each task and its days." style="width:100%;--masque-h:560px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 

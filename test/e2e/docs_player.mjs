@@ -17,16 +17,16 @@
 //   node docs_player.mjs <docs/build>
 
 import { chromium } from "playwright";
-import { existsSync, readFileSync } from "node:fs";
-import { join, normalize } from "node:path";
-import { localPlutoAsset, PLUTO_FRONTEND, serve } from "./docs_site.mjs";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import { builtSite, localPlutoAsset, PLUTO_FRONTEND, serve } from "./docs_site.mjs";
 
 const rootArg = process.argv[2];
 if (!rootArg) {
   console.error("usage: node docs_player.mjs <docs/build>");
   process.exit(2);
 }
-const root = normalize(rootArg);
+const { root, base } = builtSite(rootArg);
 
 
 const POINTS = [
@@ -37,8 +37,8 @@ const POINTS = [
 ];
 
 function gettingStartedPath() {
-  if (existsSync(join(root, "getting-started", "index.html"))) return "/getting-started/";
   if (existsSync(join(root, "getting-started.html"))) return "/getting-started.html";
+  if (existsSync(join(root, "getting-started", "index.html"))) return "/getting-started/";
   throw new Error(`no getting-started page under ${root}`);
 }
 
@@ -173,9 +173,9 @@ async function clickPoint(frame, index) {
 }
 
 const path = gettingStartedPath();
-const server = serve(root);
+const server = serve(root, null, base);
 await new Promise((r) => server.listen(0, "127.0.0.1", r));
-const url = `http://127.0.0.1:${server.address().port}${path}`;
+const url = `http://127.0.0.1:${server.address().port}${base}${path.slice(1)}`;
 
 const consoleLog = [];
 const netLog = [];
@@ -187,7 +187,7 @@ try {
   // creates .ip-host. Same context the live Pluto click test uses.
   const context = await browser.newContext({ locale: "en-US", timezoneId: "UTC" });
   const page = await context.newPage();
-  page.on("console", (msg) => consoleLog.push(`${msg.type()}: ${msg.text()}`));
+  page.on("console", (msg) => consoleLog.push(`${msg.type()}: ${msg.text()}${msg.type() === "error" ? ` (at ${msg.location().url || "?"})` : ""}`));
   page.on("pageerror", (err) => consoleLog.push(`pageerror: ${err.message}`));
   const sharedFetched = [];
   page.on("request", (req) => { if (req.url().includes("/embeds/shared/")) sharedFetched.push(req.url()); });
@@ -301,7 +301,7 @@ try {
     const wrap = document.getElementById("masque-gs-quickstart").closest(".masque-embed-wrap");
     const twin = wrap.nextElementSibling;
     return {
-      twin: !!(twin && twin.matches("details.admonition.is-details")),
+      twin: !!(twin && twin.matches("details.details")),
       open: !!(twin && twin.open),
       wrapShown: getComputedStyle(wrap).display !== "none",
     };
@@ -325,11 +325,11 @@ try {
   // windows; each must swap the readout. Box-select: drag the real box with the pointer;
   // whatever set it encloses must be recorded.
   const openPlayer = async (name, embed) => {
-    const p = existsSync(join(root, "gallery", name, "index.html")) ? `/gallery/${name}/` : `/gallery/${name}.html`;
+    const p = existsSync(join(root, `gallery/${name}.html`)) ? `/gallery/${name}.html` : `/gallery/${name}/`;
     const misses = [];
     const onConsole = (m) => { if (/no snapshot for/.test(m.text())) misses.push(m.text()); };
     page.on("console", onConsole);
-    await page.goto(`http://127.0.0.1:${server.address().port}${p}`, { waitUntil: "domcontentloaded" });
+    await page.goto(`http://127.0.0.1:${server.address().port}${base}${p.slice(1)}`, { waitUntil: "domcontentloaded" });
     const el = page.locator(`iframe[data-masque-embed="${embed}"]`);
     await el.waitFor({ state: "attached", timeout: 20000 });
     await el.evaluate((f) => {
@@ -449,11 +449,11 @@ try {
   // shows only its own cells, the sim chip stays with the widget, and dragging the box in
   // the figure's iframe swaps the table in the other one.
   {
-    const p = existsSync(join(root, "roi", "index.html")) ? "/roi/" : "/roi.html";
+    const p = existsSync(join(root, "roi.html")) ? "/roi.html" : "/roi/";
     const misses = [];
     const onConsole = (m) => { if (/no snapshot for|no segment/.test(m.text())) misses.push(m.text()); };
     page.on("console", onConsole);
-    await page.goto(`http://127.0.0.1:${server.address().port}${p}`, { waitUntil: "domcontentloaded" });
+    await page.goto(`http://127.0.0.1:${server.address().port}${base}${p.slice(1)}`, { waitUntil: "domcontentloaded" });
     const segEl = (name) => page.locator(`iframe[data-masque-embed="roi_table"][data-masque-segment="${name}"]`);
     for (const name of ["figure", "table"]) {
       await segEl(name).waitFor({ state: "attached", timeout: 20000 });
@@ -521,8 +521,8 @@ try {
   // the widget segment must change the figure in the fade segment. That figure is a CairoMakie
   // cell, whose `data:image/png;base64, …` (with a space) the export moves to a shared file.
   {
-    const p = existsSync(join(root, "legend", "index.html")) ? "/legend/" : "/legend.html";
-    await page.goto(`http://127.0.0.1:${server.address().port}${p}`, { waitUntil: "domcontentloaded" });
+    const p = existsSync(join(root, "legend.html")) ? "/legend.html" : "/legend/";
+    await page.goto(`http://127.0.0.1:${server.address().port}${base}${p.slice(1)}`, { waitUntil: "domcontentloaded" });
     const segEl = (name) => page.locator(`iframe[data-masque-embed="legend_lines"][data-masque-segment="${name}"]`);
     for (const name of ["widget", "fade"]) {
       await segEl(name).waitFor({ state: "attached", timeout: 20000 });
@@ -584,11 +584,11 @@ try {
   // from that setting's frame, and the value cell in the other iframe follows. The download
   // link sits with the widget and serves the notebook, and nothing says "not computed".
   {
-    const p = existsSync(join(root, "controls", "index.html")) ? "/controls/" : "/controls.html";
+    const p = existsSync(join(root, "controls.html")) ? "/controls.html" : "/controls/";
     const frameReqs = [];
     const onReq = (r) => { if (/controls_wave\.frames\//.test(r.url())) frameReqs.push(r.url()); };
     page.on("request", onReq);
-    await page.goto(`http://127.0.0.1:${server.address().port}${p}`, { waitUntil: "domcontentloaded" });
+    await page.goto(`http://127.0.0.1:${server.address().port}${base}${p.slice(1)}`, { waitUntil: "domcontentloaded" });
     const segEl = (name) => page.locator(`iframe[data-masque-embed="controls_wave"][data-masque-segment="${name}"]`);
     for (const name of ["widget", "value"]) {
       await segEl(name).waitFor({ state: "attached", timeout: 20000 });
@@ -660,9 +660,9 @@ try {
   // mounts, the WGLMakie one draws its canvas, hovering a point with the real pointer shows
   // its tooltip, and the page logs no errors.
   {
-    const p = existsSync(join(root, "publish", "index.html")) ? "/publish/" : "/publish.html";
+    const p = existsSync(join(root, "publish.html")) ? "/publish.html" : "/publish/";
     const before = consoleLog.length;
-    await page.goto(`http://127.0.0.1:${server.address().port}${p}`, { waitUntil: "load" });
+    await page.goto(`http://127.0.0.1:${server.address().port}${base}${p.slice(1)}`, { waitUntil: "load" });
     await page.waitForFunction(() => {
       const hosts = [...document.querySelectorAll(".ip-host")];
       const mounted = (h) => [...h.querySelectorAll("*")].some((el) => el.shadowRoot?.querySelector(".surface"));
@@ -724,7 +724,7 @@ try {
     // With scripts off, the same page shows each widget's plain figure.
     const noJs = await browser.newContext({ javaScriptEnabled: false });
     const page3 = await noJs.newPage();
-    await page3.goto(`http://127.0.0.1:${server.address().port}${p}`, { waitUntil: "load" });
+    await page3.goto(`http://127.0.0.1:${server.address().port}${base}${p.slice(1)}`, { waitUntil: "load" });
     const widths = await page3.evaluate(() => [...document.querySelectorAll(".ip-host img")].map((i) => i.naturalWidth));
     await noJs.close();
     if (widths.length !== 2 || !widths.every((w) => w > 0)) throw new Error(`@example widgets with scripts off: image widths ${JSON.stringify(widths)}`);
@@ -763,6 +763,38 @@ try {
   if (settle.shift > 0.1) throw new Error(`the page moved by ${settle.shift.toFixed(3)} (layout shift) while its players loaded`);
   console.log(`E2E OK [docs layout] — the page stays put while its players load (layout shift ${settle.shift.toFixed(3)})`);
 
+  // A click from the home page loads the next page without a page load, so its players
+  // and clips must start without DOMContentLoaded: the player mounts and draws, and the
+  // autoplay clip plays.
+  const nav = await browser.newContext({ locale: "en-US", timezoneId: "UTC", viewport: { width: 1280, height: 860 } });
+  const page5 = await nav.newPage();
+  await page5.route(PLUTO_FRONTEND, async (route) => {
+    const file = localPlutoAsset(route.request().url());
+    if (file) await route.fulfill({ path: file });
+    else await route.continue();
+  });
+  await page5.goto(`http://127.0.0.1:${server.address().port}${base}`, { waitUntil: "load" });
+  await page5.evaluate(() => { window.masqueNoReload = true; });
+  await page5.locator(".VPFeature", { hasText: "Picks as a variable" }).first().click();
+  await page5.waitForURL(/\/selection/);
+  await page5.locator("iframe[data-masque-embed]").first().evaluate((el) => el.scrollIntoView({ block: "center" }));
+  await page5.waitForFunction(() => {
+    const f = document.querySelector("iframe[data-masque-embed]");
+    const d = f && f.contentDocument;
+    return d && d.querySelector("pluto-notebook pluto-cell");
+  }, null, { timeout: 30000 }).catch(() => {
+    throw new Error("after a click from the home page, the selection page's player never drew");
+  });
+  await page5.locator("video").first().evaluate((el) => el.scrollIntoView({ block: "center" }));
+  const clip = await page5.waitForFunction(() => {
+    const v = document.querySelector("video");
+    return v && !v.paused && v.currentTime > 0 && { src: v.currentSrc, reload: !window.masqueNoReload };
+  }, null, { timeout: 15000 }).then((h) => h.jsonValue()).catch(() => null);
+  await nav.close();
+  if (!clip) throw new Error("after a click from the home page, the selection page's clip did not play");
+  if (clip.reload) throw new Error("the click from the home page reloaded the page instead of navigating in place");
+  console.log("E2E OK [docs navigation] — after a click from the home page, the next page's player drew and its clip played, with no page load");
+
   // Pluto's frontend unreachable: the iframe never draws a cell, so the page hides it and
   // opens the text twin, whose code, idle figure, and readout need no CDN.
   const blocked = await browser.newContext({ locale: "en-US", timezoneId: "UTC" });
@@ -797,13 +829,15 @@ try {
   }
   if (!twin.text.includes("click a point")) throw new Error("text twin is missing the idle readout");
   if (!(twin.img > 0)) throw new Error(`text twin's idle figure did not load (naturalWidth ${twin.img})`);
+  // The site's search finds the quick start's code, which only the text twin holds as text.
+  await page2.locator(".VPNavBarSearch button").first().click();
+  await page2.locator(".VPLocalSearchBox input").fill("interactables payloads points");
+  const hit = await page2.waitForFunction(() => [...document.querySelectorAll(".VPLocalSearchBox .result")]
+    .map((a) => a.getAttribute("href") || "").find((h) => h.includes("getting-started")), null, { timeout: 15000 })
+    .then((h) => h.jsonValue()).catch(() => null);
   await blocked.close();
-
-  const index = readFileSync(join(root, "search_index.js"), "utf8");
-  if (!index.includes("interactables(s; payloads = points)")) {
-    throw new Error("search_index.js does not carry the quick start's code");
-  }
-  console.log(`E2E OK [docs player] — CDN blocked: text twin opened (${twin.codeBlocks} code blocks, figure ${twin.img}px), code is in the search index`);
+  if (!hit) throw new Error("the site's search does not find the quick start's code on the getting started page");
+  console.log(`E2E OK [docs player] — CDN blocked: text twin opened (${twin.codeBlocks} code blocks, figure ${twin.img}px), and search finds its code (${hit})`);
 } catch (e) {
   failed = e;
 } finally {

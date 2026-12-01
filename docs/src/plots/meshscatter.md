@@ -6,7 +6,7 @@ sends it to your notebook. Hover the spheres below, then click one:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-plots-meshscatter-default" data-masque-embed="plots_meshscatter" data-masque-segment="default" title="Twelve spheres placed by x and y. Hover a sphere, or click one to see what it returns." style="width:100%;height:820px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-plots-meshscatter-default" data-masque-embed="plots_meshscatter" data-masque-segment="default" title="Twelve spheres placed by x and y. Hover a sphere, or click one to see what it returns." style="width:100%;--masque-h:820px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 
@@ -32,7 +32,7 @@ and a tooltip template that uses its fields:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-plots-meshscatter-data" data-masque-embed="plots_meshscatter" data-masque-segment="data" title="The same spheres with a tooltip naming each one and its position." style="width:100%;height:520px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-plots-meshscatter-data" data-masque-embed="plots_meshscatter" data-masque-segment="data" title="The same spheres with a tooltip naming each one and its position." style="width:100%;--masque-h:520px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 

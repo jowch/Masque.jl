@@ -6,7 +6,7 @@ the boxes. Hover each part below, then click one:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-plots-rainclouds-default" data-masque-embed="plots_rainclouds" data-masque-segment="default" title="A raincloud plot of scores in two regions. Hover a raindrop, a violin or a box, or click one to see what it returns." style="width:100%;height:900px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-plots-rainclouds-default" data-masque-embed="plots_rainclouds" data-masque-segment="default" title="A raincloud plot of scores in two regions. Hover a raindrop, a violin or a box, or click one to see what it returns." style="width:100%;--masque-h:900px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 
@@ -48,7 +48,7 @@ default fields:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-plots-rainclouds-data" data-masque-embed="plots_rainclouds" data-masque-segment="data" title="The same raincloud plot, with each raindrop's student and each violin's region in its tooltip." style="width:100%;height:560px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-plots-rainclouds-data" data-masque-embed="plots_rainclouds" data-masque-segment="data" title="The same raincloud plot, with each raindrop's student and each violin's region in its tooltip." style="width:100%;--masque-h:560px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 
@@ -69,7 +69,7 @@ raindrops one at a time:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-plots-rainclouds-many" data-masque-embed="plots_rainclouds" data-masque-segment="many" title="The same raincloud plot. Click several raindrops to select them." style="width:100%;height:460px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-plots-rainclouds-many" data-masque-embed="plots_rainclouds" data-masque-segment="many" title="The same raincloud plot. Click several raindrops to select them." style="width:100%;--masque-h:460px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 

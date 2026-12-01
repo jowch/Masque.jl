@@ -8,7 +8,7 @@ notebook. Hover the arrowheads below, then click one:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-plots-streamplot-default" data-masque-embed="plots_streamplot" data-masque-segment="default" title="A swirling flow. Hover an arrowhead or a stream line, or click one to see what it returns." style="width:100%;height:820px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-plots-streamplot-default" data-masque-embed="plots_streamplot" data-masque-segment="default" title="A swirling flow. Hover an arrowhead or a stream line, or click one to see what it returns." style="width:100%;--masque-h:820px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 
@@ -40,7 +40,7 @@ keeps its default:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-plots-streamplot-data" data-masque-embed="plots_streamplot" data-masque-segment="data" title="The same flow with a tooltip giving the point in kilometers." style="width:100%;height:560px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-plots-streamplot-data" data-masque-embed="plots_streamplot" data-masque-segment="data" title="The same flow with a tooltip giving the point in kilometers." style="width:100%;--masque-h:560px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 

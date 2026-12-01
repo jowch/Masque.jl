@@ -8,7 +8,7 @@ click one:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-plots-series-default" data-masque-embed="plots_series" data-masque-segment="default" title="Units sold by week for three regions. Click a curve to pick its nearest week." style="width:100%;height:820px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-plots-series-default" data-masque-embed="plots_series" data-masque-segment="default" title="Units sold by week for three regions. Click a curve to pick its nearest week." style="width:100%;--masque-h:820px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 
@@ -37,7 +37,7 @@ hovered point's `x` and `y` next to your fields:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-plots-series-data" data-masque-embed="plots_series" data-masque-segment="data" title="The same curves with a tooltip naming the region, its manager and the week." style="width:100%;height:560px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-plots-series-data" data-masque-embed="plots_series" data-masque-segment="data" title="The same curves with a tooltip naming the region, its manager and the week." style="width:100%;--masque-h:560px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 

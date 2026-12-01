@@ -7,7 +7,7 @@ readout lists the heights in that bin:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-plots-hist-default" data-masque-embed="plots_hist" data-masque-segment="default" title="A histogram of 300 heights. Click a bin to list the heights in it." style="width:100%;height:900px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-plots-hist-default" data-masque-embed="plots_hist" data-masque-segment="default" title="A histogram of 300 heights. Click a bin to list the heights in it." style="width:100%;--masque-h:900px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 
@@ -37,7 +37,7 @@ terms. The template uses the bin's own fields:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-plots-hist-data" data-masque-embed="plots_hist" data-masque-segment="data" title="The same histogram with a tooltip giving the number of people and the range of heights." style="width:100%;height:520px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-plots-hist-data" data-masque-embed="plots_hist" data-masque-segment="data" title="The same histogram with a tooltip giving the number of people and the range of heights." style="width:100%;--masque-h:520px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 

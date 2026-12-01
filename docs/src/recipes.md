@@ -15,7 +15,7 @@ after, with a dot at each end. This recipe draws the bars with
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-recipes-recipe" data-masque-embed="recipes_dumbbell" data-masque-segment="recipe" title="The Dumbbell recipe." style="width:100%;height:500px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-recipes-recipe" data-masque-embed="recipes_dumbbell" data-masque-segment="recipe" title="The Dumbbell recipe." style="width:100%;--masque-h:500px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 
@@ -30,7 +30,7 @@ its values, add this method:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-recipes-method" data-masque-embed="recipes_dumbbell" data-masque-segment="method" title="The interactables method for the Dumbbell recipe." style="width:100%;height:260px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-recipes-method" data-masque-embed="recipes_dumbbell" data-masque-segment="method" title="The interactables method for the Dumbbell recipe." style="width:100%;--masque-h:260px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 
@@ -44,7 +44,7 @@ to that row, so `pick.change` is how much the row changed:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-recipes-dumbbell" data-masque-embed="recipes_dumbbell" data-masque-segment="widget" title="A dumbbell chart of three rows. Hover or click a row." style="width:100%;height:730px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-recipes-dumbbell" data-masque-embed="recipes_dumbbell" data-masque-segment="widget" title="A dumbbell chart of three rows. Hover or click a row." style="width:100%;--masque-h:730px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 

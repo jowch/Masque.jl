@@ -7,7 +7,7 @@ one:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-plots-pie-default" data-masque-embed="plots_pie" data-masque-segment="default" title="Sales by region as a pie. Hover a slice, or click one to see what it returns." style="width:100%;height:820px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-plots-pie-default" data-masque-embed="plots_pie" data-masque-segment="default" title="Sales by region as a pie. Hover a slice, or click one to see what it returns." style="width:100%;--masque-h:820px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 
@@ -35,7 +35,7 @@ The template can use `value` and `share` next to your fields, and
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-plots-pie-data" data-masque-embed="plots_pie" data-masque-segment="data" title="The same pie with a tooltip naming the region and its share." style="width:100%;height:560px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-plots-pie-data" data-masque-embed="plots_pie" data-masque-segment="data" title="The same pie with a tooltip naming the region and its share." style="width:100%;--masque-h:560px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 

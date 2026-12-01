@@ -7,17 +7,9 @@ it moves, and after each release, the histogram under the scatter
 compares the `z` of the points in the box with all the samples.
 
 ```@raw html
-<video id="masque-cluster-clip" title="Dragging a box between two clusters. The histogram below updates after each release."
+<video id="masque-cluster-clip" src="../assets/example-cluster.mp4" title="Dragging a box between two clusters. The histogram below updates after each release."
        controls muted loop playsinline autoplay
        style="width:100%;max-width:720px;height:auto;border:0;background:transparent;"></video>
-<script>
-(function () {
-  var pretty = /\/$/.test(location.pathname) || /\/index\.html$/.test(location.pathname);
-  var el = document.getElementById("masque-cluster-clip");
-  if (!el) return;
-  el.src = (pretty ? "../../assets/" : "../assets/") + "example-cluster.mp4";
-})();
-</script>
 ```
 
 First, create the scatter and the box:

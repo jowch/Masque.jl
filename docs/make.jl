@@ -1,4 +1,5 @@
 using Documenter
+using DocumenterVitepress
 using Masque
 
 if get(ENV, "MASQUE_SKIP_EMBED_EXPORT", "") == "true"
@@ -10,7 +11,9 @@ end
 
 include("player_fallback.jl")
 
-const PRETTY_URLS = get(ENV, "CI", "false") == "true"
+# Vitepress serves every page at its Markdown path (clean URLs, no trailing slash), so a link
+# from a page resolves against the page's folder in the source tree.
+const PRETTY_URLS = false
 const DOCS_BUILD = joinpath(@__DIR__, "build")
 const EMBEDS_DIR = joinpath(@__DIR__, "src", "embeds")
 
@@ -28,22 +31,91 @@ function masque_fallback(name::AbstractString; segment = nothing)
     )
 end
 
+# DocumenterVitepress writes every admonition it doesn't know as a `tip`, which would show each
+# player's text twin, open, under the player. Vitepress has `details` (collapsed) and `info`
+# containers too, so keep those kinds. masque-embed.ts finds the twin as the `details` block
+# right after the player.
+function DocumenterVitepress.render(
+        io::IO, mime::MIME"text/plain", node::Documenter.MarkdownAST.Node,
+        admonition::Documenter.MarkdownAST.Admonition, page, doc; kwargs...,
+    )
+    category = admonition.category == "note" ? "tip" : admonition.category
+    if !(category in ("tip", "info", "details", "warning", "danger", "caution"))
+        isempty(admonition.title) && (admonition.title = category)
+        category = "tip"
+    end
+    println(io, "\n::: ", category, " ", admonition.title)
+    DocumenterVitepress.render(io, mime, node, node.children, page, doc; kwargs...)
+    return println(io, "\n:::")
+end
+
+# A Masque widget shows as HTML (the figure with its overlay) and as a PNG (the figure alone).
+# DocumenterVitepress prefers PNG to HTML, which would show the `@example` widgets on the
+# publish page as plain pictures, so rank HTML above PNG.
+DocumenterVitepress.mime_priority(::MIME"text/html") = 4.5
+
+# DocumenterVitepress wraps HTML output that has a `<script>` in `<ClientOnly>`, so the page's
+# HTML holds nothing there: without scripts, the reader would not see the widget's figure,
+# and with them the figure would pop in after the page drew. Render it on the server instead,
+# with each script's `type` set to one the browser does not run; `v-exec-scripts`
+# (`.vitepress/theme/index.ts`) runs them once the page is live, keeping any `type` they had.
+function _defer_scripts(html::AbstractString)
+    return replace(
+        html, r"<script\b([^>]*)>"i => function (tag)
+            attrs = match(r"<script\b([^>]*)>"i, tag).captures[1]
+            attrs = replace(attrs, r"(\s)type="i => s"\1data-vp-type=")
+            return "<script type=\"text/x-vp-deferred\"$(attrs)>"
+        end,
+    )
+end
+
+function DocumenterVitepress.render_mime(
+        io::IO, mime::MIME"text/html", node, element, page, doc; kwargs...,
+    )
+    html = repr(mime, element)
+    scripts = occursin(r"<script"i, html)
+    scripts && (html = _defer_scripts(html))
+    # The same escaping as DocumenterVitepress: the HTML sits in a JS template literal inside
+    # an HTML attribute.
+    esc = IOBuffer()
+    for char in html
+        char === '\\' ? write(esc, "\\\\") :
+            char === '<' ? write(esc, "&lt;") :
+            char === '>' ? write(esc, "&gt;") :
+            char === '&' ? write(esc, "&amp;") :
+            char === '\'' ? write(esc, "&#39;") :
+            char === '`' ? write(esc, "\\`") :
+            char === '\n' ? write(esc, "&#10;") :
+            char === '"' ? write(esc, "&quot;") :
+            char === '$' ? write(esc, "\\\$") : write(esc, char)
+    end
+    directive = scripts ? " v-exec-scripts" : ""
+    return println(io, "<div class=\"vp-raw-html\"", directive, " v-html=\"`", String(take!(esc)), "`\"></div>")
+end
+
+# The players are pages of their own, loaded into iframes by URL, so Vitepress must copy them
+# as they are: `public/` is served unchanged at the site root. Their idle pictures stay in
+# `embeds/` too, where the text twins' Markdown images point.
+let public = joinpath(@__DIR__, "src", "public", "embeds")
+    rm(public; force = true, recursive = true)
+    mkpath(public)
+    for name in readdir(EMBEDS_DIR)
+        endswith(name, ".jl") && continue
+        cp(joinpath(EMBEDS_DIR, name), joinpath(public, name))
+    end
+    # measure_players.mjs fills this in after the build (config.mts links it on every page).
+    touch(joinpath(public, "heights.css"))
+end
+
 makedocs(;
     modules = [Masque],
     authors = "Jonathan Chen <jwhc@ucla.edu>",
     sitename = "Masque.jl",
-    format = Documenter.HTML(;
-        prettyurls = PRETTY_URLS,
-        canonical = "https://jowch.github.io/Masque.jl/stable/",
-        edit_link = "main",
-        collapselevel = 2,
-        assets = ["assets/masque-embed.css", "assets/masque-embed.js"],
-        # The docs build from a checkout, so each `@example` widget on this page carries the
-        # overlay script as well as its PNG (docs/dev/perf-findings.md, "Outside Pluto").
-        size_threshold_ignore = ["publish.md"],
-        # A Cairo widget also has a PNG form, which Documenter shows in place of HTML past this
-        # size, so without it the page would show plain pictures.
-        example_size_threshold = nothing,
+    format = DocumenterVitepress.MarkdownVitepress(;
+        repo = "github.com/jowch/Masque.jl",
+        devbranch = "main",
+        devurl = "dev",
+        deploy_url = "jowch.github.io/Masque.jl",
     ),
     pages = [
         "Home" => "index.md",
@@ -173,6 +245,30 @@ makedocs(;
     warnonly = false,
 )
 
+# The site used to be Documenter's, at `page/` URLs: links to it are out there (the README's
+# and General's history, posts, search results). Vitepress serves `page.html` at `page`, so give
+# each old URL a page that sends the reader on. That includes pages with a folder of their
+# own (`gallery`, `plots`): GitHub Pages serves `gallery.html` at `gallery` even when a `gallery/`
+# folder exists, so the stub at `gallery/index.html` answers only `gallery/` and can't loop.
+for site in filter(d -> all(isdigit, d), readdir(DOCS_BUILD)), (dir, _, files) in walkdir(joinpath(DOCS_BUILD, site))
+    occursin("embeds", relpath(dir, joinpath(DOCS_BUILD, site))) && continue
+    for file in files
+        (endswith(file, ".html") && file ∉ ("index.html", "404.html")) || continue
+        name = file[1:(end - 5)]
+        isfile(joinpath(dir, name, "index.html")) && continue
+        mkpath(joinpath(dir, name))
+        write(
+            joinpath(dir, name, "index.html"),
+            """<!doctype html><meta charset="utf-8"><title>Moved</title>
+            <meta http-equiv="refresh" content="0; url=../$(name)">
+            <link rel="canonical" href="../$(name)">
+            <script>location.replace("../$(name)" + location.hash)</script>
+            <p>This page moved to <a href="../$(name)">$(name)</a>.</p>
+            """,
+        )
+    end
+end
+
 # Reserve each player's height at every column width, so pages don't move as players load
 # (test/e2e/measure_players.mjs, which needs its npm install). The docs job sets
 # MASQUE_MEASURE_PLAYERS; a local build keeps the iframe heights in the Markdown.
@@ -180,8 +276,10 @@ if get(ENV, "MASQUE_MEASURE_PLAYERS", "") == "true"
     run(Cmd(`node measure_players.mjs $DOCS_BUILD`; dir = joinpath(@__DIR__, "..", "test", "e2e")))
 end
 
-deploydocs(;
+DocumenterVitepress.deploydocs(;
     repo = "github.com/jowch/Masque.jl",
+    target = DOCS_BUILD,
+    branch = "gh-pages",
     devbranch = "main",
     push_preview = false,
 )

@@ -7,7 +7,7 @@ line.
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-ex-heatmap-trace" data-masque-embed="example_heatmap_trace" title="Heatmap of daily mean temperature by station and day. Clicking a cell plots that day's hourly readings." style="width:100%;height:1280px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-ex-heatmap-trace" data-masque-embed="example_heatmap_trace" title="Heatmap of daily mean temperature by station and day. Clicking a cell plots that day's hourly readings." style="width:100%;--masque-h:1280px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 

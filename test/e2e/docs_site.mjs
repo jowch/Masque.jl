@@ -1,5 +1,10 @@
 // The built docs site for the Playwright drivers: a static server for `docs/build`, and the
 // Pluto frontend the players load from jsDelivr, served from the Julia depot.
+//
+// DocumenterVitepress builds one site per base it deploys to (`/Masque.jl/dev/`,
+// `/Masque.jl/stable/`, ...) in `docs/build/1`, `docs/build/2`, ..., listed in
+// `docs/build/bases.txt`. The sites differ only in the base their links and assets start with,
+// so the drivers open the first, served under its own base.
 
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { createServer } from "node:http";
@@ -18,10 +23,28 @@ export const MIME = {
   ".webp": "image/webp",
 };
 
-export function serve(dir, rewrite = null) {
+// `docs/build` (or one site in it) => { root: the first site's folder, base: the path it is
+// served at, with both slashes, sites: every site's folder }.
+export function builtSite(dir) {
+  const build = normalize(dir);
+  const sites = existsSync(join(build, "bases.txt"))
+    ? readdirSync(build).filter((n) => /^\d+$/.test(n)).sort((a, b) => a - b).map((n) => join(build, n))
+    : [build];
+  if (!sites.length) throw new Error(`no built site under ${build}`);
+  const root = sites[0];
+  const index = join(root, "index.html");
+  const base = existsSync(index) ? /<script src="([^"]*)siteinfo\.js"/.exec(readFileSync(index, "utf8"))?.[1] ?? "/" : "/";
+  return { root, base, sites };
+}
+
+// Serves `dir` at `base`: `/Masque.jl/dev/controls.html` is `dir/controls.html`. A page asked
+// for without `.html` (Vitepress links leave it off) gets its file.
+export function serve(dir, rewrite = null, base = "/") {
   return createServer((req, res) => {
     let p = decodeURIComponent(new URL(req.url, "http://127.0.0.1").pathname);
+    if (base !== "/" && p.startsWith(base)) p = p.slice(base.length - 1);
     if (p.endsWith("/")) p += "index.html";
+    else if (!extname(p) && existsSync(normalize(join(dir, p + ".html")))) p += ".html";
     const file = normalize(join(dir, p));
     const prefix = dir.endsWith(sep) ? dir : dir + sep;
     if (file !== dir && !file.startsWith(prefix)) {

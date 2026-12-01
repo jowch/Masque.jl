@@ -8,7 +8,7 @@ points below, then click one:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-plots-scatterlines-default" data-masque-embed="plots_scatterlines" data-masque-segment="default" title="Visitors by month, drawn as points joined by a line. Click a point to see what it returns." style="width:100%;height:820px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-plots-scatterlines-default" data-masque-embed="plots_scatterlines" data-masque-segment="default" title="Visitors by month, drawn as points joined by a line. Click a point to see what it returns." style="width:100%;--masque-h:820px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 
@@ -34,7 +34,7 @@ tooltip then shows your fields next to the point's own:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-plots-scatterlines-data" data-masque-embed="plots_scatterlines" data-masque-segment="data" title="The same plot, where a point's tooltip names its month and any event in it." style="width:100%;height:520px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-plots-scatterlines-data" data-masque-embed="plots_scatterlines" data-masque-segment="data" title="The same plot, where a point's tooltip names its month and any event in it." style="width:100%;--masque-h:520px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 

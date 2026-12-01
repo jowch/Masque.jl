@@ -1,7 +1,8 @@
 # Docs index
 
-User docs are the [Documenter site](https://jowch.github.io/Masque.jl), built from
-[`docs/src/`](src/). Maintainer notes are [`docs/dev/`](dev/):
+User docs are the [docs site](https://jowch.github.io/Masque.jl), built from
+[`docs/src/`](src/) by Documenter and rendered by DocumenterVitepress (theme and nav in
+[`docs/src/.vitepress/`](src/.vitepress/)). Maintainer notes are [`docs/dev/`](dev/):
 
 Building the site harvests cell-series players (`docs/export_embeds.jl`) into
 `docs/src/embeds/*.html`, so a local build takes several minutes on a warm depot and
@@ -38,7 +39,7 @@ share is one download the browser caches across pages. The page loads the overla
 Each Pluto-export player is followed by its text twin: a `details` block built from the same
 notebook by an `@eval Main.masque_fallback("<name>")` cell (`docs/player_fallback.jl`), so
 search indexes the tutorial code and a reader still gets it when Pluto's frontend cannot load
-from jsDelivr (`assets/masque-embed.js` then hides the iframe and opens the twin). Harvest adds
+from jsDelivr (`.vitepress/theme/masque-embed.ts` then hides the iframe and opens the twin). Harvest adds
 the idle figure and plain-text readouts as `<name>.png` / `<name>.fallback.toml`.
 
 Every player iframe needs an `id`. Before it deploys, the CI docs build opens each page with

@@ -7,7 +7,7 @@ one:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-plots-heatmap-default" data-masque-embed="plots_heatmap" data-masque-segment="default" title="Shop visits by weekday and hour. Hover a cell, or click one to see what it returns." style="width:100%;height:820px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-plots-heatmap-default" data-masque-embed="plots_heatmap" data-masque-segment="default" title="Shop visits by weekday and hour. Hover a cell, or click one to see what it returns." style="width:100%;--masque-h:820px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 
@@ -37,7 +37,7 @@ cell's own `value` next to yours:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-plots-heatmap-data" data-masque-embed="plots_heatmap" data-masque-segment="data" title="The same visits with a tooltip naming the weekday and the hour." style="width:100%;height:560px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-plots-heatmap-data" data-masque-embed="plots_heatmap" data-masque-segment="data" title="The same visits with a tooltip naming the weekday and the hour." style="width:100%;--masque-h:560px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 
@@ -57,7 +57,7 @@ takes it out again:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-plots-heatmap-many" data-masque-embed="plots_heatmap" data-masque-segment="many" title="The same visits. Click two cells to select both." style="width:100%;height:420px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-plots-heatmap-many" data-masque-embed="plots_heatmap" data-masque-segment="many" title="The same visits. Click two cells to select both." style="width:100%;--masque-h:420px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 
@@ -78,7 +78,7 @@ An `image!` responds the same way. A template can format the value:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-plots-heatmap-image" data-masque-embed="plots_heatmap" data-masque-segment="image" title="A gray scan. Hover a pixel to see its place and intensity." style="width:100%;height:420px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-plots-heatmap-image" data-masque-embed="plots_heatmap" data-masque-segment="image" title="A gray scan. Hover a pixel to see its place and intensity." style="width:100%;--masque-h:420px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 

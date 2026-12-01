@@ -29,7 +29,7 @@ the same row on the other panel:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-lv-rows" data-masque-embed="linked_rows" title="Two panels of the same four samples. Click a point in either panel to select that sample in both." style="width:100%;height:760px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-lv-rows" data-masque-embed="linked_rows" title="Two panels of the same four samples. Click a point in either panel to select that sample in both." style="width:100%;--masque-h:760px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 

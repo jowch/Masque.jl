@@ -6,7 +6,7 @@ notebook. Hover the crossbars below, then click one:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-plots-crossbar-default" data-masque-embed="plots_crossbar" data-masque-segment="default" title="Crossbars of the response at four doses. Hover a crossbar, or click one to see what it returns." style="width:100%;height:820px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-plots-crossbar-default" data-masque-embed="plots_crossbar" data-masque-segment="default" title="Crossbars of the response at four doses. Hover a crossbar, or click one to see what it returns." style="width:100%;--masque-h:820px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 
@@ -37,7 +37,7 @@ template that uses its fields:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-plots-crossbar-data" data-masque-embed="plots_crossbar" data-masque-segment="data" title="The same crossbars with a tooltip giving each dose, its mean and its number of patients." style="width:100%;height:560px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-plots-crossbar-data" data-masque-embed="plots_crossbar" data-masque-segment="data" title="The same crossbars with a tooltip giving each dose, its mean and its number of patients." style="width:100%;--masque-h:560px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 

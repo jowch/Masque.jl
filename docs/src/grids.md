@@ -5,7 +5,7 @@ Click it and your notebook gets the cell's indices and value.
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-grids-player" data-masque-embed="grids_heatmap" title="Small heatmap. Hover a cell to see its value, or click it." style="width:100%;height:820px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-grids-player" data-masque-embed="grids_heatmap" title="Small heatmap. Hover a cell to see its value, or click it." style="width:100%;--masque-h:820px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 
@@ -54,17 +54,9 @@ selected cells, `findall(sel.region)` their positions in `img`, and
 is selected, so a selection of any shape is one value to index with.
 
 ```@raw html
-<video id="masque-grid-many-clip" title="Clicking three heatmap cells, clicking one again to take it out, then dragging a box over a block, with CairoMakie"
+<video id="masque-grid-many-clip" src="./assets/grid-many.mp4" title="Clicking three heatmap cells, clicking one again to take it out, then dragging a box over a block, with CairoMakie"
        controls muted loop playsinline autoplay
        style="width:100%;max-width:640px;height:auto;border:0;background:transparent;"></video>
-<script>
-(function () {
-  var pretty = /\/$/.test(location.pathname) || /\/index\.html$/.test(location.pathname);
-  var el = document.getElementById("masque-grid-many-clip");
-  if (!el) return;
-  el.src = (pretty ? "../assets/" : "assets/") + "grid-many.mp4";
-})();
-</script>
 ```
 
 To start with cells already selected, such as a selection you saved
@@ -109,17 +101,9 @@ is picked on its own, so the background stays as fine-grained as
 before.
 
 ```@raw html
-<video id="masque-grid-regions-clip" title="Hovering and clicking objects in a segmented image, clicking a background cell, then clicking the first object again to take it out, with CairoMakie"
+<video id="masque-grid-regions-clip" src="./assets/grid-regions.mp4" title="Hovering and clicking objects in a segmented image, clicking a background cell, then clicking the first object again to take it out, with CairoMakie"
        controls muted loop playsinline autoplay
        style="width:100%;max-width:640px;height:auto;border:0;background:transparent;"></video>
-<script>
-(function () {
-  var pretty = /\/$/.test(location.pathname) || /\/index\.html$/.test(location.pathname);
-  var el = document.getElementById("masque-grid-regions-clip");
-  if (!el) return;
-  el.src = (pretty ? "../assets/" : "assets/") + "grid-regions.mp4";
-})();
-</script>
 ```
 
 Many small regions on a large image make the figure slower to load.
@@ -141,7 +125,7 @@ template can use them next to `i`, `j`, and `value`:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-grids-labels" data-masque-embed="grids_labels" title="A 3 by 3 contact map. Hover a cell to see its two names and value, or click it." style="width:100%;height:760px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-grids-labels" data-masque-embed="grids_labels" title="A 3 by 3 contact map. Hover a cell to see its two names and value, or click it." style="width:100%;--masque-h:760px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 
@@ -170,7 +154,7 @@ the values form a matrix of size
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-grids-edges" data-masque-embed="grids_edges" title="A 4 by 3 grid of values drawn as an image. Hover or click a cell to read its value." style="width:100%;height:760px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-grids-edges" data-masque-embed="grids_edges" title="A 4 by 3 grid of values drawn as an image. Hover or click a cell to read its value." style="width:100%;--masque-h:760px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 
@@ -209,17 +193,9 @@ of its second index, drawn along y, so `z[win]` is
 `z[win.i1:win.i2, win.j1:win.j2]`, that block of the matrix.
 
 ```@raw html
-<video id="masque-grid-brush-clip" title="Dragging the box across a heatmap, then pulling its corner out, while the readout names the block of cells, with CairoMakie"
+<video id="masque-grid-brush-clip" src="./assets/grid-brush.mp4" title="Dragging the box across a heatmap, then pulling its corner out, while the readout names the block of cells, with CairoMakie"
        controls muted loop playsinline autoplay
        style="width:100%;max-width:640px;height:auto;border:0;background:transparent;"></video>
-<script>
-(function () {
-  var pretty = /\/$/.test(location.pathname) || /\/index\.html$/.test(location.pathname);
-  var el = document.getElementById("masque-grid-brush-clip");
-  if (!el) return;
-  el.src = (pretty ? "../assets/" : "assets/") + "grid-brush.mp4";
-})();
-</script>
 ```
 
 A box that misses the grid still gives a `GridWindowEvent`, with empty

@@ -5,6 +5,9 @@
 *.jl.*.cov
 *.jl.mem
 /docs/build/
+# DocumenterVitepress installs vitepress here, and make.jl copies the players into public/.
+/docs/node_modules/
+/docs/src/public/embeds/
 # Obsolete whole-notebook HTML export. Nothing writes this directory.
 /docs/src/notebooks/
 # Generated cell-series players — harvested by docs/export_embeds.jl at build time.

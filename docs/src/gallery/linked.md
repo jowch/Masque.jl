@@ -8,17 +8,9 @@ Ctrl-Z (Cmd-Z on a Mac) takes them back out. The cell under the figure counts th
 picked and averages them.
 
 ```@raw html
-<video id="masque-linked-clip" title="Dragging a box over the heavy, thirsty cars on a weight and mpg scatter, which marks the same cars on a horsepower and acceleration scatter, then Ctrl-clicking a legend entry to add the Japanese cars and pressing Ctrl-Z to take them out, with CairoMakie"
+<video id="masque-linked-clip" src="../assets/example-linked.mp4" title="Dragging a box over the heavy, thirsty cars on a weight and mpg scatter, which marks the same cars on a horsepower and acceleration scatter, then Ctrl-clicking a legend entry to add the Japanese cars and pressing Ctrl-Z to take them out, with CairoMakie"
        controls muted loop playsinline autoplay
        style="width:100%;max-width:720px;height:auto;border:0;background:transparent;"></video>
-<script>
-(function () {
-  var pretty = /\/$/.test(location.pathname) || /\/index\.html$/.test(location.pathname);
-  var el = document.getElementById("masque-linked-clip");
-  if (!el) return;
-  el.src = (pretty ? "../../assets/" : "../assets/") + "example-linked.mp4";
-})();
-</script>
 ```
 
 First, make up ninety cars. Each car is a row with an `id`:

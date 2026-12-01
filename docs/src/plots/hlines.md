@@ -7,7 +7,7 @@ then click a horizontal one:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-plots-hlines-default" data-masque-embed="plots_hlines" data-masque-segment="default" title="Daily load with two horizontal limits and two vertical event lines. Hover a line, or click a horizontal one to see what it returns." style="width:100%;height:820px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-plots-hlines-default" data-masque-embed="plots_hlines" data-masque-segment="default" title="Daily load with two horizontal limits and two vertical event lines. Hover a line, or click a horizontal one to see what it returns." style="width:100%;--masque-h:820px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 
@@ -35,7 +35,7 @@ moves from `segment_index` to `pick.index`:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-plots-hlines-data" data-masque-embed="plots_hlines" data-masque-segment="data" title="The same lines with tooltips naming each limit and each event." style="width:100%;height:560px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-plots-hlines-data" data-masque-embed="plots_hlines" data-masque-segment="data" title="The same lines with tooltips naming each limit and each event." style="width:100%;--masque-h:560px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 
