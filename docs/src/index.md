@@ -55,7 +55,7 @@ does above. [Getting started](@ref) walks through it.
 ## [Tooltips](@id home-tooltips)
 
 ```@raw html
-<img class="masque-loop" src="./assets/home/hover.webp" width="1168" height="768"
+<img class="masque-loop" src="./assets/home/hover.webp" width="1168" height="768" loading="lazy"
      alt="Hovering over a star shows its name, spectral type, and distance">
 ```
 
@@ -66,7 +66,7 @@ tooltip. You choose what the tooltip says. See [Tooltips](@ref).
 
 ```@raw html
 <video class="masque-loop" src="./assets/selection-many.mp4" width="1448" height="804"
-       muted loop playsinline autoplay
+       muted loop playsinline preload="none"
        aria-label="Clicking three cities selects them, clicking one again takes it out, and dragging a box adds two more"></video>
 ```
 
@@ -111,19 +111,19 @@ data. See [Plot types](plots.md).
 ```@raw html
 <div class="masque-gallery">
 <a class="masque-gallery-card" href="plots/scatter">
-  <img alt="Homes by size and price, with one marker selected" src="./assets/gallery/scatter.png">
+  <img loading="lazy" alt="Homes by size and price, with one marker selected" src="./assets/gallery/scatter.png">
   <span>scatter!</span>
 </a>
 <a class="masque-gallery-card" href="plots/heatmap">
-  <img alt="A heatmap of shop visits by weekday and hour, with one cell selected" src="./assets/gallery/heatmap.png">
+  <img loading="lazy" alt="A heatmap of shop visits by weekday and hour, with one cell selected" src="./assets/gallery/heatmap.png">
   <span>heatmap!</span>
 </a>
 <a class="masque-gallery-card" href="plots/violin">
-  <img alt="Three violins of penguin weight, with the middle one selected" src="./assets/gallery/violin.png">
+  <img loading="lazy" alt="Three violins of penguin weight, with the middle one selected" src="./assets/gallery/violin.png">
   <span>violin!</span>
 </a>
 <a class="masque-gallery-card" href="plots/surface">
-  <img alt="A 3D surface of two hills, with the pointer's tooltip showing the height near the top" src="./assets/gallery/surface.png">
+  <img loading="lazy" alt="A 3D surface of two hills, with the pointer's tooltip showing the height near the top" src="./assets/gallery/surface.png">
   <span>surface!</span>
 </a>
 </div>
