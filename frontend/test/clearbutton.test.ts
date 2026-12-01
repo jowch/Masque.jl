@@ -80,21 +80,22 @@ describe("where it goes", () => {
         const m = withFields(manifestOf())
         const t = clearTargets(m)[0]
         expect(placeClear(m, t, K, false, null)).toEqual({ corner: "tr", size: 24, dx: 0, dy: 0 })
-        // Below a stack at the top right.
+        // Beside a stack at the top right, toward the middle, level with its top: not past its
+        // far end, which keeps room for reset.
         const stack = { corner: "tr" as const, row: false, size: 24, length: cornerLength(24, 3, false) }
-        expect(placeClear(m, t, K, false, stack)).toEqual({ corner: "tr", size: 24, dx: 0, dy: stack.length + PAN_GAP })
-        // Along a row toward the middle.
+        expect(placeClear(m, t, K, false, stack)).toEqual({ corner: "tr", size: 24, dx: boxBreadth(24) + PAN_GAP, dy: 0 })
+        // Below a row.
         const row = { ...stack, row: true }
-        expect(placeClear(m, t, K, false, row)).toEqual({ corner: "tr", size: 24, dx: row.length + PAN_GAP, dy: 0 })
+        expect(placeClear(m, t, K, false, row)).toEqual({ corner: "tr", size: 24, dx: 0, dy: boxBreadth(24) + PAN_GAP })
     })
 
-    it("a plot too short to stack it below the view buttons gets another corner", () => {
-        // 115 CSS px tall: the stack's 74 px plus the gap, the button's 26 px and the insets run past it.
-        const m = withFields(manifestOf({ rect: [0, 0, 1200, 230] }))
+    it("a plot too short to put it below a row of view buttons gets another corner", () => {
+        // 60 CSS px tall: the row's 26 px, the gap, the button's 26 px and the insets run past it.
+        const m = withFields(manifestOf({ rect: [0, 0, 1200, 120] }))
         const t = clearTargets(m)[0]
-        const stack = { corner: "tr" as const, row: false, size: 24, length: cornerLength(24, 3, false) }
-        expect(INSET + stack.length + PAN_GAP + boxBreadth(24) + INSET).toBeGreaterThan(115)
-        expect(placeClear(m, t, K, false, stack)?.corner).toBe("tl")
+        const row = { corner: "tr" as const, row: true, size: 24, length: cornerLength(24, 3, false) }
+        expect(INSET + boxBreadth(24) + PAN_GAP + boxBreadth(24) + INSET).toBeGreaterThan(60)
+        expect(placeClear(m, t, K, false, row)?.corner).toBe("tl")
     })
 
     it("on touch 44 px tall when it fits; none on a tiny plot", () => {
@@ -185,13 +186,14 @@ describe("the Clear button on a widget", () => {
         expect(box!.classList.contains("show")).toBe(false)
     })
 
-    it("sits beside the view buttons, below the stack", () => {
+    it("sits beside the view buttons' stack, level with its top", () => {
         const { shadow } = setup(manifestOf({ withView: true }))
         const vb = shadow.querySelector(".masque-vb") as HTMLElement
         const box = shadow.querySelector(".masque-clr") as HTMLElement
         expect(vb.dataset.corner).toBe("tr")
         expect(box.dataset.corner).toBe("tr")
-        expect(box.style.top).toContain(`${INSET + cornerLength(24, 3, false) + PAN_GAP}px`)
+        expect(box.style.top).toBe(`calc(0% + ${INSET}px)`)
+        expect(box.style.left).toContain(`${INSET + boxBreadth(24) + PAN_GAP + clearWidth(24)}px`)
     })
 
     it("works without a live channel, as Escape does", () => {

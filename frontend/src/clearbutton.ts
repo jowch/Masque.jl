@@ -82,8 +82,8 @@ export interface ClearPlace {
 }
 
 // Where a plot's button goes, or null when it doesn't fit. `k` is image px per CSS px. Beside
-// the plot's view buttons (`stack`), past the pan handle, when it fits there: below a stack at
-// the top, above one at the bottom right, along a row toward the middle. Otherwise a corner of
+// the plot's view buttons (`stack`) when it fits there, aligned with the corner: beside a stack
+// toward the middle, below a row at the top, above one at the bottom right. Otherwise a corner of
 // its own, at most half the plot either way: the least covered, then the one with the least
 // data, then the first in preference order; never the stack's. `keep` (a corner picked earlier)
 // stands in for the data, so the button doesn't hop while a view is moved.
@@ -92,10 +92,12 @@ export function placeClear(m: Manifest, t: ClearTarget, k: number, coarse: boole
     if (!vp || !(k > 0)) return null
     const vw = vp[2] / k, vh = vp[3] / k
     if (stack) {
+        // Across the stack, not along it: the stack keeps room for reset at its far end until
+        // the view moves, so a button past that end would float a button's length away.
         const w = clearWidth(stack.size), h = boxBreadth(stack.size)
-        const along = stack.length + PAN_GAP
-        if (stack.row ? INSET + along + w + INSET <= vw && h + 2 * INSET <= vh : INSET + along + h + INSET <= vh && w + 2 * INSET <= vw) {
-            return stack.row ? { corner: stack.corner, size: stack.size, dx: along, dy: 0 } : { corner: stack.corner, size: stack.size, dx: 0, dy: along }
+        const across = boxBreadth(stack.size) + PAN_GAP
+        if (stack.row ? INSET + across + h + INSET <= vh && w + 2 * INSET <= vw : INSET + across + w + INSET <= vw && h + 2 * INSET <= vh) {
+            return stack.row ? { corner: stack.corner, size: stack.size, dx: 0, dy: across } : { corner: stack.corner, size: stack.size, dx: across, dy: 0 }
         }
     }
     const covers = coversOf(m, t.axes[0], vp)

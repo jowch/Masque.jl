@@ -152,8 +152,9 @@ picks first ends the Undo at once. Shown only while the plot holds a `:many` pic
 Undo), and then while the pointer is over the plot, after a touch on it, or while the figure has
 keyboard focus; idle at 60% with the pointer on the plot, full on the button, after a touch and
 with keyboard focus; the 12%/20% hover/press tints. Place: beside the view buttons when the
-plot has them (below a top stack, above a bottom-right one, along a row toward the middle, past
-the pan handle, `PAN_GAP` away), else the view buttons' corner rule (least covered, then least
+plot has them, `PAN_GAP` away and aligned with the corner (beside a stack toward the middle,
+level with its corner end; below a row at the top, above one at the bottom right), never past
+the stack's far end, which keeps room for reset, else the view buttons' corner rule (least covered, then least
 data, never bottom left, at most half the plot either way). Twin axes share one button. Not a
 tab stop (Escape is the keyboard path). Works with a dead channel, as Escape does.
 
