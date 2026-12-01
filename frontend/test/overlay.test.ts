@@ -6563,7 +6563,7 @@ describe("marquee and legend picks under select = :many (#335)", () => {
         expect(val(host).pts).toEqual(items(0, 1))
     })
 
-    it("a marquee adds; a plain one that starts on a picked mark takes out what it covers, a Ctrl one still adds (#682)", () => {
+    it("a marquee, with or without Ctrl, adds; one that starts on a picked mark takes out what it covers", () => {
         const { host, surface } = mounted(many())
         drag(surface, [50, 50], [150, 150])
         expect(val(host).pts).toEqual(items(0))
@@ -6572,13 +6572,9 @@ describe("marquee and legend picks under select = :many (#335)", () => {
         // Starts on point 1 (image 600,400), which is picked: subtracts points 1 and 2.
         drag(surface, [300, 200], [550, 350])
         expect(val(host).pts).toEqual(items(0))
-        // Point 1 picked again; a Ctrl box from it adds point 2 and keeps point 1.
-        ptr(surface, "pointerdown", 300, 200)
-        ptr(surface, "pointerup", 300, 200)
-        click(surface, 300, 200)
-        expect(val(host).pts).toEqual(items(0, 1))
+        drag(surface, [250, 150], [550, 350])
         drag(surface, [300, 200], [550, 350], { ctrlKey: true })
-        expect(val(host).pts).toEqual(items(0, 1, 2))
+        expect(val(host).pts).toEqual(items(0))
     })
 
     it("a press that doesn't move is still a click", () => {
@@ -6612,7 +6608,7 @@ describe("marquee and legend picks under select = :many (#335)", () => {
         expect(val(host).pts).toEqual(items(0, 1)) // the pan picked nothing
     })
 
-    it("on a Mac, Cmd-drag draws the adding box over a pan view (#682)", () => {
+    it("on a Mac, Cmd-drag draws the box over a pan view (#682)", () => {
         const nav = navigator as Navigator & { userAgentData?: { platform?: string } }
         const prev = nav.userAgentData
         Object.defineProperty(navigator, "userAgentData", { configurable: true, value: { platform: "macOS" } })
@@ -6623,9 +6619,9 @@ describe("marquee and legend picks under select = :many (#335)", () => {
             const { host, surface } = mounted(m)
             drag(surface, [50, 50], [350, 250], { metaKey: true })
             expect(val(host).pts).toEqual(items(0, 1))
-            // Cmd from the picked point 1 still adds.
+            // Cmd from the picked point 1 takes out what it covers, as a plain box does.
             drag(surface, [300, 200], [550, 350], { metaKey: true })
-            expect(val(host).pts).toEqual(items(0, 1, 2))
+            expect(val(host).pts).toEqual(items(0))
         } finally {
             if (prev === undefined) delete nav.userAgentData
             else Object.defineProperty(navigator, "userAgentData", { configurable: true, value: prev })

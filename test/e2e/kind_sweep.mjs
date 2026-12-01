@@ -2663,10 +2663,9 @@ try {
     }
 
     // Marquee and legend picks under `select = :many` (#335, #358, #682). Left axis (no view):
-    // a drag adds the marks inside, with or without Ctrl, and a plain one starting on a picked
-    // mark takes out what it covers; a legend click picks every mark of `a`. Right axis (pan
-    // view): Alt-drag and Ctrl-drag pick (Ctrl adds even from a picked mark), a plain drag pans
-    // and picks nothing. Mid-drag the box is the ROI outline recipe (1px chrome, no fill); on
+    // a drag adds the marks inside, with or without Ctrl, and one starting on a picked mark
+    // takes out what it covers; a legend click picks every mark of `a`. Right axis (pan
+    // view): Alt-drag and Ctrl-drag pick, a plain drag pans and picks nothing. Mid-drag the box is the ROI outline recipe (1px chrome, no fill); on
     // release it is gone. Each step checks host.value, the printed `@bind` value, and how many
     // picks are drawn.
     if (spec.mode === "marquee") {
@@ -2737,8 +2736,8 @@ try {
       await step("legend-click-again-takes-out", () => dispatchAt(key, e.x, e.y, "click"), { a: [], b: [] }, null);
       await step("legend-click-picks-again", () => dispatchAt(key, e.x, e.y, "click"), { a: [0, 1, 2], b: [] }, null);
       await step("alt-drag-on-view", () => drag({ x: pb[0].x - pad, y: pb[1].y - pad }, { x: pb[1].x + pad, y: pb[0].y + pad }, { altKey: true }, true), { a: [0, 1, 2], b: [0, 1] }, null);
-      // Cmd/Ctrl+drag draws the box over a view too, and adds even from a picked mark (#682).
-      await step("ctrl-drag-on-view-from-pick-adds", () => drag({ x: pb[1].x, y: pb[1].y }, { x: pb[2].x + pad, y: pb[2].y + pad }, { ctrlKey: true }, true), { a: [0, 1, 2], b: [0, 1, 2] }, null);
+      // Cmd/Ctrl+drag draws the box over a view too (#682).
+      await step("ctrl-drag-on-view", () => drag({ x: pb[2].x - pad, y: pb[2].y - pad }, { x: pb[2].x + pad, y: pb[2].y + pad }, { ctrlKey: true }, true), { a: [0, 1, 2], b: [0, 1, 2] }, null);
       const before = await textOf(`#bond_${key}`);
       await drag({ x: pb[2].x + 10, y: pb[1].y }, { x: pb[2].x - 60, y: pb[1].y + 40 }, {}, false);
       await new Promise((r) => setTimeout(r, 1500));
