@@ -1,10 +1,10 @@
 <p align="center">
-  <img src="docs/src/assets/logo-animated.svg" width="180" alt="Masque.jl logo: a gold selection box moves across a grey scatter plot, coloring the points inside it red, green and purple like the Julia logo">
+  <img src="docs/src/assets/logo-animated.svg" width="180" alt="Masque.jl logo: a gold selection box moves across a gray scatter plot, coloring the points inside it red, green and purple like the Julia logo">
 </p>
 
 <h1 align="center">Masque.jl</h1>
 
-<p align="center"><b>Light, server-free interactivity for Makie plots in Pluto.</b></p>
+<p align="center"><b>Your Makie plots in Pluto, ready to hover and click.</b></p>
 
 <p align="center">
   <a href="https://github.com/jowch/Masque.jl/actions/workflows/CI.yml"><img src="https://github.com/jowch/Masque.jl/actions/workflows/CI.yml/badge.svg" alt="CI"></a>
@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/src/assets/demo.webp" width="720" alt="A CairoMakie map of world cities in Pluto: hovering over Tokyo shows its population, clicking Lagos, São Paulo and Tokyo picks them while the other cities fade, dragging a box over Europe adds its seven cities, and Ctrl-Z takes the box back; the cell below lists the picked cities each time">
+  <img src="docs/src/assets/demo.webp" width="720" alt="A CairoMakie map of world cities in Pluto: hovering over Tokyo shows its population, clicking Lagos, São Paulo and Tokyo selects them while the other cities fade, dragging a box over Europe adds its seven cities, and Ctrl-Z takes the box back; the cell below lists the selected cities each time">
 </p>
 
 Masque adds a thin JavaScript overlay to Makie figures in a Pluto notebook.
@@ -24,13 +24,11 @@ element and sends it to Julia through `@bind`. The figure itself is
 rendered by CairoMakie or WGLMakie as usual.
 
 - Points, lines, heatmap cells, bars, polygons, text, and legend entries, on 2D, polar, and 3D axes.
-- Pick one mark or many: click, or drag a box, and Ctrl-Z undoes a pick.
+- Select one mark or many: click, or drag a box, and Ctrl-Z undoes the last change.
 - Makie sliders, toggles, and menus laid out in the figure work in the notebook, and the
   figure can redraw as the reader moves them.
 - Drag gestures: region of interest, threshold line, pan, and orbit.
 - Tooltips and selection still work in a static HTML export of the notebook.
-
-You can customize tooltips and interactions.
 
 ## Install
 
@@ -40,8 +38,8 @@ To use Masque in Pluto, load it with one Makie backend in a notebook cell:
 using Masque, CairoMakie
 ```
 
-Pluto's package manager installs both. Use `CairoMakie` for a static image, or `WGLMakie`
-for animation, large data, or live 3D.
+Pluto's package manager installs both. Use `CairoMakie` for a figure you build once and
+explore, or `WGLMakie` for animation, large data, or live 3D.
 
 ## Quick start
 
@@ -68,7 +66,7 @@ end
 ```julia
 # react to clicks: `sel` has one field per plot, and `sel.scatter`
 # is `nothing` until a click, then an ElementEvent
-isnothing(sel.scatter) ? "click a point" : "you picked $(sel.scatter.index)"
+isnothing(sel.scatter) ? "click a point" : "you selected point $(sel.scatter.index)"
 ```
 
 For more information, see [Masque documentation](https://jowch.github.io/Masque.jl). Demos are in the [gallery](https://jowch.github.io/Masque.jl/dev/gallery/).

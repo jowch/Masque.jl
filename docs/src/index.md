@@ -5,7 +5,7 @@ layout: home
 hero:
   name: Masque.jl
   text: Your Makie plots in Pluto, ready to hover and click
-  tagline: Tooltips, click and box selection, and Makie sliders and menus for CairoMakie and WGLMakie. What the reader picks comes back to your notebook as a variable.
+  tagline: Tooltips, click and box selection, and Makie sliders and menus for CairoMakie and WGLMakie. What the reader selects comes back to your notebook as a variable.
   actions:
     - theme: brand
       text: Get started
@@ -21,7 +21,7 @@ features:
   - title: Tooltips you write
     details: Hover over a point, line, bar, heatmap cell or polygon to see its data.
     link: /tooltips
-  - title: Picks as a variable
+  - title: Selections as a variable
     details: Click or box-select marks, and the cells that use the variable respond.
     link: /selection
   - title: Widgets in the figure
@@ -32,6 +32,27 @@ features:
     link: /publish
 ---
 ```
+
+## [Make a figure interactive](@id home-start)
+
+In a Pluto notebook, create a Makie figure as usual, pass it to `masque`,
+and bind the result to a variable, each block in its own cell:
+
+```julia
+using Masque, CairoMakie
+```
+
+```julia
+fig, ax, s = scatter(rand(20), rand(20));
+```
+
+```julia
+@bind sel masque(fig)
+```
+
+Hover over a point to see its data. Click it, and `sel.scatter` holds
+that point, so cells that use `sel` respond. [Getting started](@ref)
+walks through it.
 
 ## [Tooltips](@id home-tooltips)
 
@@ -45,8 +66,14 @@ tooltip. You choose what the tooltip says. See [Tooltips](@ref).
 
 ## Select marks
 
+```@raw html
+<video class="masque-loop" src="./assets/selection-many.mp4" width="1448" height="804"
+       muted loop playsinline autoplay
+       aria-label="Clicking three cities selects them, clicking one again takes it out, and dragging a box adds two more"></video>
+```
+
 Click a mark to send it to your notebook. With `select = :many`, each
-click adds a mark, and dragging a box picks every mark inside it.
+click adds a mark, and dragging a box selects every mark inside it.
 Ctrl-Z (Cmd-Z on a Mac) takes back the last change. See
 [What each mark returns](@ref) and [Selection](@ref).
 
@@ -59,7 +86,7 @@ Ctrl-Z (Cmd-Z on a Mac) takes back the last change. See
 ```
 
 Lay out a Makie slider, toggle, or menu in the figure, and it works in
-the notebook next to the marks you can pick, all in one `@bind` value.
+the notebook next to the marks you can select, all in one `@bind` value.
 With `onchange`, the figure redraws as the reader moves a control,
 without running the cell again. [Build a widget](@ref) walks through
 one that labels points into classes.

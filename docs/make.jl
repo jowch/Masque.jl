@@ -127,7 +127,7 @@ makedocs(;
                 "Read coordinates" => "readouts.md",
                 "Slice across series" => "slice.md",
             ],
-            "Send picks to your notebook" => [
+            "Send selections to your notebook" => [
                 "What each mark returns" => "marks.md",
                 "Selection" => "selection.md",
                 "Brush a region" => "roi.md",
