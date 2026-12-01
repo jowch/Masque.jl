@@ -16,7 +16,7 @@ radius under the pointer.
 
 | Interaction | `Axis` | `Axis3` | `PolarAxis` |
 |---|---|---|---|
-| Hover and click marks | every recipe | some recipes | some recipes |
+| Hover and click marks | every plot in the list below | some plots | some plots |
 | Select several marks (`select = :many`, see [Select several marks](@ref)) | yes | yes ⁴ | yes ⁴ |
 | Drag a box to select marks (with `select = :many`) | yes ⁵ | yes ⁵ | yes |
 | Link selections across plots ([`linked`](@ref)) | yes | yes | yes |

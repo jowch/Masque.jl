@@ -77,19 +77,22 @@ vector of their events; a colorbar's pick is one value, so it raises an
 as [Select several cells](@ref) shows.
 
 To select every mark in an area, drag across it: a box follows the
-pointer, and when you let go the marks whose centre is inside it become
-the selection. On a line, that is its data points inside the box; on a
-heatmap, the cells the box touches. Each box adds to what you already
-picked, and a box that starts on a selected mark takes the marks it
-covers out instead. On a plot you can pan or orbit, a plain drag still moves
-the view, so hold Alt (Option on a Mac) to draw the box; Alt-drag works
-on every plot, and on a 3D plot it counts marks hidden behind others
-too. Escape while dragging drops the box and keeps the selection you
-had. On a touch screen a finger drag scrolls the page, so the box is
-drawn with a mouse or pen. Clicking a legend entry selects every mark
-of its plot in place of the ones you picked, Cmd-click or Ctrl-click
-adds them instead, and clicking a selected entry again takes them out.
-On a legend built with `select = :many`, a click adds them.
+pointer, and when you let go the marks whose center is inside it are
+added to the selection. On a line, that is its data points inside the
+box; on a heatmap, the cells the box touches. A box that starts on a
+selected mark takes the marks it covers out instead, and Escape while
+dragging drops the box and keeps the selection you had.
+
+On a plot you can pan or orbit, a plain drag moves the view, so hold Alt
+(Option on a Mac) to draw the box. Alt-drag works on every plot, and on
+a 3D plot it also selects marks hidden behind others. On a touch
+screen a finger drag scrolls the page, so draw the box with a mouse or
+a pen.
+
+Clicking a legend entry selects every mark of its plot in place of the
+ones you selected, Cmd-click or Ctrl-click adds them instead, and
+clicking a selected entry again takes them out. On a legend built with
+`select = :many`, a click adds them.
 
 ```@raw html
 <video id="masque-selection-many-clip" src="./assets/selection-many.mp4" title="Clicking three cities, clicking one again to take it out, then dragging a box that adds two more, with CairoMakie"

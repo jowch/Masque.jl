@@ -775,7 +775,7 @@ try {
   });
   await page5.goto(`http://127.0.0.1:${server.address().port}${base}`, { waitUntil: "load" });
   await page5.evaluate(() => { window.masqueNoReload = true; });
-  await page5.locator(".VPFeature", { hasText: "Picks as a variable" }).first().click();
+  await page5.locator(".VPFeature", { hasText: "Selections as a variable" }).first().click();
   await page5.waitForURL(/\/selection/);
   await page5.locator("iframe[data-masque-embed]").first().evaluate((el) => el.scrollIntoView({ block: "center" }));
   await page5.waitForFunction(() => {

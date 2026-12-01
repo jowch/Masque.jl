@@ -38,7 +38,7 @@ several parts](@ref):
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-plots-contour-labels" data-masque-embed="plots_contour" data-masque-segment="labels" title="The same contours with their levels labelled. Hover a label to see its level." style="width:100%;--masque-h:420px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-plots-contour-labels" data-masque-embed="plots_contour" data-masque-segment="labels" title="The same contours with their levels labeled. Hover a label to see its level." style="width:100%;--masque-h:420px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 

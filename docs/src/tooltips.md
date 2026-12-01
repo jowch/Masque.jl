@@ -24,7 +24,7 @@ chart:
 
 ```@raw html
 <div class="masque-embed-wrap">
-<iframe id="masque-tt-stars-data" data-masque-embed="tooltips_stars" data-masque-segment="data" title="The star catalogue and the function that draws the chart." style="width:100%;--masque-h:790px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+<iframe id="masque-tt-stars-data" data-masque-embed="tooltips_stars" data-masque-segment="data" title="The star catalog and the function that draws the chart." style="width:100%;--masque-h:790px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
 </div>
 ```
 
@@ -103,21 +103,24 @@ row leaves the name as `x`.
 A coordinate in the default tooltip reads the way its axis labels it. On
 a `PolarAxis`, a point at `(π/2, 2)` shows `θ 90°` and `r 2`. On an axis
 with `ytickformat = "{:.1f} mV"`, `y` shows `3.5 mV`, rounded as the
-format says. The same goes for `MultiplesTicks(4, π, "π")`, which shows
-`1.5π`, and for the readouts of an [`AxisInteractable`](@ref), a
-[`ColorbarInteractable`](@ref), a slice, a dragged threshold or band, an
-ROI box and a view's limits, and for what the keyboard announces. This
-covers the `x`, `y` and `z` Masque fills in itself, next to your own
-`payloads` fields too: a point's, a text label's and an arrow's
-position, a line's nearest sample, and a surface point. A bar's `low`,
-`high` and `value` read in the unit of the axis its height runs along,
-and so do a waterfall's, a box plot's quartiles, a crossbar's values and
-a span's edges. A histogram's `value` reads in the value axis's unit and
-its `low` and `high`, the bin's edges, in the other axis's. A heatmap
-cell's `value` and a filled contour's levels are colors, so they stay
-plain numbers. A field you set yourself, even one named `x`, and `$(x)`
-in a template stay plain numbers. To print one in the axis's unit, give it a spec in a template,
-such as `$(y:.1f) mV`.
+format says, and with `MultiplesTicks(4, π, "π")` it shows `1.5π`.
+
+| What you hover or drag | Fields that follow the axis's format |
+|---|---|
+| a point, text label, arrow, or surface point | `x`, `y` and `z` |
+| a line | `x` and `y` of the nearest sample |
+| a bar or waterfall step | `low`, `high` and `value`, and a waterfall's `total`, in the axis the bar's height runs along |
+| a crossbar | `midpoint`, `low` and `high`, in its value axis |
+| an `hspan` or `vspan` | `low` and `high`, its edges |
+| a box plot | its quartiles |
+| a histogram bin | `value` in the value axis, `low` and `high` (the bin's edges) in the other |
+| an [`AxisInteractable`](@ref), [`ColorbarInteractable`](@ref), slice, threshold, band, ROI box, or view | the readout |
+
+The keyboard announces the same text. A heatmap cell's `value` and a
+filled contour's levels are colors, so they stay plain numbers, and so
+does a field you set yourself in `payloads`, even one named `x`, and
+`$(x)` in a template. To print one in the axis's unit, give it a spec in
+a template, such as `$(y:.1f) mV`.
 
 Set `tooltip_sigdigits` and it wins over the format's own precision:
 with `tooltip_sigdigits = 6`, the `"{:.1f} mV"` axis shows `3.4721 mV`.
