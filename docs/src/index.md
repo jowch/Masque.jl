@@ -49,7 +49,8 @@ Main.masque_fallback("home_try")
 ```
 
 `masque` takes the figure you already made, and `sel` holds what the
-reader clicks. [Getting started](@ref) walks through it.
+reader clicks. `sel.scatter` also indexes your data, as `kcal[sel.scatter]`
+does above. [Getting started](@ref) walks through it.
 
 ## [Tooltips](@id home-tooltips)
 
@@ -69,10 +70,11 @@ tooltip. You choose what the tooltip says. See [Tooltips](@ref).
        aria-label="Clicking three cities selects them, clicking one again takes it out, and dragging a box adds two more"></video>
 ```
 
-Click a mark, drag a box over several, or click a legend entry to
-select a whole series, and the selection is a variable in your
-notebook: the cells that use it respond. Ctrl-Z (Cmd-Z on a Mac) takes
-back the last change. See [Selection](@ref) and [Legend](@ref).
+Click a mark, or click a legend entry to select a whole series, and the
+selection is a variable in your notebook: the cells that use it
+respond. With `select = :many`, clicks add up and Alt-drag selects
+every mark in a box. Ctrl-Z (Cmd-Z on a Mac) takes back the last
+change. See [Selection](@ref) and [Legend](@ref).
 
 ## [Widgets in the figure](@id home-widgets)
 
@@ -88,7 +90,7 @@ With `onchange`, the figure redraws as the reader moves a control,
 without running the cell again. [Build a widget](@ref) walks through
 one that labels points into classes.
 
-## [No server needed](@id home-publish)
+## [Publish without a server](@id home-publish)
 
 Tooltips and highlights keep working in a static HTML export of your
 notebook, like the figure below: hover over a borough to try it. See
@@ -127,9 +129,9 @@ data. See [Plot types](plots.md).
 </div>
 ```
 
-## Also
+## More features
 
-- [Pan, zoom and orbit](@ref) a 2D axis or an `Axis3`, in CairoMakie too.
+- [Pan, zoom and orbit](@ref) a 2D axis or an `Axis3`, with either backend.
 - [Keyboard and screen readers](@ref): Tab to a plot, move between its marks with the arrow keys, and select one with Enter.
 - [CairoMakie and WGLMakie](@ref Backends), with the same `masque` call and `@bind` value.
 
