@@ -6563,7 +6563,7 @@ describe("marquee and legend picks under select = :many (#335)", () => {
         expect(val(host).pts).toEqual(items(0, 1))
     })
 
-    it("a marquee, with or without Ctrl, adds; one that starts on a picked mark takes out what it covers", () => {
+    it("a marquee adds; a plain one that starts on a picked mark takes out what it covers, a Ctrl one still adds (#682)", () => {
         const { host, surface } = mounted(many())
         drag(surface, [50, 50], [150, 150])
         expect(val(host).pts).toEqual(items(0))
@@ -6572,9 +6572,13 @@ describe("marquee and legend picks under select = :many (#335)", () => {
         // Starts on point 1 (image 600,400), which is picked: subtracts points 1 and 2.
         drag(surface, [300, 200], [550, 350])
         expect(val(host).pts).toEqual(items(0))
-        drag(surface, [250, 150], [550, 350])
+        // Point 1 picked again; a Ctrl box from it adds point 2 and keeps point 1.
+        ptr(surface, "pointerdown", 300, 200)
+        ptr(surface, "pointerup", 300, 200)
+        click(surface, 300, 200)
+        expect(val(host).pts).toEqual(items(0, 1))
         drag(surface, [300, 200], [550, 350], { ctrlKey: true })
-        expect(val(host).pts).toEqual(items(0))
+        expect(val(host).pts).toEqual(items(0, 1, 2))
     })
 
     it("a press that doesn't move is still a click", () => {
@@ -6585,12 +6589,20 @@ describe("marquee and legend picks under select = :many (#335)", () => {
         expect(val(host).pts).toEqual(items(0))
     })
 
-    it("a marquee on a plot with a pan view needs Alt; a plain drag still pans", () => {
+    it("a marquee on a plot with a pan view needs Ctrl or Alt; a plain drag still pans", () => {
         const m = many()
         m.layers.push({ id: "view", kind: "view", axis: "ax1", events: ["drag"], payloads: [],
             geometry: { mode: "pan", x: 0, y: 0, w: 1200, h: 800 } as unknown as HitLayer["geometry"] })
         const { host, shadow, surface } = mounted(m)
-        drag(surface, [50, 50], [350, 250], { altKey: true })
+        drag(surface, [50, 50], [350, 250], { ctrlKey: true })
+        expect(val(host).pts).toEqual(items(0, 1))
+        // Alt still draws an adding box until 0.6.0 (#684).
+        drag(surface, [450, 250], [550, 350], { altKey: true })
+        expect(val(host).pts).toEqual(items(0, 1, 2))
+        // A Ctrl press that doesn't move is still a Ctrl-click, which toggles.
+        ptr(surface, "pointerdown", 500, 300, { ctrlKey: true })
+        ptr(surface, "pointerup", 500, 300, { ctrlKey: true })
+        click(surface, 500, 300, { ctrlKey: true })
         expect(val(host).pts).toEqual(items(0, 1))
         ptr(surface, "pointerdown", 50, 50)
         ptr(surface, "pointermove", 350, 250)
@@ -6598,6 +6610,26 @@ describe("marquee and legend picks under select = :many (#335)", () => {
         ptr(surface, "pointerup", 350, 250)
         click(surface, 350, 250)
         expect(val(host).pts).toEqual(items(0, 1)) // the pan picked nothing
+    })
+
+    it("on a Mac, Cmd-drag draws the adding box over a pan view (#682)", () => {
+        const nav = navigator as Navigator & { userAgentData?: { platform?: string } }
+        const prev = nav.userAgentData
+        Object.defineProperty(navigator, "userAgentData", { configurable: true, value: { platform: "macOS" } })
+        try {
+            const m = many()
+            m.layers.push({ id: "view", kind: "view", axis: "ax1", events: ["drag"], payloads: [],
+                geometry: { mode: "pan", x: 0, y: 0, w: 1200, h: 800 } as unknown as HitLayer["geometry"] })
+            const { host, surface } = mounted(m)
+            drag(surface, [50, 50], [350, 250], { metaKey: true })
+            expect(val(host).pts).toEqual(items(0, 1))
+            // Cmd from the picked point 1 still adds.
+            drag(surface, [300, 200], [550, 350], { metaKey: true })
+            expect(val(host).pts).toEqual(items(0, 1, 2))
+        } finally {
+            if (prev === undefined) delete nav.userAgentData
+            else Object.defineProperty(navigator, "userAgentData", { configurable: true, value: prev })
+        }
     })
 
     it("a cancelled marquee puts the picks back and commits nothing", () => {
@@ -6638,8 +6670,8 @@ describe("marquee and legend picks under select = :many (#335)", () => {
         // Ctrl adds: point 2 and cell (1,1).
         drag(surface, [450, 250], [550, 350], { ctrlKey: true })
         expect(val(host)).toEqual({ pts: items(0, 2), img: { runs: [0, 0, 1, 1, 1, 1] } })
-        // Ctrl starting on a held cell (off any mark) subtracts from both.
-        drag(surface, [60, 60], [150, 150], { ctrlKey: true })
+        // A plain box starting on a held cell (off any mark) subtracts from both.
+        drag(surface, [60, 60], [150, 150])
         expect(val(host)).toEqual({ pts: items(2), img: { runs: [1, 1, 1] } })
         n = 0
         ptr(surface, "pointerdown", 50, 50)
@@ -6851,8 +6883,8 @@ describe("marquee and legend picks under select = :many (#335)", () => {
         const { host, surface } = mounted(m)
         drag(surface, [50, 50], [350, 250]) // image (100,100)-(700,500): points 0 and 1
         expect(val(host).ln).toEqual(pts(0, 1))
-        // Ctrl from the held point 1 takes out the points it covers.
-        drag(surface, [300, 200], [550, 350], { ctrlKey: true })
+        // A plain box from the held point 1 takes out the points it covers.
+        drag(surface, [300, 200], [550, 350])
         expect(val(host).ln).toEqual(pts(0))
         click(surface, 550, 50) // the legend entry: every point of its line
         expect(val(host).ln).toEqual(pts(0, 1, 2))

@@ -227,11 +227,12 @@ function passContextToBase(surface: HTMLElement, pointerId: number): void {
     timer = window.setTimeout(restore, 1000)
 }
 
-// A marquee adds to the picks, or takes out what it covers when it starts on a mark or a grid
-// cell that is already picked (as Cmd-drag does in Finder), with or without Cmd/Ctrl (#358). One
-// mode covers every field the box edits, so marks and cells always agree.
-function marqueeMode(manifest: Manifest, state: OverlayState, under: Hit | null, targets: HitLayer[], p: { x: number; y: number }): marquee.MarqueeMode {
-    if (under === null || !targets.includes(under.layer)) return "add"
+// A plain marquee adds to the picks, or takes out what it covers when it starts on a mark or a
+// grid cell that is already picked (#358). Cmd/Ctrl+drag always adds, as Cmd/Ctrl+click does,
+// so a box can start on a pick in a dense plot (#682). One mode covers every field the box
+// edits, so marks and cells always agree.
+function marqueeMode(manifest: Manifest, state: OverlayState, under: Hit | null, targets: HitLayer[], p: { x: number; y: number }, adding: boolean): marquee.MarqueeMode {
+    if (adding || under === null || !targets.includes(under.layer)) return "add"
     const g = groupOf(manifest, under.layer)
     if (g) {
         const r = rowOf(g, under.layer, under.index)
@@ -306,16 +307,18 @@ export function onDown(ctx: OverlayCtx, state: OverlayState, e: PointerEvent): v
     // A finger grabs a handle by its larger grab area (#530).
     const finger = touchReach(ctx.base_, ctx.manifest_, e.pointerType)
     const hit = hitTestAt(ctx.manifest_, layout.x, layout.y, state.photo_, "drag", state.photoViewId_, slop, finger)
-    // A marquee: a drag on a plot with no view, or Alt-drag on any plot, where a field holds
-    // several picks. A threshold line or an ROI box under the press still takes the drag.
-    if (!hit || (hit.layer.kind === "view" && e.altKey)) {
+    // A marquee: a drag on a plot with no view, or Cmd/Ctrl+drag or Alt-drag on any plot, where
+    // a field holds several picks (#682). A threshold line or an ROI box under the press still
+    // takes the drag. Ctrl on a Mac never gets here: it is the context click.
+    const adding = isToggleClick(e)
+    if (!hit || (hit.layer.kind === "view" && (adding || e.altKey))) {
         const axis = marquee.marqueeAxis(ctx, axesAt(ctx, layout.x, layout.y))
         const targets = axis === null ? [] : marquee.marqueeTargets(ctx, axis)
         // A press on a legend inside the axis is a press on the legend.
         const under = targets.length ? hitTestAt(ctx.manifest_, layout.x, layout.y, state.photo_, "click", state.photoViewId_, slop) : null
         if (axis !== null && targets.length && !under?.layer.links) {
             const p = content(axis)
-            state.drag_ = marquee.begin(state, axis, targets, marqueeMode(ctx.manifest_, state, under, targets, p), p.x, p.y, { x: e.clientX, y: e.clientY }, e.pointerId)
+            state.drag_ = marquee.begin(state, axis, targets, marqueeMode(ctx.manifest_, state, under, targets, p, adding), p.x, p.y, { x: e.clientX, y: e.clientY }, e.pointerId)
             tryCapture(ctx.surface_, e.pointerId)
             e.preventDefault()
             return

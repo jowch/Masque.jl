@@ -72,8 +72,8 @@ tooltip. You choose what the tooltip says. See [Tooltips](@ref).
 
 Click a mark, or click a legend entry to select a whole series, and the
 selection is a variable in your notebook: the cells that use it
-respond. With `select = :many`, clicks add up and Alt-drag selects
-every mark in a box. Ctrl-Z (Cmd-Z on a Mac) takes back the last
+respond. With `select = :many`, clicks add up and Cmd-drag or
+Ctrl-drag selects every mark in a box. Ctrl-Z (Cmd-Z on a Mac) takes back the last
 change. See [Selection](@ref) and [Legend](@ref).
 
 ## [Widgets in the figure](@id home-widgets)

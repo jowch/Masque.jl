@@ -80,12 +80,14 @@ To select every mark in an area, drag across it: a box follows the
 pointer, and when you let go the marks whose center is inside it are
 added to the selection. On a line, that is its data points inside the
 box; on a heatmap, the cells the box touches. A box that starts on a
-selected mark takes the marks it covers out instead, and Escape while
-dragging drops the box and keeps the selection you had.
+selected mark takes the marks it covers out instead. To add them
+wherever the box starts, hold Cmd (on a Mac) or Ctrl (elsewhere) as you
+drag, as for Cmd-click and Ctrl-click. Escape while dragging drops the
+box and keeps the selection you had.
 
-On a plot you can pan or orbit, a plain drag moves the view, so hold Alt
-(Option on a Mac) to draw the box. Alt-drag works on every plot, and on
-a 3D plot it also selects marks hidden behind others. On a touch
+On a plot you can pan or orbit, a plain drag moves the view, so hold Cmd
+or Ctrl to draw the box. Cmd-drag and Ctrl-drag work on every plot, and
+on a 3D plot they also select marks hidden behind others. On a touch
 screen a finger drag scrolls the page, so draw the box with a mouse or
 a pen.
 

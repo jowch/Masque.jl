@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+### Added
+- On a `select = :many` plot, Cmd-drag (on a Mac) or Ctrl-drag (elsewhere) draws a box that
+  adds the marks inside, on every plot, as Cmd-click and Ctrl-click add one. On a plot you can
+  pan, it draws the box where a plain drag would pan; a box that starts on a selected mark
+  adds too, where a plain one takes marks out (#682). Alt-drag still adds in this release; from
+  0.6.0 it takes marks out (#684).
+
 ### Fixed
 - Widgets in a docs site built with DocumenterVitepress keep their hover. Before, the site
   showed only the picture. With DocumenterVitepress loaded, a CairoMakie widget shows as plain
