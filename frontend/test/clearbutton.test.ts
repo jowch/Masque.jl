@@ -228,6 +228,19 @@ describe("the Clear button on a widget", () => {
         expect(box!.classList.contains("show")).toBe(false)
     })
 
+    it("a wheel over it is the plot's, and the pointer leaving it for the page hides it", () => {
+        const { surface, box, click } = setup(manifestOf())
+        click(50, 50)
+        pointer(surface, "pointermove", 300, 200)
+        const seen: WheelEvent[] = []
+        surface.addEventListener("wheel", (e) => seen.push(e as WheelEvent))
+        box!.dispatchEvent(new WheelEvent("wheel", { deltaY: 40, ctrlKey: true, bubbles: true, cancelable: true }))
+        expect(seen).toHaveLength(1)
+        expect(box!.classList.contains("show")).toBe(true)
+        box!.dispatchEvent(new PointerEvent("pointerleave", { pointerType: "mouse", relatedTarget: document.body }))
+        expect(box!.classList.contains("show")).toBe(false)
+    })
+
     it("works without a live channel, as Escape does", () => {
         const { surface, btn, click, picks } = setup(manifestOf(), false)
         click(50, 50)
