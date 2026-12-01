@@ -2470,5 +2470,7 @@ function sweep_field(key, ev)
     end
     name !== nothing && v !== missing && return repr(v)
     length(ev) == 1 && return repr(only(ev))
-    return all(isnothing, ev) ? "nothing" : repr(ev)
+    return _all_nothing(ev) ? "nothing" : repr(ev)
 end
+# A plot with parts (`boxplot.box`, …) nests its fields: empty is every one of them `nothing`.
+_all_nothing(v) = v === nothing || v isa NamedTuple && all(_all_nothing, v)
