@@ -2469,7 +2469,7 @@ function sweep_field(key, ev)
         v = v isa NamedTuple && haskey(v, k) ? getproperty(v, k) : missing
     end
     name !== nothing && v !== missing && return repr(v)
-    length(ev) == 1 && return repr(only(ev))
+    length(ev) == 1 && !_all_nothing(ev) && return repr(only(ev))
     return _all_nothing(ev) ? "nothing" : repr(ev)
 end
 # A plot with parts (`boxplot.box`, …) nests its fields: empty is every one of them `nothing`.
