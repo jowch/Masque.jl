@@ -7,8 +7,8 @@ it moves, and after each release, the histogram under the scatter
 compares the `z` of the points in the box with all the samples.
 
 ```@raw html
-<video id="masque-cluster-clip" src="../assets/example-cluster.mp4" title="Dragging a box between two clusters. The histogram below updates after each release."
-       controls muted loop playsinline autoplay
+<video class="masque-guide-clip" id="masque-cluster-clip" src="../assets/example-cluster.mp4" width="1448" height="1324" title="Dragging a box between two clusters. The histogram below updates after each release."
+       poster="../assets/example-cluster-poster.webp" controls muted loop playsinline preload="none"
        style="width:100%;max-width:720px;height:auto;border:0;background:transparent;"></video>
 ```
 
