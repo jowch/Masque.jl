@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+### Added
+- On a `select = :many` plot you can pan or orbit, Cmd-drag (on a Mac) or Ctrl-drag
+  (elsewhere) draws the selection box, as Alt-drag does (#682). Alt-drag still draws it in
+  this release; from 0.6.0 Alt-drag takes marks out and Cmd-drag or Ctrl-drag always adds
+  (#684).
+
 ### Fixed
 - Widgets in a docs site built with DocumenterVitepress keep their hover. Before, the site
   showed only the picture. With DocumenterVitepress loaded, a CairoMakie widget shows as plain
