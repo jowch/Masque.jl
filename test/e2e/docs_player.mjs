@@ -854,7 +854,8 @@ try {
     const paused = await page7.waitForFunction(() => document.querySelector("video#masque-view-clip")?.paused, null, { timeout: 5000 })
       .then(() => true).catch(() => false);
     if (!paused) throw new Error("after the reader asked for reduced motion again, the view page's clip kept playing");
-    const others = clips.filter((u) => !u.endsWith("view-pan.mp4"));
+    // Vite renames assets with a content hash (view-pan.BRgcNV8Z.mp4).
+    const others = clips.filter((u) => !/\/view-pan(\.[\w-]+)?\.mp4(\?|$)/.test(u));
     await rm.close();
     if (others.length) throw new Error(`clips further down the view page downloaded before they came near the screen: ${others.join(", ")}`);
     console.log("E2E OK [docs clips] — with reduced motion a guide clip stands on its poster with controls and downloads nothing; it plays and pauses as the setting changes");
