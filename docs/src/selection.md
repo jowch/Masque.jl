@@ -25,8 +25,8 @@ clicking empty space inside the axis, or pressing Escape clears it: the
 plot is back to full color and `sel.cities` is `nothing` again.
 
 ```@raw html
-<video id="masque-selection-replace-clip" src="./assets/selection-replace.mp4" title="Clicking Tokyo, then Lagos, which replaces it, clicking Lagos again to clear it, then picking Lima and clearing it with a click on empty space, and picking Delhi and clearing it with Escape, with CairoMakie"
-       controls muted loop playsinline autoplay
+<video class="masque-guide-clip" id="masque-selection-replace-clip" src="./assets/selection-replace.mp4" width="1448" height="804" title="Clicking Tokyo, then Lagos, which replaces it, clicking Lagos again to clear it, then picking Lima and clearing it with a click on empty space, and picking Delhi and clearing it with Escape, with CairoMakie"
+       poster="./assets/selection-replace-poster.webp" controls muted loop playsinline preload="none"
        style="width:100%;max-width:640px;height:auto;border:0;background:transparent;"></video>
 ```
 
@@ -69,7 +69,10 @@ on a city adds it to the selection, and a click on a selected city takes
 it out again, so `[c.city for c in sel.cities]` lists the cities picked,
 in the order they were picked. A click never throws the other picks
 away, and a click on empty space keeps them too, since a near miss is
-easy among many small marks; to start over, press Escape.
+easy among many small marks. To start over, press the Clear button in
+the corner of the plot, which shows while the plot has a selection and
+the pointer or a finger is on it, or press Escape. For a few seconds
+after a clear the button reads Undo, which puts the selection back.
 Cmd-click (on a Mac) and Ctrl-click (elsewhere) do the same as a click. A legend entry and an
 [`AxisInteractable`](@ref) take `select = :many` the same way and give a
 vector of their events; a colorbar's pick is one value, so it raises an
@@ -83,11 +86,11 @@ box; on a heatmap, the cells the box touches. A box that starts on a
 selected mark takes the marks it covers out instead, and Escape while
 dragging drops the box and keeps the selection you had.
 
-On a plot you can pan or orbit, a plain drag moves the view, so hold Alt
-(Option on a Mac) to draw the box. Alt-drag works on every plot, and on
-a 3D plot it also selects marks hidden behind others. On a touch
-screen a finger drag scrolls the page, so draw the box with a mouse or
-a pen.
+On a plot you can pan or orbit, a plain drag moves the view, so hold Cmd
+(on a Mac) or Ctrl (elsewhere) to draw the box. This works on every
+plot, and on a 3D plot it also selects marks hidden behind others. On a
+touch screen a finger drag scrolls the page, so draw the box with a
+mouse or a pen.
 
 Clicking a legend entry selects every mark of its plot in place of the
 ones you selected, Cmd-click or Ctrl-click adds them instead, and
@@ -95,8 +98,8 @@ clicking a selected entry again takes them out. On a legend built with
 `select = :many`, a click adds them.
 
 ```@raw html
-<video id="masque-selection-many-clip" src="./assets/selection-many.mp4" title="Clicking three cities, clicking one again to take it out, then dragging a box that adds two more, with CairoMakie"
-       controls muted loop playsinline autoplay
+<video class="masque-guide-clip" id="masque-selection-many-clip" src="./assets/selection-many.mp4" width="1448" height="804" title="Clicking three cities, clicking one again to take it out, then dragging a box that adds two more, with CairoMakie"
+       poster="./assets/selection-many-poster.webp" controls muted loop playsinline preload="none"
        style="width:100%;max-width:640px;height:auto;border:0;background:transparent;"></video>
 ```
 
@@ -106,7 +109,15 @@ picks stay easy to find in a crowded plot. A selected line gets a ring
 instead, and a heatmap cell an outline. To fade the other marks more or
 less, set `unpicked_opacity` in [Overlay styling](@ref).
 
-![Two scatters of eight clusters with half of each cluster's points selected: the selected points keep their cluster colors, the rest are faint, and the few selected points on the edges are outlined](assets/selection-look-after.png)
+```@raw html
+<div class="masque-embed-wrap">
+<iframe id="masque-selection-outlines" data-masque-embed="selection_outlines" title="Six clusters of points with one point selected in each: the selected points keep their colors and an outline, and the rest fade. Click or drag a box to select more." style="width:100%;--masque-h:1100px;border:0;background:transparent;overflow:hidden;" scrolling="no" loading="lazy"></iframe>
+</div>
+```
+
+```@eval
+Main.masque_fallback("selection_outlines")
+```
 
 To keep a box on the plot that the reader can move and resize, use an
 [`ROIInteractable`](@ref) with `selects`, as [Brush a region](@ref)

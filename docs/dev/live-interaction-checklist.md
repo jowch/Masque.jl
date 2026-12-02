@@ -141,6 +141,23 @@ edge midpoint (8 logical px × scaling, at least 6 image px) still resizes that 
 matching resize cursor. The ROI outline is 1px chrome unless an explicit `hoverstyle` stroke sets
 its own width and colour.
 
+Clear button (#681, agreed 2026-12-01): a plot with a `select = :many` field (or a `linked(...)`
+group with `select = :many` drawn there) gets one text button, `div.masque-clr`, in the view
+buttons' look: the tooltip's background, border, shadow and 4 px radius, 24 CSS px tall (44
+under `any-pointer: coarse`), 56 px wide (76 coarse), 12 px (15 px) medium text in the tooltip
+font. It reads "Clear"; a press clears every pick on that plot's axes (Escape's clear, scoped to
+the plot, one undo step) and it then reads "Undo" at full opacity for 5 s (`UNDO_MS`), whatever
+the pointer does; Undo undoes that step and goes back to Clear, and any other change to the
+picks first ends the Undo at once. Shown only while the plot holds a `:many` pick (or during
+Undo), and then while the pointer is over the plot, after a touch on it, or while the figure has
+keyboard focus; idle at 60% with the pointer on the plot, full on the button, after a touch and
+with keyboard focus; the 12%/20% hover/press tints. Place: beside the view buttons when the
+plot has them, `PAN_GAP` away and aligned with the corner (beside a stack toward the middle,
+level with its corner end; below a row at the top, above one at the bottom right), never past
+the stack's far end, which keeps room for reset, else the view buttons' corner rule (least covered, then least
+data, never bottom left, at most half the plot either way). Twin axes share one button. Not a
+tab stop (Escape is the keyboard path). Works with a dead channel, as Escape does.
+
 View buttons (#525, look signed off 2026-11-02): each axis with a `ViewInteractable` gets zoom
 in, zoom out and reset in one joined box inside a corner of its viewport (`div.masque-vb`). The
 box takes the tooltip's background, border and shadow, radius `--masque-tip-radius` (4 px), with

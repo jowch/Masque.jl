@@ -228,6 +228,14 @@ for site in filter(d -> all(isdigit, d), readdir(DOCS_BUILD)), (dir, _, files) i
     end
 end
 
+# Keep the cells Pluto draws for each `freeze = true` player and drop Pluto's editor, so the
+# page loads that HTML alone (test/e2e/freeze_players.mjs, which needs its npm install). Before
+# measuring: a frozen player is the one the page shows. The docs job sets MASQUE_FREEZE_PLAYERS;
+# a local build keeps every player a Pluto export.
+if get(ENV, "MASQUE_FREEZE_PLAYERS", "") == "true"
+    run(Cmd(`node freeze_players.mjs $DOCS_BUILD`; dir = joinpath(@__DIR__, "..", "test", "e2e")))
+end
+
 # Reserve each player's height at every column width, so pages don't move as players load
 # (test/e2e/measure_players.mjs, which needs its npm install). The docs job sets
 # MASQUE_MEASURE_PLAYERS; a local build keeps the iframe heights in the Markdown.

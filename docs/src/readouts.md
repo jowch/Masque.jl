@@ -71,8 +71,8 @@ end
 ```
 
 ```@raw html
-<video id="masque-readout-colorbar-clip" src="./assets/readout-colorbar.mp4" title="Hovering a colorbar, then clicking two values while the readout shows each, with CairoMakie"
-       controls muted loop playsinline autoplay
+<video class="masque-guide-clip" id="masque-readout-colorbar-clip" src="./assets/readout-colorbar.mp4" width="1448" height="684" title="Hovering a colorbar, then clicking two values while the readout shows each, with CairoMakie"
+       poster="./assets/readout-colorbar-poster.webp" controls muted loop playsinline preload="none"
        style="width:100%;max-width:640px;height:auto;border:0;background:transparent;"></video>
 ```
 
@@ -121,8 +121,8 @@ end
 ```
 
 ```@raw html
-<video id="masque-readout-threshold-clip" src="./assets/readout-threshold.mp4" title="Dragging a horizontal threshold down and then up while the readout counts the points above it, with CairoMakie"
-       controls muted loop playsinline autoplay
+<video class="masque-guide-clip" id="masque-readout-threshold-clip" src="./assets/readout-threshold.mp4" width="1448" height="764" title="Dragging a horizontal threshold down and then up while the readout counts the points above it, with CairoMakie"
+       poster="./assets/readout-threshold-poster.webp" controls muted loop playsinline preload="none"
        style="width:100%;max-width:640px;height:auto;border:0;background:transparent;"></video>
 ```
 
@@ -164,8 +164,8 @@ end
 ```
 
 ```@raw html
-<video id="masque-readout-band-clip" src="./assets/readout-band.mp4" title="Dragging the lower line up and the upper line down while the readout counts the points between them, with CairoMakie"
-       controls muted loop playsinline autoplay
+<video class="masque-guide-clip" id="masque-readout-band-clip" src="./assets/readout-band.mp4" width="1448" height="764" title="Dragging the lower line up and the upper line down while the readout counts the points between them, with CairoMakie"
+       poster="./assets/readout-band-poster.webp" controls muted loop playsinline preload="none"
        style="width:100%;max-width:640px;height:auto;border:0;background:transparent;"></video>
 ```
 
@@ -206,8 +206,8 @@ end
 ```
 
 ```@raw html
-<video id="masque-readout-colorbar-threshold-clip" src="./assets/readout-colorbar-threshold.mp4" title="Dragging a cutoff down and then up a colorbar while the readout counts the heatmap cells above it, with CairoMakie"
-       controls muted loop playsinline autoplay
+<video class="masque-guide-clip" id="masque-readout-colorbar-threshold-clip" src="./assets/readout-colorbar-threshold.mp4" width="1448" height="764" title="Dragging a cutoff down and then up a colorbar while the readout counts the heatmap cells above it, with CairoMakie"
+       poster="./assets/readout-colorbar-threshold-poster.webp" controls muted loop playsinline preload="none"
        style="width:100%;max-width:640px;height:auto;border:0;background:transparent;"></video>
 ```
 

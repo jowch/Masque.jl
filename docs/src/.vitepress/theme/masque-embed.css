@@ -99,6 +99,23 @@
   text-decoration: underline;
 }
 
+/* Loops play like an image: no controls, no right-click "Show controls", and no play button
+   from iOS when it refuses to autoplay (Low Power Mode), where the poster stays instead. With
+   reduced motion the loops stand still and keep the browser's controls (masque-loops.ts). */
+@media (prefers-reduced-motion: no-preference) {
+  video.masque-hero-loop,
+  .vp-doc video.masque-loop {
+    pointer-events: none;
+  }
+  video.masque-hero-loop::-webkit-media-controls,
+  .vp-doc video.masque-loop::-webkit-media-controls,
+  video.masque-hero-loop::-webkit-media-controls-start-playback-button,
+  .vp-doc video.masque-loop::-webkit-media-controls-start-playback-button {
+    display: none !important;
+    -webkit-appearance: none;
+  }
+}
+
 /* Home hero: the loop sits where Vitepress puts a hero image, at its full column width. */
 .VPHero .image-container:has(.masque-hero-loop) {
   width: 100%;

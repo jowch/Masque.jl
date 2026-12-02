@@ -19,6 +19,8 @@ import * as viewDrag from "./drag/view"
 import { createGestureChannel } from "./gesture"
 import { buildControls, CONTROLS_STYLE } from "./controls"
 import { buildViewButtons, VIEW_BUTTONS_STYLE } from "./viewbuttons"
+import { buildClearButtons, CLEAR_STYLE } from "./clearbutton"
+import type { ClearButtons } from "./clearbutton"
 import type { ViewButtons } from "./viewbuttons"
 import { DEFAULT_SIGDIGITS } from "./template"
 import type { GestureChannel } from "./gesture"
@@ -358,7 +360,7 @@ export function mount(scriptEl: HTMLElement, manifest: Manifest, invalidation?: 
     const shadowHost = document.createElement("div")
     const shadow = shadowHost.attachShadow({ mode: "open" })
     const style = document.createElement("style")
-    style.textContent = STYLE + CONTROLS_STYLE + VIEW_BUTTONS_STYLE
+    style.textContent = STYLE + CONTROLS_STYLE + VIEW_BUTTONS_STYLE + CLEAR_STYLE
 
     // Three coordinate-identical top-level <svg>s. The fill svg carries color-dodge (Firefox
     // only honours mix-blend-mode on a top-level svg). The edge svg paints the flat chrome
@@ -639,7 +641,8 @@ export function mount(scriptEl: HTMLElement, manifest: Manifest, invalidation?: 
     const onchangeSettle = (): Record<string, unknown> => ({ onchange: true, state: currentState(), settle: true })
     // The corner view buttons (#525), built once the ctx exists, on a live channel only.
     let viewButtons: ViewButtons | null = null
-    const rawChannel = createGestureChannel(requestFrame ?? null, applyFrame, () => { clearPhoto(); viewButtons?.dead_() })
+    let clearButtons: ClearButtons | null = null
+    const rawChannel = createGestureChannel(requestFrame ?? null, applyFrame, () => { clearPhoto(); viewButtons?.dead_(); clearButtons?.layout_() })
     // A docs player answers `onchange` from frames it harvested at build time, where a live
     // kernel would (docs/pluto_html_export.jl). View gestures still have no kernel there.
     const replay = (window as unknown as { masqueReplayFrame?: RenderFrame }).masqueReplayFrame
@@ -720,6 +723,7 @@ export function mount(scriptEl: HTMLElement, manifest: Manifest, invalidation?: 
             // came from Julia and goes no further. The state is read when the round trip starts,
             // so a pick a frame cleared meanwhile is not sent back.
             if (manifest.onchange && !quiet) void channel.settle(onchangeSettle, "onchange")
+            clearButtons?.sync_()
         },
     }
     const state = createOverlayState()
@@ -783,6 +787,7 @@ export function mount(scriptEl: HTMLElement, manifest: Manifest, invalidation?: 
                 for (const [f, env] of Object.entries(v as Record<string, unknown>)) controls.set_(f, env)
                 renderSelection(ctx, state)
                 stateValue = { ...stateValue, ...(v as Record<string, unknown>) }
+                clearButtons?.sync_()
                 // Julia drew the starting state; the picture follows the restored one.
                 if (manifest.onchange) void channel.settle(onchangeSettle, "onchange")
             }
@@ -1051,7 +1056,7 @@ export function mount(scriptEl: HTMLElement, manifest: Manifest, invalidation?: 
             paintPhoto(IDENTITY)
         } else adoptPhoto(input)
         dragStops?.sync_()
-        viewButtons?.layout_()
+        viewButtons?.layout_(); clearButtons?.layout_()
         if (focused && !state.drag_) {
             const k = ctx.focusable_.findIndex((f) => f.layer_.id === focused.id && f.index_ === focused.index)
             if (k >= 0) focusTo(ctx, state, k)
@@ -1154,7 +1159,7 @@ export function mount(scriptEl: HTMLElement, manifest: Manifest, invalidation?: 
         ctx.fade_.refresh_()
         state.surfaceSized_ = false
         replaceTip(ctx, state)
-        viewButtons?.layout_()
+        viewButtons?.layout_(); clearButtons?.layout_()
     }
     // The axis frame (spines, ticks, labels) stays on the untransformed base. A copy of the
     // same pixels, clipped to the pan view's viewport, carries the matrix, so only the data
@@ -1316,7 +1321,11 @@ export function mount(scriptEl: HTMLElement, manifest: Manifest, invalidation?: 
     if (typeof requestAnimationFrame === "function") requestAnimationFrame(overlayTick)
 
     // Where a pointer is over the figure, for the corner view buttons (#525).
-    const atButtons = (e: PointerEvent) => viewButtons?.pointer_(layoutImagePx(ctx.base_, ctx.manifest_, e.clientX, e.clientY), e.pointerType === "touch")
+    const atButtons = (e: PointerEvent) => {
+        const p = layoutImagePx(ctx.base_, ctx.manifest_, e.clientX, e.clientY)
+        viewButtons?.pointer_(p, e.pointerType === "touch")
+        clearButtons?.pointer_(p, e.pointerType === "touch")
+    }
     const down = (e: PointerEvent) => { if (e.pointerType === "touch") atButtons(e); onDown(ctx, state, e); touchDown(ctx, state, e) }
     const move = (e: PointerEvent) => { lastMove = e; if (e.pointerType !== "touch") atButtons(e); touchMove(ctx, state, e); onPointerMove(ctx, state, e) }
     const releaseChrome = (kind: string | undefined) => {
@@ -1337,7 +1346,10 @@ export function mount(scriptEl: HTMLElement, manifest: Manifest, invalidation?: 
         releaseChrome(kind)
     }
     const leave = (e: PointerEvent) => {
-        if (e.pointerType !== "touch" && !viewButtons?.owns_(e.relatedTarget)) viewButtons?.pointer_(null, false)
+        if (e.pointerType !== "touch" && !viewButtons?.owns_(e.relatedTarget) && !clearButtons?.owns_(e.relatedTarget)) {
+            viewButtons?.pointer_(null, false)
+            clearButtons?.pointer_(null, false)
+        }
         // onLeave nulls an uncaptured drag. Capture the kind first or the deferred
         // ROI/threshold frame stays pending with the old nodes still on screen.
         const kind = state.drag_?.kind
@@ -1575,6 +1587,12 @@ export function mount(scriptEl: HTMLElement, manifest: Manifest, invalidation?: 
         const w = ctx.base_.getBoundingClientRect().width
         return w > 0 ? ctx.manifest_.width / w : ctx.manifest_.scaling || 1
     })
+    // After the view buttons, so it can sit beside them (#681). With no live channel too: picks
+    // clear in the page alone, as Escape's do.
+    clearButtons = buildClearButtons(ctx, state, shadow, () => {
+        const w = ctx.base_.getBoundingClientRect().width
+        return w > 0 ? ctx.manifest_.width / w : ctx.manifest_.scaling || 1
+    }, (rect) => viewButtons?.stack_(rect) ?? null, () => state.viewMoved_.size > 0)
 
     // Drawn into g.sel, not g.hi: it must survive hovers (onMove clears g.hi on every miss)
     // and support multiple selected indices (drawHi keeps only the last).
@@ -1597,6 +1615,7 @@ export function mount(scriptEl: HTMLElement, manifest: Manifest, invalidation?: 
             views.cancel_()
         }
         viewButtons?.remove_()
+        clearButtons?.remove_()
         surface.removeEventListener("pointerdown", down)
         surface.removeEventListener("mousedown", middleDown)
         surface.removeEventListener("wheel", onWheel)

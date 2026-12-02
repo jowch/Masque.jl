@@ -57,6 +57,9 @@ shows the UI text sharp. Pages show a guide clip at most 640 px wide and a Home 
   them with libwebp's animation encoder through Pillow, which stores only what changed between
   frames. Where the whole figure moves, lossless WebP is 5–18× the MP4 (view-pan: 2.8 MB
   against 155 KB), and ffmpeg's own WebP encoder, which stores whole frames, is worse still.
+  One exception: Home's hero plays an MP4 encode of the README loop
+  (`docs/dev/readme-demo/hero_mp4.py`), because it loads beside the "Try it" notebook and the MP4
+  is a fifth of the WebP's size; side by side the two look the same.
 
 Re-record from `test/e2e`, with a Pluto server whose notebooks can load this checkout
 (`serve.jl` with `MASQUE_DEV_ENV` set to a warmed env, see `CLAUDE.md`) and `ffmpeg` on
@@ -80,6 +83,19 @@ redrawn the histogram, so every histogram in the clip is a real recomputation.
 `assemble_mp4.sh` keeps the captured pacing; its optional third argument sets how long the
 last frame holds (1500 ms, or 40 for the `view-pan`, `view-orbit` and `view-buttons` loops,
 which end where they start).
+
+`assemble_mp4.sh` also writes the clip's poster, `<clip>-poster.webp` beside it, from the
+clip's first frame (`poster.sh`; run it on its own after replacing a clip some other way). A
+page embeds a clip without `autoplay`, so it loads only when the reader scrolls near it and
+stands still on its poster for a reader who asks for reduced motion
+(`docs/src/.vitepress/theme/masque-loops.ts`). Give the tag the clip's own width and height,
+so the page keeps its space while it loads:
+
+```html
+<video class="masque-guide-clip" id="masque-…-clip" src="./assets/<clip>.mp4" width="1448" height="804" title="…"
+       poster="./assets/<clip>-poster.webp" controls muted loop playsinline preload="none"
+       style="width:100%;max-width:640px;height:auto;border:0;background:transparent;"></video>
+```
 
 `docs_clip.mjs` aims from the widget's manifest, which each guide notebook writes into a
 hidden cell, and after each move it waits until Julia has redrawn the figure or the readout

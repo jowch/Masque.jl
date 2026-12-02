@@ -13,4 +13,5 @@ cd "$E2E"
 rm -rf "$frames"
 node "$E2E/home_feature_gifs.mjs" "$BASE" hover "$frames"
 python3 "$ROOT/docs/dev/clips/assemble_webp.py" "$frames" "$OUT/hover.webp" --length-ms 8000
+(cd "$ROOT" && python3 docs/dev/home-gifs/stills.py)
 ls -la "$OUT"

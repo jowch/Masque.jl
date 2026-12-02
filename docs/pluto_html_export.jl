@@ -246,6 +246,10 @@ const PLUTO_EXPORT_SEGMENT_JS = raw"""
 </script>
 """
 
+# A player with `freeze = true` asks the docs build to keep the cells Pluto draws for it and
+# drop Pluto's editor (test/e2e/freeze_players.mjs, run by make.jl).
+const FREEZE_MARKER = "<!-- masque-freeze -->"
+
 # What a player says when the reader reaches a value the harvest didn't record.
 const NOT_COMPUTED = "This wasn't computed for the docs. Download the notebook to try it."
 
@@ -442,6 +446,7 @@ end
 function postprocess_pluto_export(
         html::AbstractString; snapshots, widget_id::AbstractString, show_chip::Bool,
         segments::AbstractDict = Dict{String, Vector{String}}(), download = nothing, overlay_src = nothing,
+        freeze::Bool = false,
     )
     html = replace_js_assignment(html, "pluto_notebookfile", "undefined")
     html = replace_js_assignment(html, "pluto_binder_url", "undefined")
@@ -458,11 +463,13 @@ function postprocess_pluto_export(
         replace(PLUTO_EXPORT_SEGMENT_JS, "@@SEGMENTS@@" => json_write(segments), "@@WIDGET@@" => widget_id)
     head = """
     <!-- masque-pluto-export -->
+    $(freeze ? FREEZE_MARKER : "")
     $(overlay_src === nothing ? "" : "<script src=\"$(html_escape(overlay_src))\"></script>")
     $PLUTO_EXPORT_THEME_BOOT
     $segment_js
     $replay
     <style>
+    $PLAYER_FONT_CSS
     $theme
     $PLUTO_EXPORT_CSS
     </style>
@@ -625,6 +632,7 @@ function emit_pluto_notebook(session, nb, path, outpath, player, cells, bond::Sy
         segments,
         download,
         overlay_src,
+        freeze = get(player, "freeze", false) === true,
     )
     mkpath(dirname(outpath))
     write(outpath, html)

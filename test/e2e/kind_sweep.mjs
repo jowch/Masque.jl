@@ -2477,6 +2477,38 @@ try {
       t = await step("escape-after-click-clears", t, () => page.keyboard.press("Escape"), [], 0);
       t = await step("undo-after-escape", t, () => page.keyboard.press("ControlOrMeta+z"), [2, 1], 4);
       t = await step("redo", t, () => page.keyboard.press("ControlOrMeta+Shift+z"), [], 0);
+      // The Clear button (#681): it shows over the plot once it holds picks; a real press clears
+      // them as one step and the button reads Undo, which puts them back.
+      const clearBtn = () => page.evaluate((k) => {
+        const span = document.querySelector(`#coords_${k}`);
+        const host = [...document.querySelectorAll(".ip-host")].filter((h) => (h.compareDocumentPosition(span) & Node.DOCUMENT_POSITION_FOLLOWING)).at(-1);
+        let sr = null; host.querySelectorAll("*").forEach((el) => { if (el.shadowRoot) sr = el.shadowRoot; });
+        const box = sr.querySelector(".masque-clr");
+        if (!box) return null;
+        const r = box.querySelector("button").getBoundingClientRect();
+        return { show: box.classList.contains("show"), text: box.textContent, x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height, opacity: Number(getComputedStyle(box).opacity) };
+      }, key);
+      {
+        const b0 = await clearBtn();
+        if (!b0) throw new Error(`${key}/clear-button: no .masque-clr on a select = :many plot`);
+        if (b0.show) throw new Error(`${key}/clear-button: shown with no picks`);
+      }
+      t = await step("pick-for-clear", t, () => mouseClickAt(key, p[0].x, p[0].y), [1], 2);
+      t = await step("pick-for-clear-2", t, () => mouseClickAt(key, p[2].x, p[2].y), [1, 3], 4);
+      {
+        const b = await clearBtn();
+        if (!b?.show || b.text !== "Clear") throw new Error(`${key}/clear-button-shows: ${JSON.stringify(b)}`);
+        if (b.h < 24 || b.w < 40) throw new Error(`${key}/clear-button-size: ${b.w}x${b.h} CSS px`);
+        passed.push(`${key}/clear-button-shows`);
+      }
+      t = await step("clear-button-clears", t, async () => { const b = await clearBtn(); await page.mouse.click(b.x, b.y); }, [], 0);
+      {
+        const b = await clearBtn();
+        if (!b?.show || b.text !== "Undo") throw new Error(`${key}/clear-button-undo-label: ${JSON.stringify(b)}`);
+        passed.push(`${key}/clear-button-undo-label`);
+      }
+      t = await step("clear-button-undo", t, async () => { const b = await clearBtn(); await page.mouse.click(b.x, b.y); }, [1, 3], 4);
+      t = await step("escape-after-undo", t, () => page.keyboard.press("Escape"), [], 0);
       await dispatchAt(key, 1, 1, "pointermove");
       console.error(`OK  ${key} — ${t.slice(0, 160)}`);
       continue;
@@ -2662,12 +2694,12 @@ try {
       continue;
     }
 
-    // Marquee and legend picks under `select = :many` (#335, #358). Left axis (no view): a
-    // drag adds the marks inside, with or without Ctrl, and one starting on a picked mark takes
-    // out what it covers; a legend click picks every mark of `a`. Right axis (pan view):
-    // Alt-drag picks, a plain drag pans and picks nothing. Mid-drag the box is the ROI outline
-    // recipe (1px chrome, no fill); on release it is gone. Each step checks host.value, the
-    // printed `@bind` value, and how many picks are drawn.
+    // Marquee and legend picks under `select = :many` (#335, #358, #682). Left axis (no view):
+    // a drag adds the marks inside, with or without Ctrl, and one starting on a picked mark
+    // takes out what it covers; a legend click picks every mark of `a`. Right axis (pan
+    // view): Alt-drag and Ctrl-drag pick, a plain drag pans and picks nothing. Mid-drag the
+    // box is the ROI outline recipe (1px chrome, no fill); on release it is gone. Each step
+    // checks host.value, the printed `@bind` value, and how many picks are drawn.
     if (spec.mode === "marquee") {
       const la = layers.find((l) => l.id === "a"), lb = layers.find((l) => l.id === "b");
       const leg = layers.find((l) => l.links?.some((ls) => ls.includes("a")));
@@ -2736,11 +2768,13 @@ try {
       await step("legend-click-again-takes-out", () => dispatchAt(key, e.x, e.y, "click"), { a: [], b: [] }, null);
       await step("legend-click-picks-again", () => dispatchAt(key, e.x, e.y, "click"), { a: [0, 1, 2], b: [] }, null);
       await step("alt-drag-on-view", () => drag({ x: pb[0].x - pad, y: pb[1].y - pad }, { x: pb[1].x + pad, y: pb[0].y + pad }, { altKey: true }, true), { a: [0, 1, 2], b: [0, 1] }, null);
+      // Cmd/Ctrl+drag draws the box over a view too (#682).
+      await step("ctrl-drag-on-view", () => drag({ x: pb[2].x - pad, y: pb[2].y - pad }, { x: pb[2].x + pad, y: pb[2].y + pad }, { ctrlKey: true }, true), { a: [0, 1, 2], b: [0, 1, 2] }, null);
       const before = await textOf(`#bond_${key}`);
       await drag({ x: pb[2].x + 10, y: pb[1].y }, { x: pb[2].x - 60, y: pb[1].y + 40 }, {}, false);
       await new Promise((r) => setTimeout(r, 1500));
       h = await held();
-      if (JSON.stringify(h) !== JSON.stringify({ a: [0, 1, 2], b: [0, 1] }) || (await textOf(`#bond_${key}`)) !== before) throw new Error(`${key}: a plain drag on the view changed the picks: ${JSON.stringify(h)}`);
+      if (JSON.stringify(h) !== JSON.stringify({ a: [0, 1, 2], b: [0, 1, 2] }) || (await textOf(`#bond_${key}`)) !== before) throw new Error(`${key}: a plain drag on the view changed the picks: ${JSON.stringify(h)}`);
       passed.push(`${key}/plain-drag-pans`);
       console.error(`OK  ${key} — ${before.slice(0, 160)}`);
       continue;

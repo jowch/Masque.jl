@@ -412,7 +412,8 @@ Check, in order:
 2. Did you click empty space? A click that misses every mark clears
    the selection of the plots in that axis built with the default
    `select = :one`, and does nothing when none of them holds a pick. On a plot built with
-   `select = :many` it does nothing; press Escape to clear.
+   `select = :many` it does nothing; press the Clear button in the plot's
+   corner, or Escape, to clear.
 3. Is the mark you clicked interactive? `masque(fig)` skips an
    unsupported plot type with a warning in the notebook log, not an
    error, so its marks do not respond, as with a

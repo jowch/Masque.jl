@@ -86,8 +86,8 @@ points:
 ```
 
 ```@raw html
-<video id="masque-widgets-classes-clip" src="./assets/widgets-classes.mp4" title="Labeling three points good, switching the menu to bad and boxing a group of points, labeling one point unsure, then clicking a good point to take its label off, with CairoMakie"
-       controls muted loop playsinline autoplay
+<video class="masque-guide-clip" id="masque-widgets-classes-clip" src="./assets/widgets-classes.mp4" width="1448" height="1028" title="Labeling three points good, switching the menu to bad and boxing a group of points, labeling one point unsure, then clicking a good point to take its label off, with CairoMakie"
+       poster="./assets/widgets-classes-poster.webp" controls muted loop playsinline preload="none"
        style="width:100%;max-width:640px;height:auto;border:0;background:transparent;"></video>
 ```
 

@@ -47,15 +47,15 @@ hm = heatmap!(ax, img)
 `sel.region` is a [`GridSelection`](@ref), empty to start. A click on a
 cell adds it to the selection and a click on a selected cell takes it
 out, so the selection grows one click at a time; a click off the image
-keeps it, Escape clears it, and a box adds every cell it touches, as
+keeps it, the Clear button or Escape clears it, and a box adds every cell it touches, as
 [Select several marks](@ref) shows. `img[sel.region]` gives the values of the
 selected cells, `findall(sel.region)` their positions in `img`, and
 `sel.region.mask` a matrix the size of `img` that is `true` where a cell
 is selected, so a selection of any shape is one value to index with.
 
 ```@raw html
-<video id="masque-grid-many-clip" src="./assets/grid-many.mp4" title="Clicking three heatmap cells, clicking one again to take it out, then dragging a box over a block, with CairoMakie"
-       controls muted loop playsinline autoplay
+<video class="masque-guide-clip" id="masque-grid-many-clip" src="./assets/grid-many.mp4" width="1448" height="804" title="Clicking three heatmap cells, clicking one again to take it out, then dragging a box over a block, with CairoMakie"
+       poster="./assets/grid-many-poster.webp" controls muted loop playsinline preload="none"
        style="width:100%;max-width:640px;height:auto;border:0;background:transparent;"></video>
 ```
 
@@ -104,8 +104,8 @@ is picked on its own, so the background stays as fine-grained as
 before.
 
 ```@raw html
-<video id="masque-grid-regions-clip" src="./assets/grid-regions.mp4" title="Hovering and clicking objects in a segmented image, clicking a background cell, then clicking the first object again to take it out, with CairoMakie"
-       controls muted loop playsinline autoplay
+<video class="masque-guide-clip" id="masque-grid-regions-clip" src="./assets/grid-regions.mp4" width="1448" height="844" title="Hovering and clicking objects in a segmented image, clicking a background cell, then clicking the first object again to take it out, with CairoMakie"
+       poster="./assets/grid-regions-poster.webp" controls muted loop playsinline preload="none"
        style="width:100%;max-width:640px;height:auto;border:0;background:transparent;"></video>
 ```
 
@@ -196,8 +196,8 @@ of its second index, drawn along y, so `z[win]` is
 `z[win.i1:win.i2, win.j1:win.j2]`, that block of the matrix.
 
 ```@raw html
-<video id="masque-grid-brush-clip" src="./assets/grid-brush.mp4" title="Dragging the box across a heatmap, then pulling its corner out, while the readout names the block of cells, with CairoMakie"
-       controls muted loop playsinline autoplay
+<video class="masque-guide-clip" id="masque-grid-brush-clip" src="./assets/grid-brush.mp4" width="1448" height="764" title="Dragging the box across a heatmap, then pulling its corner out, while the readout names the block of cells, with CairoMakie"
+       poster="./assets/grid-brush-poster.webp" controls muted loop playsinline preload="none"
        style="width:100%;max-width:640px;height:auto;border:0;background:transparent;"></video>
 ```
 

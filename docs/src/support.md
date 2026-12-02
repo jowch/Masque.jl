@@ -43,7 +43,7 @@ axes must be numeric, so a categorical axis is refused.
 ⁴ Except a `surface!`, which takes one pick at a time.
 
 ⁵ When the axis has a [`ViewInteractable`](@ref), a plain drag pans or
-turns the view, so hold Alt (Option on a Mac) to draw the box.
+turns the view, so hold Cmd (on a Mac) or Ctrl (elsewhere) to draw the box.
 
 ⁶ Draw the matrix with `heatmap!` to read its values on a 2D `Axis`.
 

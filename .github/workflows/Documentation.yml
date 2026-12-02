@@ -104,6 +104,7 @@ jobs:
         run: julia --color=yes --project=docs docs/make.jl
         env:
           MASQUE_MEASURE_PLAYERS: 'true'
+          MASQUE_FREEZE_PLAYERS: 'true'
           MASQUE_EMBED_CACHE: ${{ (github.event_name == 'pull_request' || github.ref == 'refs/heads/main') && format('{0}/embed-cache', runner.temp) || '' }}
           MASQUE_HEIGHT_CACHE: ${{ (github.event_name == 'pull_request' || github.ref == 'refs/heads/main') && format('{0}/heights.json', runner.temp) || '' }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -131,6 +132,8 @@ jobs:
       - name: Playwright docs player
         working-directory: test/e2e
         run: node docs_player.mjs "$GITHUB_WORKSPACE/docs/build"
+        env:
+          MASQUE_FREEZE_PLAYERS: 'true'
       # A registered install loads the overlay script from jsDelivr; the driver serves this
       # checkout's bundle at that URL (#311).
       - name: Playwright overlay script from jsDelivr
