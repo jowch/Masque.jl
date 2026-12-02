@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.5.6] - 2026-12-02
+
 ### Added
 - A plot built with `select = :many` shows a Clear button in its corner while it holds
   picks. One press clears them, and for a few seconds the button reads Undo, which puts them
@@ -20,6 +22,11 @@ All notable changes to this project are documented here. The format is based on
   showed only the picture. With DocumenterVitepress loaded, a CairoMakie widget shows as plain
   HTML that sets itself up when its picture loads, or from a script a site with a strict
   content security policy loads in its page head (#668).
+
+### Documentation
+- The docs site moved to DocumenterVitepress, with a new home page that opens on a notebook
+  you can try in the page. Its pages load less: smaller fonts, a video in place of the large
+  animated hero, and clips that stay still when you ask your system for reduced motion.
 
 ## [0.5.5] - 2026-11-24
 
@@ -1057,7 +1064,8 @@ Masque index.
 
 Requires Julia 1.10 or later, Makie 0.24, and CairoMakie 0.15 or WGLMakie 0.13.
 
-[Unreleased]: https://github.com/jowch/Masque.jl/compare/v0.5.5...HEAD
+[Unreleased]: https://github.com/jowch/Masque.jl/compare/v0.5.6...HEAD
+[0.5.6]: https://github.com/jowch/Masque.jl/compare/v0.5.5...v0.5.6
 [0.5.5]: https://github.com/jowch/Masque.jl/compare/v0.5.4...v0.5.5
 [0.5.4]: https://github.com/jowch/Masque.jl/compare/v0.5.3...v0.5.4
 [0.5.3]: https://github.com/jowch/Masque.jl/compare/v0.5.2...v0.5.3
