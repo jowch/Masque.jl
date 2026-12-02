@@ -25,8 +25,8 @@ clicking empty space inside the axis, or pressing Escape clears it: the
 plot is back to full color and `sel.cities` is `nothing` again.
 
 ```@raw html
-<video id="masque-selection-replace-clip" src="./assets/selection-replace.mp4" title="Clicking Tokyo, then Lagos, which replaces it, clicking Lagos again to clear it, then picking Lima and clearing it with a click on empty space, and picking Delhi and clearing it with Escape, with CairoMakie"
-       controls muted loop playsinline autoplay
+<video class="masque-guide-clip" id="masque-selection-replace-clip" src="./assets/selection-replace.mp4" width="1448" height="804" title="Clicking Tokyo, then Lagos, which replaces it, clicking Lagos again to clear it, then picking Lima and clearing it with a click on empty space, and picking Delhi and clearing it with Escape, with CairoMakie"
+       poster="./assets/selection-replace-poster.webp" controls muted loop playsinline preload="none"
        style="width:100%;max-width:640px;height:auto;border:0;background:transparent;"></video>
 ```
 
@@ -95,8 +95,8 @@ clicking a selected entry again takes them out. On a legend built with
 `select = :many`, a click adds them.
 
 ```@raw html
-<video id="masque-selection-many-clip" src="./assets/selection-many.mp4" title="Clicking three cities, clicking one again to take it out, then dragging a box that adds two more, with CairoMakie"
-       controls muted loop playsinline autoplay
+<video class="masque-guide-clip" id="masque-selection-many-clip" src="./assets/selection-many.mp4" width="1448" height="804" title="Clicking three cities, clicking one again to take it out, then dragging a box that adds two more, with CairoMakie"
+       poster="./assets/selection-many-poster.webp" controls muted loop playsinline preload="none"
        style="width:100%;max-width:640px;height:auto;border:0;background:transparent;"></video>
 ```
 

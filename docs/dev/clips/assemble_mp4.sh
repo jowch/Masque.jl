@@ -33,3 +33,4 @@ ffmpeg -y -loglevel error -f concat -safe 0 -i "$CONCAT" \
   -vf "fps=30,crop=trunc(iw/2)*2:trunc(ih/2)*2:0:0,format=yuv420p" \
   -c:v libx264 -preset slow -tune animation -crf 22 -movflags +faststart -an "$OUT"
 ls -la "$OUT"
+"$(dirname "$0")/poster.sh" "$OUT"

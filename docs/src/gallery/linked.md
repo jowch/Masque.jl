@@ -8,8 +8,8 @@ Ctrl-Z (Cmd-Z on a Mac) takes them back out. The cell under the figure counts th
 picked and averages them.
 
 ```@raw html
-<video id="masque-linked-clip" src="../assets/example-linked.mp4" title="Dragging a box over the heavy, thirsty cars on a weight and mpg scatter, which marks the same cars on a horsepower and acceleration scatter, then Ctrl-clicking a legend entry to add the Japanese cars and pressing Ctrl-Z to take them out, with CairoMakie"
-       controls muted loop playsinline autoplay
+<video class="masque-guide-clip" id="masque-linked-clip" src="../assets/example-linked.mp4" width="1448" height="732" title="Dragging a box over the heavy, thirsty cars on a weight and mpg scatter, which marks the same cars on a horsepower and acceleration scatter, then Ctrl-clicking a legend entry to add the Japanese cars and pressing Ctrl-Z to take them out, with CairoMakie"
+       poster="../assets/example-linked-poster.webp" controls muted loop playsinline preload="none"
        style="width:100%;max-width:720px;height:auto;border:0;background:transparent;"></video>
 ```
 
