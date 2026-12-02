@@ -23,8 +23,12 @@ import './docstrings.css' // You could setup your own, or else a default will be
 import './overrides.css' // You could setup your own, or else a default will be copied.
 import './masque-embed.css'
 import { setupMasqueEmbeds } from './masque-embed'
+import { setupLazyLoops, startLoop } from './masque-loops'
 // The Home hero's loop, the README's: hover Tokyo, click three cities, box-select Europe, undo.
-import heroLoop from '../../assets/demo.webp'
+// An MP4 of the README's WebP (docs/dev/readme-demo/hero_mp4.py), a fifth of its size, since it
+// loads alongside the "Try it" notebook.
+import heroLoop from '../../assets/home/hero.mp4'
+import heroPoster from '../../assets/home/hero-poster.webp'
 
 // `v-exec-scripts` runs the <script> tags inside a `v-html`'d block: innerHTML never executes
 // scripts, so we re-create each one. `src` scripts are awaited so order holds (bundle before
@@ -57,12 +61,22 @@ export const Theme: ThemeConfig = {
       'nav-screen-content-after': () => h(NolebaseEnhancedReadabilitiesScreenMenu),
       // Sidebar drawer toggle button (to the left of search bar)
       'nav-bar-content-before': () => h(SidebarDrawerToggle),
-      'home-hero-image': () => h('img', {
+      'home-hero-image': () => h('video', {
         class: 'masque-hero-loop',
         src: heroLoop,
+        poster: heroPoster,
         width: 1448,
         height: 834,
-        alt: 'A map of world cities in Pluto: hovering over Tokyo shows its population, clicking Lagos, São Paulo and Tokyo picks them, dragging a box over Europe adds its cities, and Ctrl-Z takes the box back, while the cell below lists the picked cities',
+        muted: true,
+        loop: true,
+        playsinline: true,
+        disablepictureinpicture: true,
+        disableremoteplayback: true,
+        // No `autoplay`: startLoop plays it once mounted, unless the reader asks for reduced motion.
+        onVnodeMounted: (vnode: { el: HTMLVideoElement | null }) => {
+          if (vnode.el) startLoop(vnode.el)
+        },
+        'aria-label': 'A map of world cities in Pluto: hovering over Tokyo shows its population, clicking Lagos, São Paulo and Tokyo selects them while the other cities fade, dragging a box over Europe adds its seven cities, and Ctrl-Z takes the box back; the cell below lists the selected cities each time',
       }),
     })
   },
@@ -82,6 +96,7 @@ export const Theme: ThemeConfig = {
     })
     // __DV_PLUGIN_COMPONENT_REGISTRATIONS__
     if (!import.meta.env.SSR) setupMasqueEmbeds(siteData.value.base)
+    if (!import.meta.env.SSR) setupLazyLoops()
   }
 }
 export default Theme
