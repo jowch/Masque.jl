@@ -7,8 +7,8 @@ the figure lists the objects left out and the mean area of the rest. One
 click lands on a good cell by mistake, and Ctrl-Z takes it back.
 
 ```@raw html
-<video id="masque-segmentation-clip" src="../assets/example-segmentation.mp4" title="Clicking three objects that are cells stuck together, clicking a round cell by mistake and pressing Ctrl-Z to take it back, while the cell below lists the objects left out, with CairoMakie"
-       controls muted loop playsinline autoplay
+<video class="masque-guide-clip" id="masque-segmentation-clip" src="../assets/example-segmentation.mp4" width="1448" height="914" title="Clicking three objects that are cells stuck together, clicking a round cell by mistake and pressing Ctrl-Z to take it back, while the cell below lists the objects left out, with CairoMakie"
+       poster="../assets/example-segmentation-poster.webp" controls muted loop playsinline preload="none"
        style="width:100%;max-width:640px;height:auto;border:0;background:transparent;"></video>
 ```
 

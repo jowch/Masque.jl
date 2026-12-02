@@ -72,8 +72,8 @@ series = CheckboxGroup(
 ```
 
 ```@raw html
-<video id="masque-choices-clip" src="./assets/choices.mp4" title="Picking sqrt and then log in a radio group, which rescales the lines, and ticking c and unticking a in a row of checkboxes, which shows and hides them, with CairoMakie"
-       controls muted loop playsinline autoplay
+<video class="masque-guide-clip" id="masque-choices-clip" src="./assets/choices.mp4" width="1448" height="914" title="Picking sqrt and then log in a radio group, which rescales the lines, and ticking c and unticking a in a row of checkboxes, which shows and hides them, with CairoMakie"
+       poster="./assets/choices-poster.webp" controls muted loop playsinline preload="none"
        style="width:100%;max-width:640px;height:auto;border:0;background:transparent;"></video>
 ```
 

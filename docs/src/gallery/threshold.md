@@ -8,8 +8,8 @@ the figure says how much of the picture is above the cutoff after
 each release.
 
 ```@raw html
-<video id="masque-threshold-clip" src="../assets/example-threshold.mp4" title="Dragging a cutoff line across a brightness histogram while the red mask over a picture of cells grows and shrinks, with CairoMakie"
-       controls muted loop playsinline autoplay
+<video class="masque-guide-clip" id="masque-threshold-clip" src="../assets/example-threshold.mp4" width="1448" height="690" title="Dragging a cutoff line across a brightness histogram while the red mask over a picture of cells grows and shrinks, with CairoMakie"
+       poster="../assets/example-threshold-poster.webp" controls muted loop playsinline preload="none"
        style="width:100%;max-width:720px;height:auto;border:0;background:transparent;"></video>
 ```
 

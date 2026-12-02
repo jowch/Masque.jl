@@ -69,7 +69,7 @@ tooltip. You choose what the tooltip says. See [Tooltips](@ref).
 
 ```@raw html
 <video class="masque-loop" src="./assets/selection-many.mp4" width="1448" height="804"
-       poster="./assets/home/selection-many-poster.webp" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback
+       poster="./assets/selection-many-poster.webp" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback
        aria-label="Clicking three cities selects them, clicking one again takes it out, and dragging a box adds two more"></video>
 ```
 

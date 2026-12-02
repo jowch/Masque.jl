@@ -2,26 +2,44 @@
 // downloads nothing until it comes near the screen, then plays. An `autoplay` video downloads
 // with the page, so on a slow connection it competes with the page's notebook players.
 //
+// The guides' clips, `<video class="masque-guide-clip" preload="none" poster=… controls muted
+// loop playsinline>`, start the same way and keep their controls, so a reader can pause them,
+// scrub, or play one that stands still.
+//
 // Vitepress swaps pages without reloading, so loops are watched as they enter the document.
 //
-// No loop has `autoplay`: a loop starts from here, and only when the reader allows motion.
-// With reduced motion it shows its poster, and the browser's controls when the reader reaches for
-// it, so they can play it.
+// No loop or clip has `autoplay`: it starts from here, and only when the reader allows motion.
+// With reduced motion it shows its poster, and the browser's controls (a Home loop's only when
+// the reader reaches for it), so they can play it.
 
 const REDUCE = '(prefers-reduced-motion: reduce)'
-const LOOPS = 'video.masque-hero-loop, video.masque-loop'
+const LOOPS = 'video.masque-hero-loop, video.masque-loop, video.masque-guide-clip'
+// The ones that wait to be scrolled near before they start.
+const LAZY = 'video.masque-loop[preload="none"], video.masque-guide-clip'
 
 function reducedMotion() {
   return typeof matchMedia === 'function' && matchMedia(REDUCE).matches
 }
 
-// Start a loop, or, with reduced motion, leave it still. A still loop shows the browser's
-// controls only while the pointer is over it or it has focus, so the bar doesn't cover the
-// bottom of the still (the code line) until the reader reaches for it; once playing it keeps them.
+// Start a loop, or, with reduced motion, leave it still. A guide clip keeps its controls either
+// way, and with reduced motion pauses where it is (a reader who changes the setting mid-clip
+// sees that frame, not the poster). A still Home loop shows the browser's controls only while
+// the pointer is over it or it has focus, so the bar doesn't cover the bottom of the still (the
+// code line) until the reader reaches for it; once playing it keeps them.
 // A browser autoplays only a muted video, and Vue sets `muted` only as a property, so set it
 // here. If play() is refused (iOS Low Power Mode), the poster stays.
 export function startLoop(v: HTMLVideoElement) {
   v.dataset.masqueLoopStarted = '1'
+  if (v.classList.contains('masque-guide-clip')) {
+    v.controls = true
+    if (reducedMotion()) {
+      v.pause()
+      return
+    }
+    v.muted = true
+    if (v.paused) v.play().catch(() => {})
+    return
+  }
   if (reducedMotion()) {
     v.pause()
     v.tabIndex = 0
@@ -71,7 +89,7 @@ export function setupLazyLoops() {
     { rootMargin: '300px 0px' },
   )
   const watchNew = () => {
-    document.querySelectorAll<HTMLVideoElement>('video.masque-loop[preload="none"]').forEach((v) => {
+    document.querySelectorAll<HTMLVideoElement>(LAZY).forEach((v) => {
       if (v.dataset.masqueLoopWatched) return
       v.dataset.masqueLoopWatched = '1'
       io.observe(v)

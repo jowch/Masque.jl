@@ -816,6 +816,51 @@ try {
   if (clip.reload) throw new Error("the click from the home page reloaded the page instead of navigating in place");
   console.log("E2E OK [docs navigation] — after a click from the home page, the next page's player drew and its clip played, with no page load");
 
+  // A guide clip stands still for a reader who asks for reduced motion (#693): on its poster,
+  // paused, with its controls, and nothing of the clip downloads until they press play. A
+  // reader who allows motion again mid-visit sees it play, and asking for reduced motion again
+  // pauses it. Clips further down download nothing before they come near the screen.
+  {
+    const rm = await browser.newContext({ locale: "en-US", timezoneId: "UTC", reducedMotion: "reduce", viewport: { width: 1280, height: 860 } });
+    const page7 = await rm.newPage();
+    const clips = [];
+    page7.on("request", (r) => { if (/\.mp4(\?|$)/.test(r.url())) clips.push(r.url()); });
+    const p = existsSync(join(root, "view.html")) ? "/view.html" : "/view/";
+    await page7.goto(`http://127.0.0.1:${server.address().port}${base}${p.slice(1)}`, { waitUntil: "load" });
+    const clip = page7.locator("video#masque-view-clip");
+    await clip.evaluate((el) => el.scrollIntoView({ block: "center" }));
+    await page7.waitForFunction(() => document.querySelector("video#masque-view-clip")?.dataset.masqueLoopStarted, null, { timeout: 10000 })
+      .catch(() => { throw new Error("reduced motion: the view page's clip was never set up"); });
+    await sleep(1500);
+    const still = await clip.evaluate((v) => ({
+      paused: v.paused, t: v.currentTime, controls: v.controls, autoplay: v.autoplay,
+      poster: v.poster,
+      h: v.getBoundingClientRect().height,
+    }));
+    const posterOk = await page7.evaluate(async (src) => (await fetch(src)).ok, still.poster);
+    if (!still.paused || still.t > 0) throw new Error(`reduced motion: the view page's clip played (${JSON.stringify(still)})`);
+    if (!still.controls) throw new Error("reduced motion: the view page's clip lost its controls");
+    if (still.autoplay) throw new Error("the view page's clip still has autoplay");
+    if (!still.poster || !posterOk) throw new Error(`reduced motion: the view page's clip has no poster to stand on (${still.poster})`);
+    if (still.h < 100) throw new Error(`the view page's clip keeps no space for itself (${still.h}px)`);
+    if (clips.length) throw new Error(`reduced motion: clips downloaded before anyone pressed play: ${clips.join(", ")}`);
+    await page7.emulateMedia({ reducedMotion: "no-preference" });
+    const played = await page7.waitForFunction(() => {
+      const v = document.querySelector("video#masque-view-clip");
+      return v && !v.paused && v.currentTime > 0;
+    }, null, { timeout: 15000 }).then(() => true).catch(() => false);
+    if (!played) throw new Error("after the reader allowed motion again, the view page's clip did not play");
+    await page7.emulateMedia({ reducedMotion: "reduce" });
+    const paused = await page7.waitForFunction(() => document.querySelector("video#masque-view-clip")?.paused, null, { timeout: 5000 })
+      .then(() => true).catch(() => false);
+    if (!paused) throw new Error("after the reader asked for reduced motion again, the view page's clip kept playing");
+    // Vite renames assets with a content hash (view-pan.BRgcNV8Z.mp4).
+    const others = clips.filter((u) => !/\/view-pan(\.[\w-]+)?\.mp4(\?|$)/.test(u));
+    await rm.close();
+    if (others.length) throw new Error(`clips further down the view page downloaded before they came near the screen: ${others.join(", ")}`);
+    console.log("E2E OK [docs clips] — with reduced motion a guide clip stands on its poster with controls and downloads nothing; it plays and pauses as the setting changes");
+  }
+
   // One slow file (here the player's fonts, which never arrive) holds the player's load event
   // back after it has drawn. The page keeps the player rather than swapping it for the text
   // twin when the load event is late, and the player is dark from its first cell: it reads
