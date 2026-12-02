@@ -21,3 +21,11 @@ python3 ../../docs/dev/clips/assemble_webp.py /tmp/readme-demo ../../docs/src/as
 
 The capture runs about 22 s, most of it waiting for Julia after each move; `--length-ms` and
 `--max-hold-ms` bring the loop to about 17 s with no still stretch over 1.2 s.
+
+The docs site's home page plays the same loop as an MP4, `docs/src/assets/home/hero.mp4`
+(about a fifth of the WebP's size), with its first frame as the poster. After re-recording the
+WebP, write both from it:
+
+```sh
+python3 docs/dev/readme-demo/hero_mp4.py   # from the repository root
+```
