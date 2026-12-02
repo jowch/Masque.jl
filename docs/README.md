@@ -47,8 +47,8 @@ Pluto's editor. The CI docs build opens it once in Chromium and keeps the cells 
 what Pluto drew for each recorded state (`test/e2e/freeze_players.mjs`, run by `docs/make.jl`
 when `MASQUE_FREEZE_PLAYERS=true`). The page then loads that HTML, the overlay and the state
 files, and works in about half the time on a slow phone. Its other cells must run no scripts and
-draw no canvases, and its data no NaN or Infinity, or it stays a Pluto export with a warning; so
-does a player the script fails on, so the docs still ship. A local build keeps it a Pluto export,
+draw no canvases, and its data hold no NaN or Infinity. A player that can't be frozen fails the
+docs build, on pull requests, `main` and tags alike. A local build keeps it a Pluto export,
 and `docs_player.mjs` checks it only with `MASQUE_FREEZE_PLAYERS=true`, as CI runs it.
 
 Every player iframe needs an `id`. Before it deploys, the CI docs build opens each page with

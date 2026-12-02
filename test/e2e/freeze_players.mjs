@@ -13,9 +13,10 @@
 // The widget's own cell is the one part not kept as drawn: a mounted overlay can't be copied.
 // It gets the cell's HTML as harvested, its scripts run as a static page runs them.
 //
-// A player whose other cells run scripts or draw canvases stays as Pluto's export, with a
-// warning: their drawn HTML would be a copy of something that no longer runs. So does one whose
-// widget data holds NaN or Infinity, or one this script fails on: the docs still ship.
+// A player that asks to be frozen and can't be fails the build, naming why: its other cells run
+// scripts or draw canvases (their drawn HTML would be a copy of something that no longer runs),
+// its widget data holds NaN or Infinity, or this script fails on it. There is no fallback to the
+// Pluto export: fix the player, or take `freeze = true` off it.
 //
 //   node freeze_players.mjs <docs/build>
 
@@ -264,14 +265,12 @@ await page.route(PLUTO_FRONTEND, (route) => {
   const file = localPlutoAsset(route.request().url());
   return file ? route.fulfill({ path: file }) : route.continue();
 });
+let failed = false;
 for (const name of names) {
   const url = `${origin}${base}embeds/${name}`;
   try {
     const r = await freeze(page, url, embeds);
-    if (r.skipped) {
-      console.warn(`freeze_players: ${name} stays a Pluto export: ${r.skipped}`);
-      continue;
-    }
+    if (r.skipped) throw new Error(r.skipped);
     for (const site of sites) {
       const target = join(site, "embeds", name);
       if (site !== root) {
@@ -285,9 +284,10 @@ for (const name of names) {
     }
     console.log(`freeze_players: ${name} frozen, ${r.states} drawn outputs`);
   } catch (e) {
-    // The docs still ship, with this player a Pluto export; docs_player.mjs fails the job on it.
-    console.warn(`freeze_players: ${name} stays a Pluto export: ${e.message}`);
+    failed = true;
+    console.error(`freeze_players: ${name} can't be frozen: ${e.message}`);
   }
 }
 await browser.close();
 server.close();
+process.exit(failed ? 1 : 0);
