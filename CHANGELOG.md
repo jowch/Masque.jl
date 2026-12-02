@@ -12,7 +12,7 @@ All notable changes to this project are documented here. The format is based on
 - A plot built with `select = :many` shows a Clear button in its corner while it holds
   picks. One press clears them, and for a few seconds the button reads Undo, which puts them
   back. It works with a finger, where there is no Escape or Cmd/Ctrl-Z (#681).
-- On a `select = :many` plot you can pan or orbit, Cmd-drag (on a Mac) or Ctrl-drag
+- On a `select = :many` plot that you can pan or orbit, Cmd-drag (on a Mac) or Ctrl-drag
   (elsewhere) draws the selection box, as Alt-drag does (#682). Alt-drag still draws it in
   this release; from 0.6.0 Alt-drag takes marks out and Cmd-drag or Ctrl-drag always adds
   (#684).
@@ -25,7 +25,7 @@ All notable changes to this project are documented here. The format is based on
 
 ### Documentation
 - The docs site moved to DocumenterVitepress, with a new home page that opens on a notebook
-  you can try in the page. Its pages load less: smaller fonts, a video in place of the large
+  you can try in the page. Its pages load less: lighter font files, a video in place of the large
   animated hero, and clips that stay still when you ask your system for reduced motion.
 
 ## [0.5.5] - 2026-11-24
