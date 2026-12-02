@@ -6,8 +6,8 @@ plot to pan it, Ctrl+scroll (Cmd+scroll on a Mac) to zoom, or drag an
 so cells that use it do not respond.
 
 ```@raw html
-<video id="masque-view-clip" src="./assets/view-pan.mp4" title="Dragging a 2D scatter to pan it, with CairoMakie"
-       controls muted loop playsinline autoplay
+<video class="masque-guide-clip" id="masque-view-clip" src="./assets/view-pan.mp4" width="1120" height="640" title="Dragging a 2D scatter to pan it, with CairoMakie"
+       poster="./assets/view-pan-poster.webp" controls muted loop playsinline preload="none"
        style="width:100%;max-width:640px;height:auto;border:0;background:transparent;"></video>
 ```
 
@@ -69,8 +69,8 @@ directions they share. Only the axes you want to drag from need a
 `ViewInteractable`.
 
 ```@raw html
-<video id="masque-linkaxes-clip" src="./assets/view-linkaxes.mp4" title="Dragging the left of two linked axes to pan it while the right one pans with it, with CairoMakie"
-       controls muted loop playsinline autoplay
+<video class="masque-guide-clip" id="masque-linkaxes-clip" src="./assets/view-linkaxes.mp4" width="1448" height="624" title="Dragging the left of two linked axes to pan it while the right one pans with it, with CairoMakie"
+       poster="./assets/view-linkaxes-poster.webp" controls muted loop playsinline preload="none"
        style="width:100%;max-width:640px;height:auto;border:0;background:transparent;"></video>
 ```
 
@@ -109,8 +109,8 @@ with the least data in it, and a plot too small for them goes without
 (drag, the wheel, the keys and a double-click still work).
 
 ```@raw html
-<video id="masque-view-buttons" src="./assets/view-buttons.mp4" title="Zooming an Axis3 in with the + button, panning it with the round handle, and pressing reset, with CairoMakie"
-       controls muted loop playsinline autoplay
+<video class="masque-guide-clip" id="masque-view-buttons" src="./assets/view-buttons.mp4" width="1000" height="760" title="Zooming an Axis3 in with the + button, panning it with the round handle, and pressing reset, with CairoMakie"
+       poster="./assets/view-buttons-poster.webp" controls muted loop playsinline preload="none"
        style="width:100%;max-width:640px;height:auto;border:0;background:transparent;"></video>
 ```
 
@@ -131,8 +131,8 @@ elevation) instead of panning. It works on both backends, and you can
 hover over and click the marks as the view turns.
 
 ```@raw html
-<video id="masque-view-orbit" src="./assets/view-orbit.mp4" title="Dragging an Axis3 to orbit three markers, with CairoMakie"
-       controls muted loop playsinline autoplay
+<video class="masque-guide-clip" id="masque-view-orbit" src="./assets/view-orbit.mp4" width="1000" height="760" title="Dragging an Axis3 to orbit three markers, with CairoMakie"
+       poster="./assets/view-orbit-poster.webp" controls muted loop playsinline preload="none"
        style="width:100%;max-width:640px;height:auto;border:0;background:transparent;"></video>
 ```
 
@@ -199,8 +199,8 @@ end
 ```
 
 ```@raw html
-<video id="masque-linkcameras-clip" src="./assets/view-linkcameras.mp4" title="Dragging the left of two Axis3 panels while the right one turns with it, with CairoMakie"
-       controls muted loop playsinline autoplay
+<video class="masque-guide-clip" id="masque-linkcameras-clip" src="./assets/view-linkcameras.mp4" width="1448" height="700" title="Dragging the left of two Axis3 panels while the right one turns with it, with CairoMakie"
+       poster="./assets/view-linkcameras-poster.webp" controls muted loop playsinline preload="none"
        style="width:100%;max-width:640px;height:auto;border:0;background:transparent;"></video>
 ```
 

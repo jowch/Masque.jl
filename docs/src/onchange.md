@@ -40,8 +40,8 @@ Each click adds a point, as in
 for other cells.
 
 ```@raw html
-<video id="masque-onchange-clip" src="./assets/onchange.mp4" title="Clicking points one at a time while the red line refits to them, then clicking one again to take it out, with CairoMakie"
-       controls muted loop playsinline autoplay
+<video class="masque-guide-clip" id="masque-onchange-clip" src="./assets/onchange.mp4" width="1448" height="764" title="Clicking points one at a time while the red line refits to them, then clicking one again to take it out, with CairoMakie"
+       poster="./assets/onchange-poster.webp" controls muted loop playsinline preload="none"
        style="width:100%;max-width:640px;height:auto;border:0;background:transparent;"></video>
 ```
 
