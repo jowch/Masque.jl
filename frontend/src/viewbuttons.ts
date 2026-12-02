@@ -173,12 +173,18 @@ export function cropLayer(layer: HitLayer, box: Rect): HitLayer | null {
             return out.length ? { ...base, geometry: out as never } : null
         }
         case "rects": {
+            // A bar's value label (#698) stays paired with its bar: an element is kept when
+            // either meets `box`, and its label box goes with it.
             const a = g as number[], out: number[] = [], pad = (layer.tol ?? 0) + 1
+            const lb = layer.labels, outL: number[] = []
+            const boxMeets = (v: number[], i: number, p: number) =>
+                !Number.isNaN(v[i]) && meets(v[i] - v[i + 2] / 2, v[i + 1] - v[i + 3] / 2, v[i] + v[i + 2] / 2, v[i + 1] + v[i + 3] / 2, p)
             for (let i = 0; i < a.length; i += 4) {
-                const hw = a[i + 2] / 2, hh = a[i + 3] / 2
-                if (meets(a[i] - hw, a[i + 1] - hh, a[i] + hw, a[i + 1] + hh, pad)) out.push(a[i], a[i + 1], a[i + 2], a[i + 3])
+                if (!boxMeets(a, i, pad) && !(lb && boxMeets(lb, i, 1))) continue
+                out.push(a[i], a[i + 1], a[i + 2], a[i + 3])
+                if (lb) outL.push(lb[i], lb[i + 1], lb[i + 2], lb[i + 3])
             }
-            return out.length ? { ...base, geometry: out as never } : null
+            return out.length ? { ...base, geometry: out as never, labels: lb ? outL : undefined } : null
         }
         case "segments": {
             const a = g as number[], out: number[] = [], pad = (layer.tol ?? SEG_TOL) + 1

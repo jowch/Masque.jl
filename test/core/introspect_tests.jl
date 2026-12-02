@@ -1372,6 +1372,61 @@ end
         @test [q.total for q in RectInteractable(ax5, wf5; id = :waterfall).payloads] == [2.0, 3.0, 2.0, 3.0]
     end
 
+    @testset "bar value labels answer as their bar (#698)" begin
+        # One label box per bar, in image px like the rects, placed past the bar's end.
+        function label_layer(fig)
+            w = masque(fig)
+            return only(l for l in w.manifest["layers"] if l["kind"] == "rects")
+        end
+        outside(r, l) = abs(l[1] - r[1]) > r[3] / 2 || abs(l[2] - r[2]) > r[4] / 2
+        for (name, build) in (
+                "barplot" => ax -> barplot!(ax, 1:4, [2.0, 5.0, 3.0, 4.0]; bar_labels = :y),
+                "horizontal" => ax -> barplot!(ax, 1:4, [2.0, 5.0, 3.0, 4.0]; bar_labels = :y, direction = :x),
+                "hist" => ax -> hist!(ax, [0.5, 0.6, 1.5, 1.6, 1.7, 2.5]; bins = 3, bar_labels = :values),
+                "waterfall" => ax -> waterfall!(ax, [3.0, -1.0, 2.0]; bar_labels = :y, show_final = true),
+            )
+            fig = Figure(); ax = Axis(fig[1, 1])
+            build(ax)
+            L = label_layer(fig)
+            g = L["geometry"]; lb = L["labels"]
+            @test length(lb) == length(g)
+            n = length(g) ÷ 4
+            for k in 1:n
+                r = g[(4k - 3):4k]; l = lb[(4k - 3):4k]
+                @test l[3] > 0 && l[4] > 0
+                # the label sits beside its own bar (across the bar it lines up with it), not on it
+                name == "waterfall" || @test outside(r, l)
+                across = name == "horizontal" ? 2 : 1
+                @test abs(l[across] - r[across]) < r[across + 2] / 2
+            end
+        end
+        # no labels: no `labels` key
+        fig = Figure(); ax = Axis(fig[1, 1]); barplot!(ax, 1:3, [1, 2, 3])
+        @test !haskey(label_layer(fig), "labels")
+        # labels inside the bars still ship (they already answer, the box is harmless)
+        fig = Figure(); ax = Axis(fig[1, 1]); barplot!(ax, 1:3, [1, 2, 3]; bar_labels = :y, label_position = :center)
+        @test haskey(label_layer(fig), "labels")
+        # a label Makie clips away (past the limits) has no box; one cut by the axis edge is
+        # cut to the viewport
+        fig = Figure(); ax = Axis(fig[1, 1]); barplot!(ax, 1:3, [1.0, 5.0, 2.0]; bar_labels = :y)
+        ylims!(ax, 0, 5.05)
+        w = masque(fig)
+        lb = only(l for l in w.manifest["layers"] if l["kind"] == "rects")["labels"]
+        vx, vy, vw, vh = w.manifest["transforms"][only(keys(w.manifest["transforms"]))]["viewport"]
+        @test all(isnan, lb[5:8])
+        for k in (1, 9)
+            @test lb[k] - lb[k + 2] / 2 >= vx - 0.5 && lb[k + 1] - lb[k + 3] / 2 >= vy - 0.5
+        end
+    end
+
+    @testset "text! from (string, position) pairs keeps its strings" begin
+        fig = Figure(); ax = Axis(fig[1, 1])
+        text!(ax, [("a", Point2f(1, 1)), ("b", Point2f(2, 2))])
+        text!(ax, "solo"; position = (3, 3))
+        ints = Masque.interactables(fig)
+        @test sort([pl.text for i in ints for pl in i.payloads]) == ["a", "b", "solo"]
+    end
+
     @testset "CrossBar extraction" begin
         using Masque: RectInteractable, interactables
         fig = Figure(); ax = Axis(fig[1, 1])

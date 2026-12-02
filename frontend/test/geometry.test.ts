@@ -241,6 +241,26 @@ describe("hitLayer + hitTest", () => {
         expect(hitLayer(rects, 121, 100)).toBeNull()                  // just outside half-width
         expect(hitLayer(rects, 500, 500)).toBeNull()
     })
+    it("rects with labels: a value label answers as its bar (#698)", () => {
+        // two bars, each with its label 15 px above it
+        const rects: HitLayer = {
+            id: "bars", kind: "rects", geometry: [100, 100, 40, 20, 200, 100, 40, 20], payloads: [{}, {}],
+            axis: "ax1", events: ["click", "hover"], labels: [100, 75, 20, 10, 200, 75, 20, 10],
+        }
+        expect(hitLayer(rects, 105, 72)).toMatchObject({ index: 0, geom_: ["rect", 100, 100, 40, 20] })
+        expect(hitLayer(rects, 195, 78)).toMatchObject({ index: 1, geom_: ["rect", 200, 100, 40, 20] })
+        expect(hitLayer(rects, 150, 75)).toBeNull()      // between the labels
+        expect(hitLayer({ ...rects, labels: undefined }, 105, 72)).toBeNull()
+        // a label with no box (NaN) never answers
+        expect(hitLayer({ ...rects, labels: [NaN, NaN, NaN, NaN, 200, 75, 20, 10] }, 100, 75)).toBeNull()
+        // stacked: segment 0's label is printed over segment 1, drawn on top, so it answers as 0
+        const stack: HitLayer = {
+            id: "bars", kind: "rects", geometry: [100, 100, 40, 20, 100, 80, 40, 20], payloads: [{}, {}],
+            axis: "ax1", events: ["click", "hover"], labels: [100, 85, 20, 8, 100, 65, 20, 8],
+        }
+        expect(hitLayer(stack, 100, 85)).toMatchObject({ index: 0, geom_: ["rect", 100, 100, 40, 20] })
+        expect(hitLayer(stack, 100, 75)).toMatchObject({ index: 1 })  // segment 1 off its neighbour's label
+    })
     it("rects with tol: the outline reach responds, inside a neighbour still wins", () => {
         // two touching bars, 40 wide, with a 4 px outline reach
         const rects: HitLayer = {

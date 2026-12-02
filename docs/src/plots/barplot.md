@@ -2,7 +2,8 @@
 
 `masque(fig)` makes each bar respond: hovering a bar shows its value
 and where it starts and ends, and a click selects it and sends it to
-your notebook. Hover the bars below, then click one:
+your notebook. With `bar_labels`, a bar's label responds as its bar
+does. Hover the bars below, then click one:
 
 ```@raw html
 <div class="masque-embed-wrap">
