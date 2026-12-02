@@ -253,6 +253,13 @@ describe("hitLayer + hitTest", () => {
         expect(hitLayer({ ...rects, labels: undefined }, 105, 72)).toBeNull()
         // a label with no box (NaN) never answers
         expect(hitLayer({ ...rects, labels: [NaN, NaN, NaN, NaN, 200, 75, 20, 10] }, 100, 75)).toBeNull()
+        // stacked: segment 0's label is printed over segment 1, drawn on top, so it answers as 0
+        const stack: HitLayer = {
+            id: "bars", kind: "rects", geometry: [100, 100, 40, 20, 100, 80, 40, 20], payloads: [{}, {}],
+            axis: "ax1", events: ["click", "hover"], labels: [100, 85, 20, 8, 100, 65, 20, 8],
+        }
+        expect(hitLayer(stack, 100, 85)).toMatchObject({ index: 0, geom_: ["rect", 100, 100, 40, 20] })
+        expect(hitLayer(stack, 100, 75)).toMatchObject({ index: 1 })  // segment 1 off its neighbour's label
     })
     it("rects with tol: the outline reach responds, inside a neighbour still wins", () => {
         // two touching bars, 40 wide, with a 4 px outline reach

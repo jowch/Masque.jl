@@ -473,16 +473,9 @@ export function hitLayer(layer: HitLayer, px: number, py: number, t?: AxisTransf
             const tol = (layer.tol ?? 0) * slop
             const order = layer.order
             const n = order ? order.length : a.length / 4
-            let near = -1, nd = tol * tol
-            for (let m = 0; m < n; m++) {
-                const k = order ? order[m] : n - 1 - m
-                const cx = a[4 * k], cy = a[4 * k + 1], w = a[4 * k + 2], h = a[4 * k + 3]
-                const dx = Math.max(Math.abs(px - cx) - w / 2, 0), dy = Math.max(Math.abs(py - cy) - h / 2, 0)
-                if (dx === 0 && dy === 0) return { index: k, geom_: ["rect", cx, cy, w, h] }
-                const d = dx * dx + dy * dy
-                if (d <= nd && (near < 0 || d < nd)) { near = k; nd = d }
-            }
-            // A bar's value label answers as its bar (#698), ahead of a neighbour's outline reach.
+            // A bar's value label answers as its bar (#698). Labels are drawn over the bars, so,
+            // as everywhere, the mark on top wins: a stacked segment's label printed over the
+            // segment above it answers as its own segment.
             const lb = layer.labels
             if (lb) {
                 for (let m = 0; m < n; m++) {
@@ -492,6 +485,15 @@ export function hitLayer(layer: HitLayer, px: number, py: number, t?: AxisTransf
                         return { index: k, geom_: ["rect", a[4 * k], a[4 * k + 1], a[4 * k + 2], a[4 * k + 3]] }
                     }
                 }
+            }
+            let near = -1, nd = tol * tol
+            for (let m = 0; m < n; m++) {
+                const k = order ? order[m] : n - 1 - m
+                const cx = a[4 * k], cy = a[4 * k + 1], w = a[4 * k + 2], h = a[4 * k + 3]
+                const dx = Math.max(Math.abs(px - cx) - w / 2, 0), dy = Math.max(Math.abs(py - cy) - h / 2, 0)
+                if (dx === 0 && dy === 0) return { index: k, geom_: ["rect", cx, cy, w, h] }
+                const d = dx * dx + dy * dy
+                if (d <= nd && (near < 0 || d < nd)) { near = k; nd = d }
             }
             if (near >= 0) return { index: near, geom_: ["rect", a[4 * near], a[4 * near + 1], a[4 * near + 2], a[4 * near + 3]] }
             return null

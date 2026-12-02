@@ -1406,6 +1406,17 @@ end
         # labels inside the bars still ship (they already answer, the box is harmless)
         fig = Figure(); ax = Axis(fig[1, 1]); barplot!(ax, 1:3, [1, 2, 3]; bar_labels = :y, label_position = :center)
         @test haskey(label_layer(fig), "labels")
+        # a label Makie clips away (past the limits) has no box; one cut by the axis edge is
+        # cut to the viewport
+        fig = Figure(); ax = Axis(fig[1, 1]); barplot!(ax, 1:3, [1.0, 5.0, 2.0]; bar_labels = :y)
+        ylims!(ax, 0, 5.05)
+        w = masque(fig)
+        lb = only(l for l in w.manifest["layers"] if l["kind"] == "rects")["labels"]
+        vx, vy, vw, vh = w.manifest["transforms"][only(keys(w.manifest["transforms"]))]["viewport"]
+        @test all(isnan, lb[5:8])
+        for k in (1, 9)
+            @test lb[k] - lb[k + 2] / 2 >= vx - 0.5 && lb[k + 1] - lb[k + 3] / 2 >= vy - 0.5
+        end
     end
 
     @testset "text! from (string, position) pairs keeps its strings" begin
