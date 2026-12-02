@@ -3953,7 +3953,7 @@ try {
       // PolarAxis (θ in degrees, r), an axis with labels, which name the coordinates, or one with
       // a LaTeX x label and a rich y label.
       const axes = await transformsOf(key);
-      const circles = layers.filter((l) => l.kind === "circles");
+      const circles = layers.filter((l) => l.kind === "circles" && l.id.startsWith("scatter"));   // not a box plot's outliers (#686)
       if (circles.length !== 5) throw new Error(`${key}: expected 5 scatter layers, got ${circles.length}`);
       const seen = new Set();
       for (const L of circles) {
