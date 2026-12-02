@@ -44,7 +44,7 @@ export interface Placement {
     pan: boolean // the pan handle beside the stack (Axis3 views, #644)
 }
 
-type Rect = [number, number, number, number] // x, y, w, h
+export type Rect = [number, number, number, number] // x, y, w, h
 
 // The box's long side and short side, CSS px: the buttons and the 1 px border. The 1 px divider
 // between buttons sits inside each button (border-box), so it adds nothing. Sized for all three
@@ -68,7 +68,7 @@ function contains(outer: Rect, inner: Rect, slack = 1): boolean {
         outer[0] + outer[2] >= inner[0] + inner[2] - slack && outer[1] + outer[3] >= inner[1] + inner[3] - slack
 }
 
-function sameRect(a: Rect, b: Rect, slack = 1): boolean {
+export function sameRect(a: Rect, b: Rect, slack = 1): boolean {
     return a.every((v, i) => Math.abs(v - b[i]) <= slack)
 }
 
@@ -93,7 +93,7 @@ export function coversOf(m: Manifest, axis: string, own: Rect): Rect[] {
     return out
 }
 
-function coverage(box: Rect, covers: Rect[]): number {
+export function coverage(box: Rect, covers: Rect[]): number {
     let a = 0
     for (const c of covers) {
         const i = intersect(box, c)
@@ -103,7 +103,7 @@ function coverage(box: Rect, covers: Rect[]): number {
 }
 
 // The box's rect at `corner` of `vp`, image px, for a box `w` × `h` CSS px.
-function boxAt(vp: Rect, corner: Corner, w: number, h: number, k: number): Rect {
+export function boxAt(vp: Rect, corner: Corner, w: number, h: number, k: number): Rect {
     const [x, y, vw, vh] = vp
     const bw = w * k, bh = h * k, inset = INSET * k
     const left = corner === "tl" ? x + inset : x + vw - inset - bw
@@ -120,12 +120,16 @@ const DATA_STEP = 4 // CSS px between samples
 const CIRCLE_TOL = 4 // geometry.ts HIT_TOL: a circle's reach past its radius
 export function dataUnder(m: Manifest, view: HitLayer, box: Rect, k: number): number {
     const g = view.geometry as ViewGeometry
-    const own: Rect = [g.x, g.y, g.w, g.h]
+    return dataUnderAxis(m, view.axis, [g.x, g.y, g.w, g.h], box, k)
+}
+
+// `dataUnder` for the axis `axis` whose viewport is `own`, image px.
+export function dataUnderAxis(m: Manifest, axis: string, own: Rect, box: Rect, k: number): number {
     // Each layer cropped to the elements that can reach the box first, one pass each, so the
     // samples test a handful of elements, not the whole plot (200 000 points would otherwise
     // cost a full scan per sample).
     const layers = m.layers
-        .filter((l) => !layoutSpaceLayer(l) && (l.axis === view.axis ||
+        .filter((l) => !layoutSpaceLayer(l) && (l.axis === axis ||
             (m.transforms[l.axis] && sameRect(m.transforms[l.axis].viewport as Rect, own))))
         .map((l) => cropLayer(l, box))
         .filter((l): l is HitLayer => l !== null)
@@ -351,11 +355,20 @@ export interface ViewButtons {
     owns_: (target: EventTarget | null) => boolean
     // The channel is dead (a static export, a kernel gone): the buttons go.
     dead_: () => void
+    // Where the stack sits on the plot whose viewport is `rect` (image px), for the Clear
+    // button to sit beside (clearbutton.ts): its corner, whether it is a row, its button side
+    // and how far it reaches from the corner along its long side, pan handle included, CSS px.
+    // Null when that plot shows no stack.
+    stack_: (rect: Rect) => StackSpot | null
     remove_: () => void
 }
 
+export interface StackSpot { corner: Corner; row: boolean; size: number; length: number }
+
 interface Box {
     id: string
+    rect: Rect // the view's viewport, image px
+    place: Placement | null
     el: HTMLDivElement
     pan: HTMLDivElement // the pan handle's box; hidden on 2D views
     hasPan: boolean
@@ -423,7 +436,8 @@ export function buildViewButtons(ctx: OverlayCtx, state: OverlayState, shadow: S
         const grip = button("pan")
         grip.title = PAN_TITLE
         pan.appendChild(grip)
-        const box: Box = { id: l.id, el, pan, hasPan: false, held: false, vp: null, always: false }
+        const g0 = l.geometry as ViewGeometry
+        const box: Box = { id: l.id, rect: [g0.x, g0.y, g0.w, g0.h], place: null, el, pan, hasPan: false, held: false, vp: null, always: false }
         // A press on the handle pans the view from wherever the pointer goes, until it lifts.
         grip.addEventListener("pointerdown", (e) => {
             e.stopPropagation()
@@ -504,6 +518,8 @@ export function buildViewButtons(ctx: OverlayCtx, state: OverlayState, shadow: S
             if (p && !moved) b.home = p.corner
             const vp = p ? visibleViewport(m, g) : null
             b.vp = vp
+            b.rect = [g.x, g.y, g.w, g.h]
+            b.place = p && vp && p.buttons.length + (p.pan ? 1 : 0) > 0 ? p : null
             b.hasPan = p?.pan === true
             b.el.hidden = !p || p.buttons.length === 0
             b.pan.hidden = !b.hasPan
@@ -613,6 +629,15 @@ export function buildViewButtons(ctx: OverlayCtx, state: OverlayState, shadow: S
         },
         owns_: owns,
         dead_: () => { dead = true; paint() },
+        stack_: (rect) => {
+            if (dead) return null
+            for (const b of boxes.values()) {
+                if (!b.place || !sameRect(b.rect, rect)) continue
+                const p = b.place
+                return { corner: p.corner, row: p.row, size: p.size, length: cornerLength(p.size, p.buttons.length, p.pan) }
+            }
+            return null
+        },
         remove_: () => {
             shadow.removeEventListener("focusin", onFocusIn)
             shadow.removeEventListener("focusout", onFocusOut as EventListener)
