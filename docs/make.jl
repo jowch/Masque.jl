@@ -75,6 +75,9 @@ makedocs(;
         devbranch = "main",
         devurl = "dev",
         deploy_url = "https://jowch.github.io/Masque.jl",
+        # Give each tag its own `vX.Y.Z` folder and version-menu entry, as Documenter did. The
+        # default, `:breaking`, writes only `stable` and `vX.Y` for a 0.x tag (#701).
+        keep = :patch,
     ),
     pages = [
         "Home" => "index.md",
