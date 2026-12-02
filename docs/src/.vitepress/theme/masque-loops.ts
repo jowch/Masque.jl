@@ -5,7 +5,8 @@
 // Vitepress swaps pages without reloading, so loops are watched as they enter the document.
 //
 // No loop has `autoplay`: a loop starts from here, and only when the reader allows motion.
-// With reduced motion it shows its poster and the browser's controls, so the reader can play it.
+// With reduced motion it shows its poster, and the browser's controls when the reader reaches for
+// it, so they can play it.
 
 const REDUCE = '(prefers-reduced-motion: reduce)'
 const LOOPS = 'video.masque-hero-loop, video.masque-loop'
@@ -14,16 +15,35 @@ function reducedMotion() {
   return typeof matchMedia === 'function' && matchMedia(REDUCE).matches
 }
 
-// Start a loop, or, with reduced motion, leave it still with controls. A browser autoplays only
-// a muted video, and Vue sets `muted` only as a property, so set it here. If play() is refused
-// (iOS Low Power Mode), the poster stays.
+// Start a loop, or, with reduced motion, leave it still. A still loop shows the browser's
+// controls only while the pointer is over it or it has focus, so the bar doesn't cover the
+// bottom of the still (the code line) until the reader reaches for it; once playing it keeps them.
+// A browser autoplays only a muted video, and Vue sets `muted` only as a property, so set it
+// here. If play() is refused (iOS Low Power Mode), the poster stays.
 export function startLoop(v: HTMLVideoElement) {
   v.dataset.masqueLoopStarted = '1'
   if (reducedMotion()) {
     v.pause()
-    v.controls = true
+    v.tabIndex = 0
+    if (!v.dataset.masqueLoopReveal) {
+      v.dataset.masqueLoopReveal = '1'
+      const show = () => { if (reducedMotion()) v.controls = true }
+      const hide = () => {
+        if (reducedMotion() && v.paused && !v.matches(':hover') && document.activeElement !== v) {
+          v.controls = false
+        }
+      }
+      v.addEventListener('pointerenter', show)
+      v.addEventListener('focus', show)
+      // A finger's tap ends in pointerleave: keep the controls it brought up.
+      v.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') hide() })
+      v.addEventListener('blur', hide)
+      v.addEventListener('pause', hide)
+    }
+    v.controls = v.matches(':hover') || document.activeElement === v
     return
   }
+  v.removeAttribute('tabindex')
   v.controls = false
   v.muted = true
   if (v.paused) v.play().catch(() => {})

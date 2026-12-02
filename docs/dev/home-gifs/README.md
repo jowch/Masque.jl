@@ -23,3 +23,8 @@ python3 ../../docs/dev/clips/assemble_webp.py /tmp/home-gifs/hover ../../docs/sr
 ```
 
 `--length-ms 8000` rescales the capture to 8 s. The frames keep their 2× size.
+
+`record-all.sh` then runs `stills.py`, which writes the stills shown with reduced motion:
+`hover-still.webp` (the loop's middle frame, with a tooltip showing) and
+`selection-many-poster.webp` (the first frame of `selection-many.mp4`). Run it on its own,
+from the repository root, after re-recording either loop.
