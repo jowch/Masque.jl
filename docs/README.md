@@ -42,6 +42,15 @@ search indexes the tutorial code and a reader still gets it when Pluto's fronten
 from jsDelivr (`.vitepress/theme/masque-embed.ts` then hides the iframe and opens the twin). Harvest adds
 the idle figure and plain-text readouts as `<name>.png` / `<name>.fallback.toml`.
 
+A player with `freeze = true` in its `[player]` table (today Home's "Try it") ships without
+Pluto's editor. The CI docs build opens it once in Chromium and keeps the cells Pluto drew, and
+what Pluto drew for each recorded state (`test/e2e/freeze_players.mjs`, run by `docs/make.jl`
+when `MASQUE_FREEZE_PLAYERS=true`). The page then loads that HTML, the overlay and the state
+files, and works in about half the time on a slow phone. Its other cells must run no scripts and
+draw no canvases, and its data hold no NaN or Infinity. A player that can't be frozen fails the
+docs build, on pull requests, `main` and tags alike. A local build keeps it a Pluto export,
+and `docs_player.mjs` checks it only with `MASQUE_FREEZE_PLAYERS=true`, as CI runs it.
+
 Every player iframe needs an `id`. Before it deploys, the CI docs build opens each page with
 players at several window widths and writes each player's height for the column it sits in
 (`test/e2e/measure_players.mjs`, run by `docs/make.jl` when `MASQUE_MEASURE_PLAYERS=true`).

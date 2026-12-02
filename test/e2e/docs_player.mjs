@@ -331,6 +331,75 @@ try {
   if (errors.length) throw new Error(`console errors: ${errors.join(" | ")}`);
   console.log("E2E OK [docs player] — mount callable, every listed host.value keyed, overlay clicks swapped the readout");
 
+  // Home's "Try it" player is frozen (test/e2e/freeze_players.mjs): the cells Pluto drew at
+  // build time, with no Pluto editor to load. Clicks swap the last cell to what Pluto drew.
+  // Only a build made with MASQUE_FREEZE_PLAYERS=true freezes it, as CI's does.
+  if (process.env.MASQUE_FREEZE_PLAYERS === "true") {
+    const editorJs = [];
+    // Other players on the page are Pluto exports: count only this iframe's requests.
+    const onReq = (req) => {
+      let from = "";
+      try { from = req.frame().url(); } catch { /* a service worker's request */ }
+      if (/home_try\.html/.test(from) && /frontend-dist\/.*\.js(\?|$)/.test(req.url())) editorJs.push(req.url());
+    };
+    page.on("request", onReq);
+    await page.goto(`http://127.0.0.1:${server.address().port}${base}`, { waitUntil: "domcontentloaded" });
+    const el = page.locator("#masque-home-try");
+    await el.waitFor({ state: "attached", timeout: 20000 });
+    await el.evaluate((f) => {
+      f.loading = "eager";
+      f.scrollIntoView({ block: "start", inline: "nearest" });
+      const s = f.getAttribute("src");
+      if (s) f.src = s;
+    });
+    const tf = await waitMounted(el, 40000);
+    const frozen = await tf.evaluate(() => document.documentElement.outerHTML.includes("<!-- masque-frozen -->"));
+    if (!frozen) throw new Error("home Try it is not frozen: the docs build ran no freeze_players.mjs");
+    const last = () => tf.evaluate(() => {
+      const cells = document.querySelectorAll("pluto-cell");
+      return (cells[cells.length - 1].querySelector("pluto-output")?.innerText || "").replace(/"/g, "").trim();
+    });
+    const waitLast = async (want) => {
+      const deadline = Date.now() + 5000;
+      let got = "";
+      while (Date.now() < deadline) {
+        got = await last();
+        if (got === want) return;
+        await sleep(100);
+      }
+      throw new Error(`home Try it: last cell ${JSON.stringify(got)}, wanted ${JSON.stringify(want)}`);
+    };
+    await waitLast("Click a fruit");
+    // Two quick clicks while the first state's drawn cell is slow: the second must stay.
+    const slowFiles = new Set((await tf.evaluate(() => Object.values(window.masqueFrozen.outputs))).map((f) => f.split("/").pop()));
+    let slow = true;
+    const slowRoute = async (route) => {
+      const name = route.request().url().split("/").pop();
+      if (slow && slowFiles.has(name)) await sleep(1500);
+      await route.continue();
+    };
+    await page.route("**/embeds/shared/*.json", slowRoute);
+    await clickPoint(tf, 0);
+    await sleep(300);
+    slow = false;
+    await clickPoint(tf, 1);
+    await sleep(2500);
+    const raced = await last();
+    await page.unroute("**/embeds/shared/*.json", slowRoute);
+    if (raced !== "The banana has 89 kcal per 100 g") {
+      throw new Error(`home Try it: after apple then banana, with apple's cell slow, the last cell reads ${JSON.stringify(raced)}`);
+    }
+    const fruit = [["apple", 52], ["banana", 89], ["cherry", 50], ["grape", 69], ["lemon", 29], ["mango", 60]];
+    for (let i = 0; i < fruit.length; i++) {
+      const got = await clickPoint(tf, i);
+      if (!got || got.index !== i) throw new Error(`home Try it: click on ${fruit[i][0]} emitted ${JSON.stringify(got)}`);
+      await waitLast(`The ${fruit[i][0]} has ${fruit[i][1]} kcal per 100 g`);
+    }
+    if (editorJs.length) throw new Error(`home Try it loaded Pluto's editor: ${editorJs.slice(0, 3).join(", ")}`);
+    page.off("request", onReq);
+    console.log("E2E OK [docs player] — home Try it is frozen: no Pluto editor, every fruit's click swapped the last cell");
+  }
+
   // Brush players record every box a reader can draw (`brush_states` in
   // docs/player_pipeline.jl), so any release must key a snapshot exactly: the player logs
   // "no snapshot for" on a miss and leaves the page alone. Image: set the bond to several
