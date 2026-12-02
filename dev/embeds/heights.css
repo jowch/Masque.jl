@@ -343,33 +343,24 @@
 @container (min-width: 590px) { #masque-plots-barplot-stacked { height: calc(837px + (100cqw - 590px) * 0.0000); } }
 @container (min-width: 622px) { #masque-plots-barplot-stacked { height: calc(837px + (100cqw - 622px) * -0.2813); } }
 @container (min-width: 686px) { #masque-plots-barplot-stacked { height: 819px; } }
-#masque-plots-boxplot-default { height: 861px; }
-@container (min-width: 310px) { #masque-plots-boxplot-default { height: calc(861px + (100cqw - 310px) * -1.1333); } }
-@container (min-width: 340px) { #masque-plots-boxplot-default { height: calc(827px + (100cqw - 340px) * -0.7250); } }
-@container (min-width: 380px) { #masque-plots-boxplot-default { height: calc(798px + (100cqw - 380px) * 0.2111); } }
-@container (min-width: 470px) { #masque-plots-boxplot-default { height: calc(817px + (100cqw - 470px) * -0.2625); } }
-@container (min-width: 550px) { #masque-plots-boxplot-default { height: calc(796px + (100cqw - 550px) * 0.3250); } }
-@container (min-width: 590px) { #masque-plots-boxplot-default { height: calc(809px + (100cqw - 590px) * 0.0000); } }
-@container (min-width: 622px) { #masque-plots-boxplot-default { height: calc(809px + (100cqw - 622px) * 0.0000); } }
-@container (min-width: 686px) { #masque-plots-boxplot-default { height: 809px; } }
-#masque-plots-boxplot-data { height: 627px; }
-@container (min-width: 310px) { #masque-plots-boxplot-data { height: calc(627px + (100cqw - 310px) * 0.6000); } }
-@container (min-width: 340px) { #masque-plots-boxplot-data { height: calc(645px + (100cqw - 340px) * -1.6000); } }
-@container (min-width: 380px) { #masque-plots-boxplot-data { height: calc(581px + (100cqw - 380px) * 0.6111); } }
-@container (min-width: 470px) { #masque-plots-boxplot-data { height: calc(636px + (100cqw - 470px) * 0.3875); } }
-@container (min-width: 550px) { #masque-plots-boxplot-data { height: calc(667px + (100cqw - 550px) * 0.3250); } }
-@container (min-width: 590px) { #masque-plots-boxplot-data { height: calc(680px + (100cqw - 590px) * 0.0000); } }
-@container (min-width: 622px) { #masque-plots-boxplot-data { height: calc(680px + (100cqw - 622px) * 0.0000); } }
-@container (min-width: 686px) { #masque-plots-boxplot-data { height: 680px; } }
-#masque-plots-boxplot-outliers { height: 833px; }
-@container (min-width: 310px) { #masque-plots-boxplot-outliers { height: calc(833px + (100cqw - 310px) * -1.2000); } }
-@container (min-width: 340px) { #masque-plots-boxplot-outliers { height: calc(797px + (100cqw - 340px) * 0.1750); } }
-@container (min-width: 380px) { #masque-plots-boxplot-outliers { height: calc(804px + (100cqw - 380px) * -0.1778); } }
-@container (min-width: 470px) { #masque-plots-boxplot-outliers { height: calc(788px + (100cqw - 470px) * 0.1625); } }
-@container (min-width: 550px) { #masque-plots-boxplot-outliers { height: calc(801px + (100cqw - 550px) * 0.3250); } }
-@container (min-width: 590px) { #masque-plots-boxplot-outliers { height: calc(814px + (100cqw - 590px) * -0.5625); } }
-@container (min-width: 622px) { #masque-plots-boxplot-outliers { height: calc(796px + (100cqw - 622px) * 0.0000); } }
-@container (min-width: 686px) { #masque-plots-boxplot-outliers { height: 796px; } }
+#masque-plots-boxplot-default { height: 887px; }
+@container (min-width: 310px) { #masque-plots-boxplot-default { height: calc(887px + (100cqw - 310px) * -1.1333); } }
+@container (min-width: 340px) { #masque-plots-boxplot-default { height: calc(853px + (100cqw - 340px) * -0.7250); } }
+@container (min-width: 380px) { #masque-plots-boxplot-default { height: calc(824px + (100cqw - 380px) * 0.0333); } }
+@container (min-width: 470px) { #masque-plots-boxplot-default { height: calc(827px + (100cqw - 470px) * -0.0625); } }
+@container (min-width: 550px) { #masque-plots-boxplot-default { height: calc(822px + (100cqw - 550px) * 0.3250); } }
+@container (min-width: 590px) { #masque-plots-boxplot-default { height: calc(835px + (100cqw - 590px) * 0.0000); } }
+@container (min-width: 622px) { #masque-plots-boxplot-default { height: calc(835px + (100cqw - 622px) * 0.0000); } }
+@container (min-width: 686px) { #masque-plots-boxplot-default { height: 835px; } }
+#masque-plots-boxplot-data { height: 788px; }
+@container (min-width: 310px) { #masque-plots-boxplot-data { height: calc(788px + (100cqw - 310px) * -1.1667); } }
+@container (min-width: 340px) { #masque-plots-boxplot-data { height: calc(753px + (100cqw - 340px) * -2.0750); } }
+@container (min-width: 380px) { #masque-plots-boxplot-data { height: calc(670px + (100cqw - 380px) * 0.4222); } }
+@container (min-width: 470px) { #masque-plots-boxplot-data { height: calc(708px + (100cqw - 470px) * 0.3875); } }
+@container (min-width: 550px) { #masque-plots-boxplot-data { height: calc(739px + (100cqw - 550px) * 0.3250); } }
+@container (min-width: 590px) { #masque-plots-boxplot-data { height: calc(752px + (100cqw - 590px) * -0.5625); } }
+@container (min-width: 622px) { #masque-plots-boxplot-data { height: calc(734px + (100cqw - 622px) * 0.0000); } }
+@container (min-width: 686px) { #masque-plots-boxplot-data { height: 734px; } }
 #masque-plots-contour-default { height: 736px; }
 @container (min-width: 310px) { #masque-plots-contour-default { height: calc(736px + (100cqw - 310px) * -0.5667); } }
 @container (min-width: 340px) { #masque-plots-contour-default { height: calc(719px + (100cqw - 340px) * -1.1750); } }

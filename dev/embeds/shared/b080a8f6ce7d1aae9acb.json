@@ -1,0 +1,1 @@
+{"cells":{"b10f0002-0001-4000-8000-000000000004":{"body":{"elements":[["box",["ElementEvent(:boxplot, part = (:box,), 2, x = 2.0, q1 = 11.2232, median = 12.1615, q3 = 13.6214)","text/plain"]],["whiskers",["nothing","text/plain"]],["outliers",["nothing","text/plain"]]],"objectid":"4a08c4ce8fe20dd0","type":"NamedTuple"},"mime":"application/vnd.pluto.tree+object"}}}
