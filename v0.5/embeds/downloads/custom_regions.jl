@@ -35,6 +35,12 @@ begin
         (:rect, (60.0, 60.0), 20.0, 14.0),
         (:polygon, [(30.0, 70.0), (50.0, 90.0), (20.0, 90.0)]),
     ]
+    # Masque doesn't draw the regions, so outline them with Makie.
+    outline = (; color = :transparent, strokecolor = :orangered, strokewidth = 2)
+    # `marker = Circle` with `markersize = 2r` draws the radius-r region exactly.
+    scatter!(ax, Point2f(20, 20); marker = Circle, markersize = 28, outline...)
+    poly!(ax, Rect2f(50, 53, 20, 14); outline...)
+    poly!(ax, Point2f[(30, 70), (50, 90), (20, 90)]; outline...)
     names = [(; name = "cell A"), (; name = "cell B"), (; name = "cell C")]
     hits = RegionInteractable(
         ax, regions;
@@ -47,7 +53,7 @@ end
 
 # ╔═╡ a1b2c3d4-0001-4000-8000-000000000011
 md"""
-`auto = false` leaves out the image's own cells, so only the regions respond.
+`auto = false` leaves out the image's cells and the outlines, so only the regions respond.
 """
 
 # ╔═╡ a1b2c3d4-0001-4000-8000-000000000003

@@ -1,0 +1,4 @@
+image = "home_try.png"
+
+[outputs]
+c0ffee01-0001-4000-8000-000000000004 = "Click a fruit"

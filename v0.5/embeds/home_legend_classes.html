@@ -5,12 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Overlapping species scatter; legend click fades the other classes</title>
   
-  <script src="shared/e27004d66790f6590ff6.js"></script>
+  <script src="shared/90918bb330a319ccd1f8.js"></script>
   <script>
 {
   function isDocDark() {
   var c = (window.parent && window.parent.document.documentElement.className) || "";
   if (!c) return false;
+  if (/(^|\s)dark(\s|$)/.test(c)) return true;
   if (/(^|\s)theme--(documenter-light|catppuccin-latte)(\s|$)/.test(c)) return false;
   return /(^|\s)theme--/.test(c);
 }
@@ -19,10 +20,45 @@
 </script>
 
   <style>
+@font-face {
+  font-family: "Masque Mono";
+  src: url("https://cdn.jsdelivr.net/gh/cormullion/juliamono@0.062/webfonts/JuliaMono-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Masque Mono";
+  src: url("https://cdn.jsdelivr.net/gh/cormullion/juliamono@0.062/webfonts/JuliaMono-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Masque Mono";
+  src: url("https://cdn.jsdelivr.net/gh/cormullion/juliamono@0.062/webfonts/JuliaMono-RegularLatin.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+0020-007E, U+00A0-00A3, U+00A5-00AC, U+00AE-00B4, U+00B6-00FF, U+0101, U+0103, U+0105, U+0107, U+010B, U+010D, U+010F, U+0111, U+0113, U+0117, U+0119, U+011B, U+011F, U+0121, U+0123, U+0127, U+012B, U+012F, U+0131, U+0137, U+013A, U+013C, U+013E, U+0141-0142, U+0144, U+0146, U+0148, U+014B, U+014D, U+0151-0153, U+0155, U+0157, U+0159, U+015B, U+015F-0161, U+0163, U+0165, U+0167, U+016B, U+016F, U+0171, U+0173, U+0175, U+0177-0178, U+017A, U+017C-017E, U+0192, U+0219, U+021B, U+02C6-02C7, U+02D8-02DD, U+0300-0304, U+0306-0308, U+030A-030C, U+0312, U+0326-0328, U+0394, U+03A9, U+03BC, U+03C0, U+1E81, U+1E83, U+1E85, U+1EF3, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2030, U+2039-203A, U+2044, U+20AC, U+2122, U+2190-2193, U+21D2, U+2202, U+220F, U+2211-2212, U+221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+2500, U+2502, U+250C, U+2510, U+2514, U+2518, U+251C, U+2524, U+253C, U+2550, U+2560-2561, U+25CA, U+26B2, U+E800, U+FB01-FB02;
+}
+@font-face {
+  font-family: "Masque Mono";
+  src: url("https://cdn.jsdelivr.net/gh/cormullion/juliamono@0.062/webfonts/JuliaMono-BoldLatin.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+  unicode-range: U+0020-007E, U+00A0-00A3, U+00A5-00AC, U+00AE-00B4, U+00B6-00FF, U+0101, U+0103, U+0105, U+0107, U+010B, U+010D, U+010F, U+0111, U+0113, U+0117, U+0119, U+011B, U+011F, U+0121, U+0123, U+0127, U+012B, U+012F, U+0131, U+0137, U+013A, U+013C, U+013E, U+0141-0142, U+0144, U+0146, U+0148, U+014B, U+014D, U+0151-0153, U+0155, U+0157, U+0159, U+015B, U+015F-0161, U+0163, U+0165, U+0167, U+016B, U+016F, U+0171, U+0173, U+0175, U+0177-0178, U+017A, U+017C-017E, U+0192, U+0219, U+021B, U+02C6-02C7, U+02D8-02DD, U+0300-0304, U+0306-0308, U+030A-030C, U+0312, U+0326-0328, U+0394, U+03A9, U+03BC, U+03C0, U+1E81, U+1E83, U+1E85, U+1EF3, U+2013-2014, U+2018-201A, U+201C-201E, U+2020-2022, U+2026, U+2030, U+2039-203A, U+2044, U+20AC, U+2122, U+2190-2193, U+21D2, U+2202, U+220F, U+2211-2212, U+221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+2500, U+2502, U+250C, U+2510, U+2514, U+2518, U+251C, U+2524, U+253C, U+2550, U+2560-2561, U+25CA, U+26B2, U+E800, U+FB01-FB02;
+}
+:root {
+  --julia-mono-font-stack: "Masque Mono", Menlo, "Roboto Mono", "Lucida Sans Typewriter", "Source Code Pro", monospace !important;
+}
+pluto-notebook {
+  --custom-code-font-stack: "Masque Mono" !important;
+}
+.cm-editor .cm-lineNumbers .cm-gutterElement::after {
+  content: "·" !important;
+}
+
 :root {
   --pluto-cell-spacing: 17px;
   --pluto-operator-ligatures: none;
-  --julia-mono-font-stack: JuliaMono, Menlo, "Roboto Mono", "Lucida Sans Typewriter", "Source Code Pro", monospace;
   --lato-ui-font-stack: "Lato", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Cantarell, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", system-ui, sans-serif;
   --custom-code-font-stack: "";
   --code-font-stack: var(--julia-mono-font-stack);
@@ -770,7 +806,7 @@ html.pluto-dark {
   <pluto-trafficlight></pluto-trafficlight>
   <pluto-output class="rich_output">
     <div id="masque-widget">
-      <bond def="sel" unique_id="yijctowhisfd"><div class="ip-host" style="position:relative; display:inline-block; width:100%; max-width:560px;">
+      <bond def="sel" unique_id="qzyiwzxtsurq"><div class="ip-host" style="position:relative; display:inline-block; width:100%; max-width:560px;">
   <img src="shared/49b9c4b2d7049ba0a106.png" style="display:block; width:100%; height:auto;" draggable="false">
   <script>
 {
