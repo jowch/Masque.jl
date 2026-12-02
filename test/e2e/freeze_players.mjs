@@ -14,7 +14,8 @@
 // It gets the cell's HTML as harvested, its scripts run as a static page runs them.
 //
 // A player whose other cells run scripts or draw canvases stays as Pluto's export, with a
-// warning: their drawn HTML would be a copy of something that no longer runs.
+// warning: their drawn HTML would be a copy of something that no longer runs. So does one whose
+// widget data holds NaN or Infinity, or one this script fails on: the docs still ship.
 //
 //   node freeze_players.mjs <docs/build>
 
@@ -42,9 +43,18 @@ if (!names.length) {
   process.exit(0);
 }
 
-// The same key in the page and here: which cell, and the output it shows.
+// The same key in the page and here: which cell, and the output it shows. Two 32-bit FNV-1a
+// hashes, not SubtleCrypto, which a page served over plain http (a LAN preview) doesn't have.
+// Its source goes into the page as is, so keep it plain ES5.
 function outputKey(id, mime, body) {
-  return createHash("sha1").update(`${id}\u0000${mime}\u0000${JSON.stringify(body)}`).digest("hex").slice(0, 20);
+  var s = id + "\u0000" + mime + "\u0000" + JSON.stringify(body);
+  var a = 0x811c9dc5, b = 0x01000193;
+  for (var i = 0; i < s.length; i++) {
+    var c = s.charCodeAt(i);
+    a = Math.imul(a ^ c, 0x01000193) >>> 0;
+    b = Math.imul(b ^ c, 0x811c9dc5) >>> 0;
+  }
+  return ("0000000" + a.toString(16)).slice(-8) + ("0000000" + b.toString(16)).slice(-8);
 }
 
 function writeShared(dir, text, ext) {
@@ -70,6 +80,7 @@ function wrapScripts(html, published) {
 const STAND_IN_JS = `<script>
 (function () {
   var OUTPUTS = @@OUTPUTS@@;
+  window.masqueFrozen = { outputs: OUTPUTS };
   var cells = @@CELLS@@;
   var state = { notebook: { cell_results: cells } };
   var files = new Map();
@@ -82,10 +93,15 @@ const STAND_IN_JS = `<script>
     }
     return files.get(file);
   }
-  async function key(id, mime, body) {
-    var s = id + "\\u0000" + mime + "\\u0000" + JSON.stringify(body);
-    var d = await crypto.subtle.digest("SHA-1", new TextEncoder().encode(s));
-    return Array.prototype.map.call(new Uint8Array(d), function (b) { return b.toString(16).padStart(2, "0"); }).join("").slice(0, 20);
+  var key = @@KEY@@;
+  // Which reply each cell waits for: a slow file for an earlier state never lands over a later one.
+  var seq = {};
+  // A drawn output that is missing or fails to load leaves the cell as it was, and says so,
+  // as the Pluto export says so for a missing snapshot.
+  function missed(e) {
+    console.warn("masque player:", e);
+    var note = document.querySelector(".masque-miss");
+    if (note) note.hidden = false;
   }
   // innerHTML does not run scripts; none of these cells has one (freeze_players.mjs).
   function show(id, drawn) {
@@ -101,18 +117,18 @@ const STAND_IN_JS = `<script>
     var now = next.notebook.cell_results;
     var jobs = Object.keys(now).filter(function (id) { return now[id] !== was[id]; }).map(function (id) {
       var o = now[id].output;
-      return key(id, o.mime, o.body).then(function (k) {
-        var file = OUTPUTS[k];
-        if (!file) {
-          console.warn("masque player: no drawn output for", id);
-          return;
-        }
-        return text(file).then(function (drawn) { show(id, drawn); });
+      var n = (seq[id] = (seq[id] || 0) + 1);
+      var file = OUTPUTS[key(id, o.mime, o.body)];
+      if (!file) return missed("no drawn output for " + id);
+      return text(file).then(function (drawn) {
+        if (seq[id] === n) show(id, drawn);
+      }, function (e) {
+        if (seq[id] === n) missed(e);
       });
     });
     state = Object.assign({}, state, next);
     window.editor_state = state;
-    return Promise.all(jobs).catch(function (e) { console.warn("masque player:", e); });
+    return Promise.all(jobs);
   };
 })();
 </script>`;
@@ -151,8 +167,19 @@ async function freeze(page, url, dir) {
         });
         return { notebook: Object.assign({}, state.notebook, { cell_results: cr }) };
       });
+      // Until every changed output has gone 200 ms without a change (at most 10 s).
       await frame();
-      await new Promise((r) => setTimeout(r, 150));
+      await new Promise((resolve) => {
+        let timer = null;
+        const done = () => { mo.disconnect(); clearTimeout(cap); resolve(); };
+        const mo = new MutationObserver(() => { clearTimeout(timer); timer = setTimeout(done, 200); });
+        Object.keys(snap.cells).forEach((id) => {
+          const el = document.querySelector('pluto-cell[id="' + id + '"] > pluto-output');
+          if (el) mo.observe(el, { subtree: true, childList: true, characterData: true, attributes: true });
+        });
+        timer = setTimeout(done, 200);
+        const cap = setTimeout(done, 10000);
+      });
       for (const id of Object.keys(snap.cells)) {
         const el = document.querySelector('pluto-cell[id="' + id + '"] > pluto-output');
         if (!el) continue;
@@ -168,14 +195,19 @@ async function freeze(page, url, dir) {
     const all = window.editor_state.notebook.published_objects || {};
     for (const m of body.matchAll(/getPublishedObject\(\s*["']([^"']+)["']\s*\)/g)) published[m[1]] = all[m[1]];
     // Pluto decodes numeric arrays as typed arrays, which JSON would write as objects.
-    const plain = (v) => ArrayBuffer.isView(v) ? Array.from(v)
+    // JSON writes NaN and Infinity as null, and NaN means something to the overlay (a gap in a
+    // line, src/render.jl): a widget with one stays a Pluto export.
+    let nonFinite = false;
+    const plain = (v) => ArrayBuffer.isView(v) ? plain(Array.from(v))
       : Array.isArray(v) ? v.map(plain)
       : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, plain(x)]))
+      : typeof v === "number" && !Number.isFinite(v) ? (nonFinite = true, v)
       : v;
     for (const k of Object.keys(published)) published[k] = plain(published[k]);
-    return { widget, idle, out, bad, widgetBody: body, published };
+    return { widget, idle, out, bad, widgetBody: body, published, nonFinite };
   });
   if (drawn.bad.length) return { skipped: `cells ${[...new Set(drawn.bad)].join(", ")} run scripts or draw canvases` };
+  if (drawn.nonFinite) return { skipped: "the widget's data holds NaN or Infinity, which JSON can't carry" };
 
   // The page as drawn, minus Pluto's editor.
   const doc = await page.evaluate((widgetId) => {
@@ -213,6 +245,7 @@ async function freeze(page, url, dir) {
   }
   const cells = Object.fromEntries(Object.keys(drawn.idle).map((id) => [id, { output: drawn.idle[id] }]));
   const standIn = STAND_IN_JS
+    .replace("@@KEY@@", () => outputKey.toString())
     .replace("@@OUTPUTS@@", JSON.stringify(outputs))
     .replace("@@CELLS@@", JSON.stringify(cells).replace(/</g, "\\u003c"));
   let html = doc.replace("<!--masque-widget-->", () => wrapScripts(drawn.widgetBody, drawn.published));
@@ -231,7 +264,6 @@ await page.route(PLUTO_FRONTEND, (route) => {
   const file = localPlutoAsset(route.request().url());
   return file ? route.fulfill({ path: file }) : route.continue();
 });
-let failed = false;
 for (const name of names) {
   const url = `${origin}${base}embeds/${name}`;
   try {
@@ -253,10 +285,9 @@ for (const name of names) {
     }
     console.log(`freeze_players: ${name} frozen, ${r.states} drawn outputs`);
   } catch (e) {
-    failed = true;
-    console.error(`freeze_players: ${name}: ${e.message}`);
+    // The docs still ship, with this player a Pluto export; docs_player.mjs fails the job on it.
+    console.warn(`freeze_players: ${name} stays a Pluto export: ${e.message}`);
   }
 }
 await browser.close();
 server.close();
-process.exit(failed ? 1 : 0);

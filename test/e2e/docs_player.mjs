@@ -333,7 +333,8 @@ try {
 
   // Home's "Try it" player is frozen (test/e2e/freeze_players.mjs): the cells Pluto drew at
   // build time, with no Pluto editor to load. Clicks swap the last cell to what Pluto drew.
-  {
+  // Only a build made with MASQUE_FREEZE_PLAYERS=true freezes it, as CI's does.
+  if (process.env.MASQUE_FREEZE_PLAYERS === "true") {
     const editorJs = [];
     // Other players on the page are Pluto exports: count only this iframe's requests.
     const onReq = (req) => {
@@ -369,6 +370,25 @@ try {
       throw new Error(`home Try it: last cell ${JSON.stringify(got)}, wanted ${JSON.stringify(want)}`);
     };
     await waitLast("Click a fruit");
+    // Two quick clicks while the first state's drawn cell is slow: the second must stay.
+    const slowFiles = new Set((await tf.evaluate(() => Object.values(window.masqueFrozen.outputs))).map((f) => f.split("/").pop()));
+    let slow = true;
+    const slowRoute = async (route) => {
+      const name = route.request().url().split("/").pop();
+      if (slow && slowFiles.has(name)) await sleep(1500);
+      await route.continue();
+    };
+    await page.route("**/embeds/shared/*.json", slowRoute);
+    await clickPoint(tf, 0);
+    await sleep(300);
+    slow = false;
+    await clickPoint(tf, 1);
+    await sleep(2500);
+    const raced = await last();
+    await page.unroute("**/embeds/shared/*.json", slowRoute);
+    if (raced !== "The banana has 89 kcal per 100 g") {
+      throw new Error(`home Try it: after apple then banana, with apple's cell slow, the last cell reads ${JSON.stringify(raced)}`);
+    }
     const fruit = [["apple", 52], ["banana", 89], ["cherry", 50], ["grape", 69], ["lemon", 29], ["mango", 60]];
     for (let i = 0; i < fruit.length; i++) {
       const got = await clickPoint(tf, i);
