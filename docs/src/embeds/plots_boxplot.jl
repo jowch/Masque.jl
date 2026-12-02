@@ -18,7 +18,7 @@ end
 
 
 # ╔═╡ b10f0002-0001-4000-8000-000000000001
-using Masque, CairoMakie, Random, Statistics
+using Masque, CairoMakie, Random
 
 # ╔═╡ b10f0002-0001-4000-8000-000000000002
 begin
@@ -55,36 +55,13 @@ masque(
     fig,
     interactables(
         b;
-        payloads = routes,
-        tooltip = masque"<b>$(route)</b><br>$(stops) stops, median $(median:.1f) min",
+        payloads = (box = routes,),
+        tooltip = (
+            box = masque"<b>$(route)</b><br>$(stops) stops, median $(median:.1f) min",
+            outliers = masque"<b>Trip $(row)</b><br>$(y:.1f) min",
+        ),
     ),
 )
-
-# ╔═╡ b10f0002-0001-4000-8000-000000000007
-begin
-    outliers = Point2f[]
-    trips = []
-    for r in 1:3
-        rows = findall(route .== r)
-        q1, q3 = quantile(minutes[rows], [0.25, 0.75])
-        reach = 1.5 * (q3 - q1)
-        for i in rows
-            if minutes[i] < q1 - reach || minutes[i] > q3 + reach
-                push!(outliers, Point2f(r, minutes[i]))
-                push!(trips, (trip = i,))
-            end
-        end
-    end
-    masque(
-        fig,
-        PointInteractable(
-            ax, outliers;
-            radius = 6,
-            payloads = trips,
-            id = :outliers,
-        ),
-    )
-end
 
 # ╔═╡ e1be0000-0000-4000-8000-000000000001
 PLUTO_PLAYER_TOML_CONTENTS = """
@@ -100,13 +77,11 @@ cells = [
   "b10f0002-0001-4000-8000-000000000004",
   "b10f0002-0001-4000-8000-000000000005",
   "b10f0002-0001-4000-8000-000000000006",
-  "b10f0002-0001-4000-8000-000000000007",
 ]
 
 [player.segments]
 default = ["b10f0002-0001-4000-8000-000000000001", "b10f0002-0001-4000-8000-000000000002", "b10f0002-0001-4000-8000-000000000003", "b10f0002-0001-4000-8000-000000000004"]
 data = ["b10f0002-0001-4000-8000-000000000005", "b10f0002-0001-4000-8000-000000000006"]
-outliers = ["b10f0002-0001-4000-8000-000000000007"]
 """
 
 # ╔═╡ 00000000-0000-0000-0000-000000000001
@@ -1759,7 +1734,6 @@ version = "4.1.0+0"
 # ╠═b10f0002-0001-4000-8000-000000000004
 # ╠═b10f0002-0001-4000-8000-000000000005
 # ╠═b10f0002-0001-4000-8000-000000000006
-# ╠═b10f0002-0001-4000-8000-000000000007
 # ╟─e1be0000-0000-4000-8000-000000000001
 # ╟─00000000-0000-0000-0000-000000000001
 # ╟─00000000-0000-0000-0000-000000000002

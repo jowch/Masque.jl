@@ -840,7 +840,7 @@ struct SegmentInteractable <: AbstractInteractable
     # The plot's own points per line, which a hover readout shows, with the staircase step mode
     # when the drawn path adds a corner between samples. Placement (`translate!`, …) moves the
     # drawn path, never these. `nothing` reads the samples from the path itself.
-    samples::Union{Nothing, Tuple{Union{Nothing, Symbol}, Vector{Vector{Point3d}}}}
+    samples::Union{Nothing, Tuple{Union{Nothing, Symbol}, Union{Nothing, Vector{Vector{Point3d}}}}}
     select::Symbol
     # The plot's drawn line width in logical px, which the overlay's fade covers a line with.
     # `nothing` (a layer built from bare vertices) falls back to Makie's default width there.
@@ -1008,7 +1008,8 @@ function hitlayers(i::SegmentInteractable, ctx)
         aid = axis_id(ctx, i.ax)
         ctx.transforms[aid].is3d && return _lines3d_layers(i, ctx, raw, box, aid)
         geom = [_clipped_path_px(ctx, i.ax, path, box) for path in raw]
-        points = [_flat_data(i.ax, path) for path in _sample_paths(i, raw)]
+        sp = _sample_paths(i, raw)
+        points = sp === nothing ? nothing : [_flat_data(i.ax, path) for path in sp]
         return [HitLayer(i.id, :lines, geom, i.payloads, aid, events(i), i.label, nothing, nothing, points, _step(i))]
     end
     vs = i.resolve === nothing ? i.vertices : [_pt3(v) for v in i.resolve(i.ax)]
@@ -1029,7 +1030,7 @@ end
 # the line reads out as a whole.
 function _lines3d_layers(i::SegmentInteractable, ctx, raw, box, aid)
     samples = _sample_paths(i, raw)
-    ok = _step(i) === nothing && length(samples) == length(raw) && all(length.(samples) .== length.(raw))
+    ok = samples !== nothing && _step(i) === nothing && length(samples) == length(raw) && all(length.(samples) .== length.(raw))
     drawn = Any[]
     geom = map(raw) do path
         ok && _needs_clip(box, path) || (push!(drawn, nothing); return _clipped_path_px(ctx, i.ax, path, box))
@@ -1050,16 +1051,19 @@ function _lines3d_layers(i::SegmentInteractable, ctx, raw, box, aid)
 end
 
 # Each line's data samples, as plotted. A line built without samples reads them off its path.
+# `nothing` for a line whose vertices aren't data points (a box plot's whisker, built with
+# `_with_samples(i, nothing, nothing)`):
+# it reads out as a whole, its payload alone.
 _sample_paths(i::SegmentInteractable, raw = nothing) = i.samples !== nothing ? i.samples[2] :
     raw !== nothing ? raw : i.paths !== nothing ? i.paths :
     [i.resolve === nothing ? i.vertices : [_pt3(v) for v in i.resolve(i.ax)]]
 _step(i::SegmentInteractable) = i.samples === nothing ? nothing : i.samples[1]
 # Line `k`'s samples `[x1, y1, …]` at full precision, for the `@bind` pick; `nothing` when the
 # owner isn't a line of data points.
-_line_data(i::SegmentInteractable, k) = i.unit === :line ? _flat_data(i.ax, _sample_paths(i)[k], Float64) : nothing
+_line_data(i::SegmentInteractable, k) = i.unit === :line && (sp = _sample_paths(i)) !== nothing ? _flat_data(i.ax, sp[k], Float64) : nothing
 _line_data(i, k) = nothing
 # Line `k`'s sample `z`s at full precision, on an Axis3; `nothing` elsewhere.
-_line_zdata(i::SegmentInteractable, k) = i.unit === :line && i.ax isa Makie.Axis3 ? _flat_z(i.ax, _sample_paths(i)[k], Float64) : nothing
+_line_zdata(i::SegmentInteractable, k) = i.unit === :line && i.ax isa Makie.Axis3 && (sp = _sample_paths(i)) !== nothing ? _flat_z(i.ax, sp[k], Float64) : nothing
 _line_zdata(i, k) = nothing
 
 # ============================ RectInteractable =============================

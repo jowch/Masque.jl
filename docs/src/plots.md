@@ -11,7 +11,7 @@ add for the parts that don't respond on their own.
 | [`text!`](plots/text.md) | labels | each label |
 | [`annotation!`](plots/annotation.md) | labels | each annotation's text |
 | [`violin!`](plots/violin.md) | distribution | each violin |
-| [`boxplot!`](plots/boxplot.md) | distribution | each box |
+| [`boxplot!`](plots/boxplot.md) | distribution | each box, whisker and outlier |
 | [`rainclouds!`](plots/rainclouds.md) | distribution | each raindrop, violin and box |
 | [`density!`](plots/density.md) | distribution | each curve |
 | [`qqplot!`, `qqnorm!`](plots/qqplot.md) | distribution | each point, and the reference line |

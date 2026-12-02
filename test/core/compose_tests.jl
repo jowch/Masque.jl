@@ -193,22 +193,24 @@ assemble(fig, xs...; auto = true) = Masque._assemble(fig, xs; auto)
         # Several parts keep their default ids, or nest under one you give.
         f = Figure(); ax = Axis(f[1, 1])
         rc = rainclouds!(ax, repeat(["a", "b"], 5), randn(10))
-        @test ids(assemble(f)) == [:boxplot, :scatter, :violin]
-        @test ids(assemble(f, interactables(rc; label = "rain"))) == [:boxplot, :scatter, :violin]
-        @test ids(assemble(f, interactables(rc); auto = false)) == [:boxplot, :scatter, :violin]
+        # A raincloud's box plot has parts of its own (#686), so they nest one level deeper.
+        rcids = [Symbol("boxplot.box"), Symbol("boxplot.whiskers"), Symbol("boxplot.outliers"), :scatter, :violin]
+        @test ids(assemble(f)) == rcids
+        @test ids(assemble(f, interactables(rc; label = "rain"))) == rcids
+        @test ids(assemble(f, interactables(rc); auto = false)) == rcids
         @test ids(assemble(f, interactables(rc; id = :rain); auto = false)) ==
-            Symbol.(["rain.boxplot", "rain.scatter", "rain.violin"])
-        @test ids(interactables(ax, rc)) == [:boxplot, :scatter, :violin]
-        @test masque(f; bind = rc).manifest["fields"] == ["boxplot", "scatter", "violin"]
+            Symbol.(["rain.boxplot.box", "rain.boxplot.whiskers", "rain.boxplot.outliers", "rain.scatter", "rain.violin"])
+        @test ids(interactables(ax, rc)) == rcids
+        @test masque(f; bind = rc).manifest["fields"] == [string.(rcids[1:3]); "scatter"; "violin"]
         # Per-part payloads (#599), keyed by the parts' own names, with or without `id`.
         drops = ["drop $k" for k in 1:10]
         out = assemble(f, interactables(rc; payloads = (scatter = drops, violin = ["A", "B"])))
-        @test ids(out) == [:boxplot, :scatter, :violin]
-        @test out[2].payloads == drops && out[3].payloads == ["A", "B"]
+        @test ids(out) == rcids
+        @test out[4].payloads == drops && out[5].payloads == ["A", "B"]
         @test out[1].payloads[1] isa NamedTuple
         out = assemble(f, interactables(rc; id = :rain, payloads = (scatter = drops,)); auto = false)
-        @test ids(out)[2] === Symbol("rain.scatter") && out[2].payloads == drops
-        @test interactables(ax, rc; payloads = (boxplot = ["a", "b"],))[1].payloads == ["a", "b"]
+        @test ids(out)[4] === Symbol("rain.scatter") && out[4].payloads == drops
+        @test interactables(ax, rc; payloads = (boxplot = (box = ["a", "b"],),))[1].payloads == ["a", "b"]
         for bad in (drops, (scatters = drops,))
             err = try
                 assemble(f, interactables(rc; payloads = bad))
@@ -222,10 +224,10 @@ assemble(fig, xs...; auto = true) = Masque._assemble(fig, xs; auto)
         tip = masque"{drop}"
         rows = [(drop = d,) for d in drops]
         out = assemble(f, interactables(rc; payloads = (scatter = rows,), tooltip = (scatter = tip,)))
-        @test out[2].tooltip === tip && out[1].tooltip === nothing && out[3].tooltip === nothing
+        @test out[4].tooltip === tip && all(i -> i.tooltip === nothing, out[[1, 2, 3, 5]])
         @test masque(f, interactables(rc; payloads = (scatter = rows,), tooltip = (scatter = tip,))).manifest isa AbstractDict
         out = assemble(f, interactables(rc; id = :rain, tooltip = (violin = tip,)); auto = false)
-        @test [i.tooltip for i in out] == [nothing, nothing, tip]
+        @test [i.tooltip for i in out] == [nothing, nothing, nothing, nothing, tip]
         for bad in ((scatters = tip,), (scatter = tip, box = tip))
             err = try
                 assemble(f, interactables(rc; tooltip = bad))
@@ -422,8 +424,16 @@ assemble(fig, xs...; auto = true) = Masque._assemble(fig, xs; auto)
     @testset "interactables(boxplot) passes the box keywords through" begin
         f = Figure(); ax = Axis(f[1, 1])
         b = boxplot!(ax, repeat(1:2, 10), randn(20))
-        out = assemble(f, interactables(b; clamp_to_viewport = true))
-        @test only(out) isa RectInteractable && only(out).clamp_to_viewport
+        out = assemble(f, interactables(b; payloads = (box = [(; n = 1), (; n = 2)],), clamp_to_viewport = true))
+        @test ids(out) == [Symbol("boxplot.box"), Symbol("boxplot.whiskers"), Symbol("boxplot.outliers")]
+        @test out[1] isa RectInteractable && out[1].clamp_to_viewport && out[1].payloads[2].n == 2
+        # A plain list can't say which part it is for (#686); the error names the parts.
+        err = try
+            interactables(ax, b; payloads = [1, 2])
+        catch e
+            e
+        end
+        @test err isa ArgumentError && occursin("`box`, `whiskers`, `outliers`", err.msg)
     end
 
     @testset "errors point at the call" begin

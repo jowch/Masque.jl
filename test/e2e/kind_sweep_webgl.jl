@@ -554,6 +554,26 @@ HTML(
         "<span id=\"coords_raincloud_box\" style=\"display:none\">$(JSON3.write(coords_layers(sweep.raincloud_box)))</span>",
 )
 
+# ╔═╡ d1000000-0000-0000-0000-00000000a638
+@bind ev_boxplot_outliers sweep.boxplot_outliers
+
+# ╔═╡ d1000000-0000-0000-0000-00000000a639
+HTML(
+    "<span id=\"out_boxplot_outliers\">BOXPLOT_OUTLIERS=$(sweep_field("boxplot_outliers", ev_boxplot_outliers))</span>" *
+        "<span id=\"bond_boxplot_outliers\" style=\"display:none\">$(repr(ev_boxplot_outliers))</span>" *
+        "<span id=\"coords_boxplot_outliers\" style=\"display:none\">$(JSON3.write(coords_layers(sweep.boxplot_outliers)))</span>",
+)
+
+# ╔═╡ d1000000-0000-0000-0000-00000000a63a
+@bind ev_boxplot_whiskers sweep.boxplot_whiskers
+
+# ╔═╡ d1000000-0000-0000-0000-00000000a63b
+HTML(
+    "<span id=\"out_boxplot_whiskers\">BOXPLOT_WHISKERS=$(sweep_field("boxplot_whiskers", ev_boxplot_whiskers))</span>" *
+        "<span id=\"bond_boxplot_whiskers\" style=\"display:none\">$(repr(ev_boxplot_whiskers))</span>" *
+        "<span id=\"coords_boxplot_whiskers\" style=\"display:none\">$(JSON3.write(coords_layers(sweep.boxplot_whiskers)))</span>",
+)
+
 # ╔═╡ d1000000-0000-0000-0000-000000000551
 @bind ev_barplot_cat sweep.barplot_cat
 
@@ -1383,6 +1403,10 @@ HTML(
 # ╠═d1000000-0000-0000-0000-00000000054e
 # ╠═d1000000-0000-0000-0000-00000000054f
 # ╠═d1000000-0000-0000-0000-000000000550
+# ╠═d1000000-0000-0000-0000-00000000a638
+# ╠═d1000000-0000-0000-0000-00000000a639
+# ╠═d1000000-0000-0000-0000-00000000a63a
+# ╠═d1000000-0000-0000-0000-00000000a63b
 # ╠═d1000000-0000-0000-0000-000000000551
 # ╠═d1000000-0000-0000-0000-000000000552
 # ╠═d1000000-0000-0000-0000-000000000698

@@ -6,6 +6,18 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+### Breaking
+- A `boxplot!` responds on its whiskers and outliers as well as its boxes. Hovering a whisker
+  shows the two ends of it, `low` and `high`, and hovering an outlier shows its value and its
+  `row`, its place in the data you passed; a click on an outlier selects it. The plot now has
+  three parts, as a `stem!` has two, so a click on a box is `sel.boxplot.box` instead of
+  `sel.boxplot`, with `sel.boxplot.outliers` beside it (a whisker takes a click when the plot
+  is named in `bind`, as a line does). `payloads` for a box plot name their part,
+  `payloads = (box = rows,)`, and so does a tooltip template that uses a box's own fields,
+  `tooltip = (box = masque"…",)`, since a plain template reaches every part. `sel.boxplot` is
+  never `nothing` now: check `sel.boxplot.box`. A raincloud's box plot has the same three
+  parts (#686).
+
 ### Fixed
 - The value labels `bar_labels` draws on `barplot!`, `hist!` and `waterfall!` respond:
   hovering or clicking a label answers as its bar, with the bar's tooltip, highlight and

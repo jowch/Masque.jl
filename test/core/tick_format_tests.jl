@@ -51,7 +51,7 @@ include(joinpath(@__DIR__, "..", "testutils.jl"))
         rainclouds!(axr, repeat(["a", "b"], inner = 20), randn(40))
         wr = masque(figr)
         @test only(values(wr.manifest["transforms"]))["xfmt"]["ticks"] == Any[Any[1.0, "a"], Any[2.0, "b"]]
-        box = only(filter(i -> i.id === :boxplot, Masque.interactables(figr)))
+        box = only(filter(i -> i.id === Symbol("boxplot.box"), Masque.interactables(figr)))
         @test [pl.x for pl in box.payloads] == [1.0, 2.0]
         @test cf(Makie.automatic, "{:.1f}"; scale = log10) === nothing      # log scale
         @test cf(Makie.automatic, "{:.1f}"; conv = Makie.CategoricalConversion()) === nothing
@@ -222,15 +222,20 @@ include(joinpath(@__DIR__, "..", "testutils.jl"))
         @test coords(RectInteractable(ax, crossbar!(ax, [1], [2.0], [1.0], [3.0]))) == on(:y, :midpoint, :low, :high)
         @test coords(RectInteractable(ax, crossbar!(ax, [1], [2.0], [1.0], [3.0]; orientation = :horizontal))) == on(:x, :midpoint, :low, :high)
         g = repeat([1, 2], 10)
-        @test coords(only(IP._construct_unplaced(ax, boxplot!(ax, g, randn(20)), :box))) == merge(on(:x, :x), on(:y, :q1, :median, :q3))
-        @test coords(only(IP._construct_unplaced(ax, boxplot!(ax, g, randn(20); orientation = :horizontal), :box))) == merge(on(:y, :y), on(:x, :q1, :median, :q3))
+        bv = IP._construct_unplaced(ax, boxplot!(ax, g, [randn(19); 50.0]), :box)
+        @test coords(bv[1]) == merge(on(:x, :x), on(:y, :q1, :median, :q3))
+        @test coords(bv[2]) == merge(on(:x, :x), on(:y, :low, :high))
+        @test coords(bv[3]) == merge(on(:x, :x), on(:y, :y))
+        bhz = IP._construct_unplaced(ax, boxplot!(ax, g, [randn(19); 50.0]; orientation = :horizontal), :box)
+        @test coords(bhz[1]) == merge(on(:y, :y), on(:x, :q1, :median, :q3))
+        @test coords(bhz[2]) == merge(on(:y, :y), on(:x, :low, :high))
         # A boxplot sets `NoDimConversion` on its axes; their formats still reach the browser.
         figb = Figure(); axb = Axis(figb[1, 1]; xtickformat = "{:.1f} kg")
         boxplot!(axb, fill(1, 5), [1.0, 2.0, 3.0, 4.0, 5.0]; orientation = :horizontal)
         @test axb.dim1_conversion[] isa Makie.NoDimConversion
         tb = masque(figb).manifest["transforms"]
         @test only(values(tb))["xfmt"] == Dict("suffix" => " kg", "spec" => ".1f")
-        notched = only(IP._construct_unplaced(ax, boxplot!(ax, repeat([1, 2], 100), Float64.(1:200); show_notch = true), :box))
+        notched = first(IP._construct_unplaced(ax, boxplot!(ax, repeat([1, 2], 100), Float64.(1:200); show_notch = true), :box))
         @test notched isa PolygonInteractable
         @test coords(notched) == merge(on(:x, :x), on(:y, :q1, :median, :q3))
         # A field the user sets stays plain; the rest still follow the axis.

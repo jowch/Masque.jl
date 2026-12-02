@@ -3987,7 +3987,7 @@ try {
       // PolarAxis (θ in degrees, r), an axis with labels, which name the coordinates, or one with
       // a LaTeX x label and a rich y label.
       const axes = await transformsOf(key);
-      const circles = layers.filter((l) => l.kind === "circles");
+      const circles = layers.filter((l) => l.kind === "circles" && l.id.startsWith("scatter"));   // not a box plot's outliers (#686)
       if (circles.length !== 5) throw new Error(`${key}: expected 5 scatter layers, got ${circles.length}`);
       const seen = new Set();
       for (const L of circles) {
@@ -5251,8 +5251,14 @@ try {
       if (!out.show || !shape || Math.abs(Number(shape.w) - hp.w) > 1.2) {
         throw new Error(`${key}/stroke-reach: hover ${layer.tol - 1} px outside bar ${n} gave ${JSON.stringify(out)}`);
       }
+      // Past the reach the bar itself must not answer. Another mark may: a horizontal box's
+      // upper whisker starts at the box edge, so the far point can land on it (its highlight
+      // is a path, not a rect the bar's width).
       const far = await dispatchAt(key, hp.x + hp.w / 2 + layer.tol + 3, hp.y, "pointermove");
-      if (far.show) throw new Error(`${key}/stroke-reach: hover past the reach still hit: ${far.text}`);
+      const farShape = far.hi.fill || far.hi.edge || far.hi.plain;
+      if (far.show && farShape && Math.abs(Number(farShape.w) - hp.w) <= 1.2) {
+        throw new Error(`${key}/stroke-reach: hover past the reach still hit the bar: ${far.text}`);
+      }
       await page.evaluate((k) => {
         const span = document.querySelector(`#coords_${k}`);
         const host = [...document.querySelectorAll(".ip-host")].filter((h) => (h.compareDocumentPosition(span) & Node.DOCUMENT_POSITION_FOLLOWING)).at(-1);
