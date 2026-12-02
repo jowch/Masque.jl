@@ -4979,6 +4979,32 @@ try {
       passed.push(`${key}/links-fade`);
     }
 
+    // A bar's value label answers as its bar (#698): hovering the label shows the bar's tooltip
+    // with the highlight on the bar, and a click on the label picks the bar.
+    if (spec.viaLabel) {
+      const lb = layer.labels;
+      if (!Array.isArray(lb) || lb.length !== layer.geometry.length) throw new Error(`${key}: labels ${JSON.stringify(lb)} don't match the bars`);
+      const lab = (i) => ({ x: lb[4 * i], y: lb[4 * i + 1], w: lb[4 * i + 2], h: lb[4 * i + 3] });
+      const bar = (i) => hitPoint(layer, i);
+      for (const i of [spec.hoverIndex, spec.clickIndex]) {
+        const l = lab(i), b = bar(i);
+        if (Math.abs(l.x - b.x) <= b.w / 2 && Math.abs(l.y - b.y) <= b.h / 2) throw new Error(`${key}: label ${i} sits on its bar, so the check proves nothing`);
+      }
+      const hl = lab(spec.hoverIndex);
+      const t = await dispatchAt(key, hl.x, hl.y, "pointermove");
+      if (!tipHit(t)) throw new Error(`${key}/label-hover: tooltip ${JSON.stringify(t?.text)}, want ${hoverTip}`);
+      if (!hiOnPoint(t, bar(spec.hoverIndex))) throw new Error(`${key}/label-hover: highlight not on bar ${spec.hoverIndex}: ${JSON.stringify(t?.hi)}`);
+      passed.push(`${key}/label-hover`);
+      const before = await textOf(`#out_${key}`);
+      const cl = lab(spec.clickIndex);
+      await dispatchAt(key, cl.x, cl.y, "click");
+      const out = await waitChange(`#out_${key}`, before, `${key}/label-click`);
+      if (!new RegExp(`:${jlLayer(spec.layerId)},\\s*${spec.clickIndex + 1}\\b`).test(out)) throw new Error(`${key}/label-click: value ${JSON.stringify(out)}, want bar ${spec.clickIndex + 1}`);
+      passed.push(`${key}/label-click`);
+      console.error(`OK  ${key} — label hover + click, ${out.slice(0, 100)}`);
+      continue;
+    }
+
     // A default line shows its tooltip and takes no click (#335): the layer has no "click" event
     // and no field, and a click on it draws no pick and leaves the value as it was.
     if (spec.hoverOnly) {

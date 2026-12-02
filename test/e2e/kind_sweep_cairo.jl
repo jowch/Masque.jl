@@ -583,6 +583,16 @@ HTML(
         "<span id=\"coords_barplot_cat\" style=\"display:none\">$(JSON3.write(coords_layers(sweep.barplot_cat)))</span>",
 )
 
+# ╔═╡ c1000000-0000-0000-0000-000000000698
+@bind ev_bar_labels sweep.bar_labels
+
+# ╔═╡ c1000000-0000-0000-0000-000000000699
+HTML(
+    "<span id=\"out_bar_labels\">BAR_LABELS=$(sweep_field("bar_labels", ev_bar_labels))</span>" *
+        "<span id=\"bond_bar_labels\" style=\"display:none\">$(repr(ev_bar_labels))</span>" *
+        "<span id=\"coords_bar_labels\" style=\"display:none\">$(JSON3.write(coords_layers(sweep.bar_labels)))</span>",
+)
+
 # ╔═╡ c1000000-0000-0000-0000-000000000624
 @bind ev_waterfall_total sweep.waterfall_total
 
@@ -1398,6 +1408,8 @@ HTML(
 # ╠═c1000000-0000-0000-0000-00000000a63b
 # ╠═c1000000-0000-0000-0000-000000000551
 # ╠═c1000000-0000-0000-0000-000000000552
+# ╠═c1000000-0000-0000-0000-000000000698
+# ╠═c1000000-0000-0000-0000-000000000699
 # ╠═c1000000-0000-0000-0000-000000000624
 # ╠═c1000000-0000-0000-0000-000000000625
 # ╠═c1000000-0000-0000-0000-000000000616

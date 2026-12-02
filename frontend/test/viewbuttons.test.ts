@@ -91,6 +91,14 @@ describe("where the buttons go", () => {
         const c = cropLayer({ id: "c", kind: "circles", axis: "ax1", events: [], payloads: [], geometry: [90, 90, 6, 300, 300, 6, 160, 125, 6] as never, order: [2, 1, 0] }, box)
         expect(c?.geometry).toEqual([90, 90, 6, 160, 125, 6])
         expect(c?.order).toBeUndefined()
+        // a bar's label stays paired with its bar; a bar kept only for its label keeps both
+        const r = cropLayer({
+            id: "r", kind: "rects", axis: "ax1", events: [], payloads: [],
+            geometry: [20, 20, 10, 10, 500, 500, 10, 10, 130, 130, 10, 10] as never,
+            labels: [20, 5, 8, 6, 120, 120, 8, 6, NaN, NaN, NaN, NaN],
+        }, box)
+        expect(r?.geometry).toEqual([500, 500, 10, 10, 130, 130, 10, 10])
+        expect(r?.labels).toEqual([120, 120, 8, 6, NaN, NaN, NaN, NaN])
         const l = cropLayer({ id: "l", kind: "polyline", axis: "ax1", events: [], payloads: [], geometry: [0, 0, 50, 50, 120, 120, NaN, NaN, 400, 400] as never }, box)
         expect(l?.kind).toBe("segments")
         expect(l?.geometry).toEqual([50, 50, 120, 120])

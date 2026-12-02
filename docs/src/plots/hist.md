@@ -2,7 +2,8 @@
 
 `masque(fig)` makes each bin respond: hovering a bin shows how tall it
 is and the range it covers, and a click selects it and sends it to your
-notebook. Hover the bins below, then click one, and the cell under the
+notebook. With `bar_labels`, a bin's label responds as its bin does.
+Hover the bins below, then click one, and the cell under the
 readout lists the heights in that bin:
 
 ```@raw html

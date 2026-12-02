@@ -1121,7 +1121,12 @@ struct RectInteractable <: AbstractInteractable
     # px of hit slack outside each rect: half a plot's drawn outline. 0 = none.
     tol::Float64
     select::Symbol
+    # A bar plot's value labels (`bar_labels`), the `Makie.Text` drawing one label per rect: a
+    # label answers as its rect (#698). `nothing` for none.
+    labels::Any
 end
+RectInteractable(ax, data, id, payloads, tooltip, clamp_to_viewport, resolve, label, tol, select) =
+    RectInteractable(ax, data, id, payloads, tooltip, clamp_to_viewport, resolve, label, tol, select, nothing)
 RectInteractable(ax, data, id, payloads, tooltip, clamp_to_viewport, resolve, label) =
     RectInteractable(ax, data, id, payloads, tooltip, clamp_to_viewport, resolve, label, 0.0)
 RectInteractable(ax, data, id, payloads, tooltip, clamp_to_viewport, resolve, label, tol) =
@@ -1619,7 +1624,7 @@ TextInteractable(ax, p, id, payloads, tooltip, label) = TextInteractable(ax, p, 
 function TextInteractable(ax, p::Makie.Text; id = :text, payloads = nothing, tooltip = nothing, label = _plot_label(p), select = :one)
     _check_tooltip(tooltip)
     _check_select(TextInteractable, select)
-    strs = p.text[]
+    strs = _text_strings(p)
     anchors = p.positions[]
     length(anchors) == length(strs) ||
         error("TextInteractable: $(length(anchors)) positions for $(length(strs)) strings (Makie internals changed?)")
