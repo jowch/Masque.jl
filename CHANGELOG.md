@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+### Fixed
+- The value labels `bar_labels` draws on `barplot!`, `hist!` and `waterfall!` respond:
+  hovering or clicking a label answers as its bar, with the bar's tooltip, highlight and
+  value. Before, a label took no hover or click (#698).
+- A `text!` made from `(string, position)` pairs, or from a string and a `position`, keeps
+  its strings in the tooltip and the `@bind` value. Before, the first form was skipped and
+  the second showed an empty `text` (#698).
+
 ## [0.5.6] - 2026-12-02
 
 ### Added
@@ -18,12 +26,6 @@ All notable changes to this project are documented here. The format is based on
   (#684).
 
 ### Fixed
-- The value labels `bar_labels` draws on `barplot!`, `hist!` and `waterfall!` respond:
-  hovering or clicking a label answers as its bar, with the bar's tooltip, highlight and
-  value. Before, a label took no hover or click (#698).
-- A `text!` made from `(string, position)` pairs, or from a string and a `position`, keeps
-  its strings in the tooltip and the `@bind` value. Before, the first form was skipped and
-  the second showed an empty `text` (#698).
 - Widgets in a docs site built with DocumenterVitepress keep their hover. Before, the site
   showed only the picture. With DocumenterVitepress loaded, a CairoMakie widget shows as plain
   HTML that sets itself up when its picture loads, or from a script a site with a strict
