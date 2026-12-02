@@ -58,6 +58,7 @@ PLUTO_PLAYER_TOML_CONTENTS = """
 bond = "sel"
 show_code = true
 pluto_html = true
+freeze = true
 cells = [
   "c0ffee01-0001-4000-8000-000000000001",
   "c0ffee01-0001-4000-8000-000000000002",

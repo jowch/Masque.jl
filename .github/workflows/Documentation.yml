@@ -104,6 +104,7 @@ jobs:
         run: julia --color=yes --project=docs docs/make.jl
         env:
           MASQUE_MEASURE_PLAYERS: 'true'
+          MASQUE_FREEZE_PLAYERS: 'true'
           MASQUE_EMBED_CACHE: ${{ (github.event_name == 'pull_request' || github.ref == 'refs/heads/main') && format('{0}/embed-cache', runner.temp) || '' }}
           MASQUE_HEIGHT_CACHE: ${{ (github.event_name == 'pull_request' || github.ref == 'refs/heads/main') && format('{0}/heights.json', runner.temp) || '' }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

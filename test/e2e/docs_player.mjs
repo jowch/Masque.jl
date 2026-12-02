@@ -331,6 +331,55 @@ try {
   if (errors.length) throw new Error(`console errors: ${errors.join(" | ")}`);
   console.log("E2E OK [docs player] — mount callable, every listed host.value keyed, overlay clicks swapped the readout");
 
+  // Home's "Try it" player is frozen (test/e2e/freeze_players.mjs): the cells Pluto drew at
+  // build time, with no Pluto editor to load. Clicks swap the last cell to what Pluto drew.
+  {
+    const editorJs = [];
+    // Other players on the page are Pluto exports: count only this iframe's requests.
+    const onReq = (req) => {
+      let from = "";
+      try { from = req.frame().url(); } catch { /* a service worker's request */ }
+      if (/home_try\.html/.test(from) && /frontend-dist\/.*\.js(\?|$)/.test(req.url())) editorJs.push(req.url());
+    };
+    page.on("request", onReq);
+    await page.goto(`http://127.0.0.1:${server.address().port}${base}`, { waitUntil: "domcontentloaded" });
+    const el = page.locator("#masque-home-try");
+    await el.waitFor({ state: "attached", timeout: 20000 });
+    await el.evaluate((f) => {
+      f.loading = "eager";
+      f.scrollIntoView({ block: "start", inline: "nearest" });
+      const s = f.getAttribute("src");
+      if (s) f.src = s;
+    });
+    const tf = await waitMounted(el, 40000);
+    const frozen = await tf.evaluate(() => document.documentElement.outerHTML.includes("<!-- masque-frozen -->"));
+    if (!frozen) throw new Error("home Try it is not frozen: the docs build ran no freeze_players.mjs");
+    const last = () => tf.evaluate(() => {
+      const cells = document.querySelectorAll("pluto-cell");
+      return (cells[cells.length - 1].querySelector("pluto-output")?.innerText || "").replace(/"/g, "").trim();
+    });
+    const waitLast = async (want) => {
+      const deadline = Date.now() + 5000;
+      let got = "";
+      while (Date.now() < deadline) {
+        got = await last();
+        if (got === want) return;
+        await sleep(100);
+      }
+      throw new Error(`home Try it: last cell ${JSON.stringify(got)}, wanted ${JSON.stringify(want)}`);
+    };
+    await waitLast("Click a fruit");
+    const fruit = [["apple", 52], ["banana", 89], ["cherry", 50], ["grape", 69], ["lemon", 29], ["mango", 60]];
+    for (let i = 0; i < fruit.length; i++) {
+      const got = await clickPoint(tf, i);
+      if (!got || got.index !== i) throw new Error(`home Try it: click on ${fruit[i][0]} emitted ${JSON.stringify(got)}`);
+      await waitLast(`The ${fruit[i][0]} has ${fruit[i][1]} kcal per 100 g`);
+    }
+    if (editorJs.length) throw new Error(`home Try it loaded Pluto's editor: ${editorJs.slice(0, 3).join(", ")}`);
+    page.off("request", onReq);
+    console.log("E2E OK [docs player] — home Try it is frozen: no Pluto editor, every fruit's click swapped the last cell");
+  }
+
   // Brush players record every box a reader can draw (`brush_states` in
   // docs/player_pipeline.jl), so any release must key a snapshot exactly: the player logs
   // "no snapshot for" on a miss and leaves the page alone. Image: set the bond to several
