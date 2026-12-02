@@ -26,7 +26,7 @@ The `@bind` field holds the selected rows. With `key = :cell_id`, a row is the `
 the marks' payloads, which every member must have; without `key`, a row is a mark's position,
 and every member must be one plot with the same number of marks. `select = :one` (the
 default) holds one row or `nothing`; `select = :many` holds a `Vector` of rows in the order
-they were picked, and a box (drag, or Alt-drag) or a legend entry picks many at once.
+they were picked, and a box (drag, or Cmd/Ctrl+drag) or a legend entry picks many at once.
 
 The key says what a pick is: marks that share a key are picked together, so cells keyed by
 their cluster pick whole clusters. A key only some members have is marked where it is, and

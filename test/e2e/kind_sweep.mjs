@@ -2694,12 +2694,12 @@ try {
       continue;
     }
 
-    // Marquee and legend picks under `select = :many` (#335, #358). Left axis (no view): a
-    // drag adds the marks inside, with or without Ctrl, and one starting on a picked mark takes
-    // out what it covers; a legend click picks every mark of `a`. Right axis (pan view):
-    // Alt-drag picks, a plain drag pans and picks nothing. Mid-drag the box is the ROI outline
-    // recipe (1px chrome, no fill); on release it is gone. Each step checks host.value, the
-    // printed `@bind` value, and how many picks are drawn.
+    // Marquee and legend picks under `select = :many` (#335, #358, #682). Left axis (no view):
+    // a drag adds the marks inside, with or without Ctrl, and one starting on a picked mark
+    // takes out what it covers; a legend click picks every mark of `a`. Right axis (pan
+    // view): Alt-drag and Ctrl-drag pick, a plain drag pans and picks nothing. Mid-drag the
+    // box is the ROI outline recipe (1px chrome, no fill); on release it is gone. Each step
+    // checks host.value, the printed `@bind` value, and how many picks are drawn.
     if (spec.mode === "marquee") {
       const la = layers.find((l) => l.id === "a"), lb = layers.find((l) => l.id === "b");
       const leg = layers.find((l) => l.links?.some((ls) => ls.includes("a")));
@@ -2768,11 +2768,13 @@ try {
       await step("legend-click-again-takes-out", () => dispatchAt(key, e.x, e.y, "click"), { a: [], b: [] }, null);
       await step("legend-click-picks-again", () => dispatchAt(key, e.x, e.y, "click"), { a: [0, 1, 2], b: [] }, null);
       await step("alt-drag-on-view", () => drag({ x: pb[0].x - pad, y: pb[1].y - pad }, { x: pb[1].x + pad, y: pb[0].y + pad }, { altKey: true }, true), { a: [0, 1, 2], b: [0, 1] }, null);
+      // Cmd/Ctrl+drag draws the box over a view too (#682).
+      await step("ctrl-drag-on-view", () => drag({ x: pb[2].x - pad, y: pb[2].y - pad }, { x: pb[2].x + pad, y: pb[2].y + pad }, { ctrlKey: true }, true), { a: [0, 1, 2], b: [0, 1, 2] }, null);
       const before = await textOf(`#bond_${key}`);
       await drag({ x: pb[2].x + 10, y: pb[1].y }, { x: pb[2].x - 60, y: pb[1].y + 40 }, {}, false);
       await new Promise((r) => setTimeout(r, 1500));
       h = await held();
-      if (JSON.stringify(h) !== JSON.stringify({ a: [0, 1, 2], b: [0, 1] }) || (await textOf(`#bond_${key}`)) !== before) throw new Error(`${key}: a plain drag on the view changed the picks: ${JSON.stringify(h)}`);
+      if (JSON.stringify(h) !== JSON.stringify({ a: [0, 1, 2], b: [0, 1, 2] }) || (await textOf(`#bond_${key}`)) !== before) throw new Error(`${key}: a plain drag on the view changed the picks: ${JSON.stringify(h)}`);
       passed.push(`${key}/plain-drag-pans`);
       console.error(`OK  ${key} — ${before.slice(0, 160)}`);
       continue;

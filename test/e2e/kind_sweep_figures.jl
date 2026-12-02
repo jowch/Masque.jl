@@ -877,8 +877,8 @@ kind_sweep_meta() = [
     Dict(
         # Marquee and legend picks under `select = :many` (#335). Left axis: no view, so a
         # plain drag draws the box and adds, and one starting on a picked mark takes out.
-        # Its legend entry picks every mark of `a`. Right axis: a pan view, so Alt-drag draws
-        # the box and a plain drag pans. The driver's "marquee" block drives it.
+        # Its legend entry picks every mark of `a`. Right axis: a pan view, so Ctrl-drag or
+        # Alt-drag draws the box and a plain drag pans. The driver's "marquee" block drives it.
         "key" => "marquee", "layerId" => "a", "layerKind" => "circles",
         "selected" => nothing, "circle" => true, "selectedIndex" => 0, "clickIndex" => 0,
         "tip" => "", "hoverIndex" => 0, "hoverTip" => "", "mode" => "marquee", "field" => "*",
