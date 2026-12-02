@@ -23,7 +23,7 @@ import './docstrings.css' // You could setup your own, or else a default will be
 import './overrides.css' // You could setup your own, or else a default will be copied.
 import './masque-embed.css'
 import { setupMasqueEmbeds } from './masque-embed'
-import { setupLazyLoops } from './masque-loops'
+import { setupLazyLoops, startLoop } from './masque-loops'
 // The Home hero's loop, the README's: hover Tokyo, click three cities, box-select Europe, undo.
 // An MP4 of the README's WebP (docs/dev/readme-demo/hero_mp4.py), a fifth of its size, since it
 // loads alongside the "Try it" notebook.
@@ -67,20 +67,14 @@ export const Theme: ThemeConfig = {
         poster: heroPoster,
         width: 1448,
         height: 834,
-        autoplay: true,
         muted: true,
         loop: true,
         playsinline: true,
         disablepictureinpicture: true,
         disableremoteplayback: true,
-        // After a client-side navigation back to Home, Vue sets only the `muted` property, and a
-        // browser autoplays only a muted video: mute and start it once it is mounted. If play()
-        // is refused (iOS Low Power Mode), the poster stays.
+        // No `autoplay`: startLoop plays it once mounted, unless the reader asks for reduced motion.
         onVnodeMounted: (vnode: { el: HTMLVideoElement | null }) => {
-          const v = vnode.el
-          if (!v) return
-          v.muted = true
-          if (v.paused) v.play().catch(() => {})
+          if (vnode.el) startLoop(vnode.el)
         },
         'aria-label': 'A map of world cities in Pluto: hovering over Tokyo shows its population, clicking Lagos, São Paulo and Tokyo selects them while the other cities fade, dragging a box over Europe adds its seven cities, and Ctrl-Z takes the box back; the cell below lists the selected cities each time',
       }),

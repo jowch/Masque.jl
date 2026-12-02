@@ -55,8 +55,11 @@ does above. [Getting started](@ref) walks through it.
 ## [Tooltips](@id home-tooltips)
 
 ```@raw html
-<img class="masque-loop" src="./assets/home/hover.webp" width="1168" height="768" loading="lazy"
-     alt="Hovering over a star shows its name, spectral type, and distance">
+<picture>
+  <source srcset="./assets/home/hover-still.webp" media="(prefers-reduced-motion: reduce)">
+  <img class="masque-loop" src="./assets/home/hover.webp" width="1168" height="768" loading="lazy"
+       alt="Hovering over a star shows its name, spectral type, and distance">
+</picture>
 ```
 
 Hover over a point, bar, heatmap cell, or polygon to see its data in a
