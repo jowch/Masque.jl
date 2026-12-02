@@ -1153,6 +1153,15 @@
 @container (min-width: 590px) { #masque-roi-table-rows { height: calc(423px + (100cqw - 590px) * -0.5625); } }
 @container (min-width: 622px) { #masque-roi-table-rows { height: calc(405px + (100cqw - 622px) * -0.5625); } }
 @container (min-width: 686px) { #masque-roi-table-rows { height: 369px; } }
+#masque-selection-outlines { height: 1295px; }
+@container (min-width: 310px) { #masque-selection-outlines { height: calc(1295px + (100cqw - 310px) * -1.8667); } }
+@container (min-width: 340px) { #masque-selection-outlines { height: calc(1239px + (100cqw - 340px) * -2.3750); } }
+@container (min-width: 380px) { #masque-selection-outlines { height: calc(1144px + (100cqw - 380px) * -0.5778); } }
+@container (min-width: 470px) { #masque-selection-outlines { height: calc(1092px + (100cqw - 470px) * 0.6000); } }
+@container (min-width: 550px) { #masque-selection-outlines { height: calc(1140px + (100cqw - 550px) * 0.4500); } }
+@container (min-width: 590px) { #masque-selection-outlines { height: calc(1158px + (100cqw - 590px) * -1.0938); } }
+@container (min-width: 622px) { #masque-selection-outlines { height: calc(1123px + (100cqw - 622px) * 0.0000); } }
+@container (min-width: 686px) { #masque-selection-outlines { height: 1123px; } }
 #masque-selection-start { height: 945px; }
 @container (min-width: 310px) { #masque-selection-start { height: calc(945px + (100cqw - 310px) * -1.9000); } }
 @container (min-width: 340px) { #masque-selection-start { height: calc(888px + (100cqw - 340px) * -1.6000); } }
