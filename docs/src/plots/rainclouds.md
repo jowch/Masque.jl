@@ -25,10 +25,14 @@ of plot it is:
 | violins | `sel.violin` | one violin per category | `index`, `x` (the category's place on the axis, `1` for the first) | left to right |
 | boxes | `sel.boxplot.box` | one box per category | `index`, `x`, `q1`, `median`, `q3` | left to right |
 | whiskers | `sel.boxplot.whiskers` | one whisker, lower then upper | `index`, `x`, `low`, `high` | left to right |
+| outliers | `sel.boxplot.outliers` | one outlier, with `show_boxplot_outliers = true` | `index`, `x`, `y`, `row` | box by box |
 
 A raindrop's `index` is its position in your data, so
 `scores[sel.scatter.index]` is its value. Its `x` is where it is drawn,
-a little to the side of its category, with some random spread. With strings as categories, each category takes its place
+a little to the side of its category, with some random spread. An
+outlier's `row` is its position in your data in the same way. A whisker
+shows its tooltip, and takes a click only when you pass the plot as
+`bind`, as a line does. With strings as categories, each category takes its place
 where it first appears in your data, so here `"North"` is on the left.
 
 When the figure has a `scatter!` of its own, the raindrops take the

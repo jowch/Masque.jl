@@ -2001,12 +2001,23 @@ end
         # tooltip names its ends rather than the vertex nearest the pointer.
         wl = only(filter(l -> l["id"] == "boxplot.whiskers", masque(fig).manifest["layers"]))
         @test wl["kind"] == "lines" && !haskey(wl, "points")
-        # The default `whiskerwidth = 0` draws no cap: each whisker is a single segment.
+        # The default `whiskerwidth = 0` draws no cap: each whisker is a single segment, drawn
+        # from its end to the box edge.
         @test all(length(pth) == 2 for pth in wh.paths)
+        @test [pth[1][2] for pth in wh.paths] == [1.0f0, 9.0f0, 11.0f0, 19.0f0]
         # Outliers: category, value, and where each is in the data, box by box.
         @test [(pl.index, pl.x, pl.y) for pl in out.payloads] == [(1, 1.0, 30.0), (2, 2.0, -20.0), (3, 2.0, 40.0)]
         @test [pl.row for pl in out.payloads] == [10, 11, 21]
         @test vals[[pl.row for pl in out.payloads]] == [30.0, -20.0, 40.0]
+
+        # Values come out as you passed them, not as the Float32 Makie draws: a whisker's end is
+        # your value, its box edge the box's own quartile, and an outlier's value your value.
+        f1 = Figure(); a1 = Axis(f1[1, 1])
+        b1 = boxplot!(a1, fill(1, 11), [0.1; 0.2:0.1:1.0; 9.7]); Makie.update_state_before_display!(f1)
+        bx1, wh1, out1 = Masque._construct_unplaced(a1, b1, :boxplot)
+        @test wh1.payloads[1].low === 0.1 && wh1.payloads[2].high === 1.0
+        @test wh1.payloads[1].high === bx1.payloads[1].q1 && wh1.payloads[2].low === bx1.payloads[1].q3
+        @test out1.payloads[1].y === 9.7 && out1.payloads[1].row == 11
 
         # Caps join their whisker across a NaN gap; a horizontal box swaps the fields.
         fh = Figure(); ah = Axis(fh[1, 1])
@@ -2037,6 +2048,40 @@ end
         rows = ["trip $r" for r in (10, 11, 21)]
         o = Masque._construct_unplaced(ax, bp, :b; payloads = (outliers = [(; trip = r) for r in rows],))[3]
         @test [pl.trip for pl in o.payloads] == rows && o.payloads[1].row == 10
+        # A plain template reaches every part. One that uses a box's own field fails with an
+        # error that names the part lacking it and how to give the template to the boxes alone.
+        err = try
+            masque(fig, interactables(bp; tooltip = masque"median $(median)"))
+        catch e
+            e
+        end
+        @test err isa ArgumentError && occursin("`whiskers` part has no field `median`", err.msg) &&
+            occursin("tooltip = (box = masque", err.msg)
+        @test masque(fig, interactables(bp; tooltip = (box = masque"median $(median)",))).manifest isa AbstractDict
+        @test masque(fig, interactables(bp; tooltip = masque"at $(x)")).manifest isa AbstractDict
+        # The parts' indices in `selected` are keyed by part, as the error says.
+        err = try
+            masque(fig; selected = (boxplot = [1],))
+        catch e
+            e
+        end
+        @test err isa ArgumentError && occursin("`boxplot = (box = …,)`", err.msg)
+        @test masque(fig; selected = (boxplot = (box = [1], outliers = [2]),)).manifest isa AbstractDict
+        # With the plot as `bind`, the value has a field per part, the whiskers included.
+        wb = masque(fig; bind = bp)
+        @test wb.manifest["fields"] == ["boxplot.box", "boxplot.whiskers", "boxplot.outliers"]
+        @test Masque.APD.Bonds.initial_value(wb) === (box = nothing, whiskers = nothing, outliers = nothing)
+        v = Masque.APD.Bonds.transform_value(wb, Dict("boxplot.outliers" => Dict{String, Any}("layer" => "boxplot.outliers", "index" => 2)))
+        @test v.box === nothing && v.outliers.index == 3 && v.outliers.row == 21 && v.outliers.y == 40.0
+        # Reading a box's field off the parts, as 0.5 did, says where it went (Julia 1.12+).
+        if isdefined(Base, :FieldError)
+            msg = try
+                getproperty(Masque.APD.Bonds.initial_value(masque(fig)).boxplot, :median)
+            catch e
+                sprint(showerror, e)
+            end
+            @test occursin("sel.boxplot.box.median", msg)
+        end
         # `tol` reaches the whiskers and `radius` the outliers, nothing else.
         _, w2, o2 = Masque._construct_unplaced(ax, bp, :b; tol = 11, radius = 7)
         @test w2.tol == 11 && o2.radius == 7

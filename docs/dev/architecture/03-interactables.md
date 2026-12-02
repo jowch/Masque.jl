@@ -226,7 +226,8 @@ recipe's children.
 **Unknown recipes: the child walk.** A plot type with no branch of its own is not skipped
 outright. `interactables(fig)` walks its `plots` children and installs each child it knows,
 stopping at the first known one so a mark becomes one layer (`rainclouds!` yields `:violin`,
-`:scatter`, `:boxplot`, not also the violin's `:poly`). So `arc!` and `contour!` become `:lines`,
+`:scatter`, and the box plot's own parts `boxplot.box`, `boxplot.whiskers`, `boxplot.outliers`,
+not also the violin's `:poly`). So `arc!` and `contour!` become `:lines`,
 `ablines!` becomes `:segments`, and `pie!` becomes `:poly`, under the child's layer id. Invisible
 children (`triplot!`'s ghost edges) are not layers, an empty construct (`qqplot!` with
 `qqline = :none`) takes no id, and `_walk_refuses` turns down two kinds of child: a `Scatter`

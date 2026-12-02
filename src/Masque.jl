@@ -67,6 +67,22 @@ function __init__()
     loader = readlines(joinpath(dir, "assets", "masque-loader.js"))
     _LOADER_JS[] = join((strip(l) for l in loader if !startswith(lstrip(l), "//")), "\n")
     _OVERLAY_CDN[] = _overlay_cdn(dir, pkgversion(@__MODULE__), _OVERLAY_JS[])
+    isdefined(Base, :FieldError) && Base.Experimental.register_error_hint(_boxplot_field_hint, Base.FieldError)
+    return nothing
+end
+
+# A box plot's `@bind` value has parts since 0.6 (#686): `sel.boxplot.median` is now
+# `sel.boxplot.box.median`. Reading a box's field off the parts gives a `FieldError` (Julia
+# 1.12+), and this says where the field went.
+function _boxplot_field_hint(io, e)
+    T = e.type
+    T isa DataType && T <: NamedTuple || return nothing
+    names = fieldnames(T)
+    (:box in names && :outliers in names && issubset(names, (:box, :whiskers, :outliers))) || return nothing
+    print(
+        io, "\nA box plot's value has a field per part since Masque 0.6: the box's `$(e.field)` is ",
+        "under `box`, as in `sel.boxplot.box.$(e.field)`, and an outlier's under `outliers`.",
+    )
     return nothing
 end
 

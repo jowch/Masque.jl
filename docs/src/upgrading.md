@@ -11,15 +11,23 @@ has every change.
 In Masque 0.6, a [`boxplot!`](plots/boxplot.md) responds on its
 whiskers and outliers as well as its boxes, so it has three parts, each
 under the plot's id in the `@bind` value, as a `stem!` has two. Read a
-box click one level deeper, and name the part a list of payloads is for:
+box click one level deeper, and name the part a list of payloads or a
+tooltip template is for:
 
 | 0.5 | 0.6 |
 |---|---|
-| `sel.boxplot` | `sel.boxplot.box`, and `sel.boxplot.outliers` beside it |
+| `sel.boxplot.median` | `sel.boxplot.box.median`, and `sel.boxplot.outliers` beside it |
+| `sel.boxplot === nothing`: no box picked | `sel.boxplot.box === nothing` (`sel.boxplot` itself is never `nothing` now) |
 | `masque(fig; bind = b)`: `pick` is the box's event | `pick.box`, `pick.whiskers`, `pick.outliers` |
 | `interactables(b; payloads = rows)` | `interactables(b; payloads = (box = rows,))` |
+| `interactables(b; tooltip = masque"…$(median)…")` | `interactables(b; tooltip = (box = masque"…$(median)…",))`: a plain template now reaches the whiskers and outliers too, which have no `median` |
 | a raincloud's box: `sel.boxplot`, `payloads = (boxplot = rows,)` | `sel.boxplot.box`, `payloads = (boxplot = (box = rows,),)` |
 | a [`PointInteractable`](@ref) at the outliers' positions | not needed: hovering an outlier shows its value and its `row` |
+
+On Julia 1.12 and later, the old reads fail with an error that says
+where the field went. The exception is
+`sel.boxplot === nothing`, which is now always `false`; check
+`sel.boxplot.box` instead.
 
 ## From 0.4 to 0.5
 

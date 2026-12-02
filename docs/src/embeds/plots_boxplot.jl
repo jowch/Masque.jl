@@ -18,7 +18,7 @@ end
 
 
 # ╔═╡ b10f0002-0001-4000-8000-000000000001
-using Masque, CairoMakie, Random, Statistics
+using Masque, CairoMakie, Random
 
 # ╔═╡ b10f0002-0001-4000-8000-000000000002
 begin

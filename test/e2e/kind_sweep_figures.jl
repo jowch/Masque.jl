@@ -379,11 +379,11 @@ kind_sweep_meta() = [
     ),
     Dict(
         # A box plot's whiskers (#686): one `:lines` element per whisker, its cap included,
-        # lower first. Whisker 4 is group 2's upper one, 17.5 to 19. A default line, so it
+        # lower first. Whisker 4 is group 2's upper one, 17.5 to 20. A default line, so it
         # shows its tooltip and takes no click (#335).
         "key" => "boxplot_whiskers", "layerId" => "boxplot.whiskers", "layerKind" => "lines",
         "selected" => nothing, "circle" => false, "selectedIndex" => 0, "clickIndex" => 3,
-        "tip" => "high 3.25", "hoverIndex" => 3, "hoverTip" => "high 19", "mode" => "element",
+        "tip" => "high 2.5", "hoverIndex" => 3, "hoverTip" => "high 20", "mode" => "element",
         "hoverOnly" => true,
     ),
     Dict(
@@ -1636,10 +1636,13 @@ function build_kind_sweep()
         masque(fig; selected = (boxplot = (outliers = [1],),))
     end
 
+    # Long whiskers, no outliers: 0:10 and 10:20 give whiskers 0-2.5, 7.5-10, 10-12.5 and
+    # 17.5-20, each a quarter of its box plot's height, so a hover well clear of the box lands
+    # on the whisker.
     boxplot_whiskers = let
         fig = Figure(size = (480, 260))
         ax = Axis(fig[1, 1]; title = "boxplot, whiskers")
-        boxplot!(ax, [fill(1, 10); fill(2, 11)], Float64[1:9; 30; -20; 11:19; 40]; color = (:steelblue, 0.6), whiskerlinewidth = 2, whiskerwidth = 0.5)
+        boxplot!(ax, [fill(1, 11); fill(2, 11)], Float64[0:10; 10:20]; color = (:steelblue, 0.6), whiskerlinewidth = 2, whiskerwidth = 0.5)
         masque(fig)
     end
 

@@ -962,18 +962,44 @@ function _boxplot_parts(ax, p, base; kw...)
     _check_one_template(p, kb; part = :box)
     _check_one_template(p, kw_; part = :whiskers)
     _check_one_template(p, ko; part = :outliers)
-    return AbstractInteractable[
+    parts = AbstractInteractable[
         _boxplot_interactable(ax, p; kb..., id = _part_id(base, :box)),
         _boxplot_whiskers(ax, p; kw_..., id = _part_id(base, :whiskers)),
         _boxplot_outliers(ax, p; ko..., id = _part_id(base, :outliers)),
     ]
+    _check_shared_template(p, get(kw, :tooltip, nothing), parts, (:box, :whiskers, :outliers))
+    return parts
+end
+# A plain template reaches every part, and the parts have different fields: one written for the
+# boxes (`median`) would fail on the whiskers when the widget is built, with an error that names
+# neither. Before 0.6 such a template was the box's alone, so say which part lacks the field and
+# how to give the template to the boxes only.
+function _check_shared_template(p, tip, parts, names)
+    tip isa Markup || return nothing
+    for (part, name) in zip(parts, names)
+        ks = _payload_keys(part.payloads)
+        isempty(ks) && continue
+        missing_fields = [f for f in tip.fields if !(f in ks)]
+        isempty(missing_fields) && continue
+        fs = join(("`$f`" for f in missing_fields), ", ")
+        throw(
+            ArgumentError(
+                "interactables($(Makie.plotkey(p))): a plain `tooltip` template applies to every part " *
+                    "of the plot, and its `$name` part has no field $fs (its fields: " *
+                    join(sort(string.(collect(ks))), ", ") * "). To give one part a template, key it " *
+                    "by the part's name: `tooltip = ($(first(names)) = masque\"…\",)`.",
+            ),
+        )
+    end
+    return nothing
 end
 
 # Makie draws each box's whiskers as one `linesegments!` of eight points per box: the lower
 # whisker from the box edge to its end, then its cap, then the upper whisker and its cap (the
 # caps have no length at the default `whiskerwidth = 0`). Each whisker is one element, its cap
-# included, lower first; its payload is the stretch it covers, `low` to `high`, from its end
-# to the box edge.
+# included, lower first; its payload is the stretch it covers, `low` to `high`: from its end up
+# to the box's `q1` for the lower one, from the box's `q3` up to its end for the upper one. The
+# box edge is the box's own Float64 quartile, and the end the data value Makie drew it at.
 function _boxplot_whiskers(ax, p; id = :whiskers, payloads = nothing, tol = nothing, tooltip = nothing, label = _plot_label(p))
     segs = _childof(p, Makie.LineSegments)
     pts = _conv(segs)[1]
@@ -983,13 +1009,17 @@ function _boxplot_whiskers(ax, p; id = :whiskers, payloads = nothing, tol = noth
     horiz = p.orientation[] === :horizontal
     d, v = horiz ? (2, 1) : (1, 2)
     cat = _boxplot_category(p)
+    _, _, q1s, q3s = _conv(_boxplot_stats_node(p))
+    data = _boxplot_values(p)
     gap = Point2f(NaN, NaN)
     paths = Vector{Point2f}[]
     defaults = Any[]
     for k in 1:nbox, side in 0:1
+        # `a` on the box edge, `b` at the whisker's end; the path starts at the end.
         a, b, c1, c2 = (Point2f(pts[8 * (k - 1) + 4 * side + j]) for j in 1:4)
-        push!(paths, c1 == c2 ? [a, b] : [a, b, gap, c1, c2])
-        lo, hi = minmax(Float64(a[v]), Float64(b[v]))
+        push!(paths, c1 == c2 ? [b, a] : [b, a, gap, c1, c2])
+        tip = _data_value(data, b[v])
+        lo, hi = side == 0 ? (tip, Float64(q1s[k])) : (Float64(q3s[k]), tip)
         push!(defaults, (; _boxplot_cat_field(p, cat(a[d]))..., low = lo, high = hi))
     end
     dims = _along(_value_dim(!horiz), :low, :high)
@@ -1009,16 +1039,37 @@ function _boxplot_outliers(ax, p; id = :outliers, payloads = nothing, kw...)
     rows = _boxplot_outlier_rows(p, length(pts))
     horiz = p.orientation[] === :horizontal
     cat = _boxplot_category(p)
+    data = _boxplot_values(p)
     defaults = Any[
         let pt = pts[k], r = rows === nothing ? (;) : (; row = rows[k])
-            horiz ? (; index = k, x = Float64(pt[1]), y = cat(pt[2]), r...) :
-                (; index = k, x = cat(pt[1]), y = Float64(pt[2]), r...)
+            # The value as you passed it: Makie draws the point at a Float32.
+            val = rows !== nothing && data !== nothing && checkbounds(Bool, data, rows[k]) ? Float64(data[rows[k]]) :
+                _short64(Float32(pt[horiz ? 1 : 2]))
+            horiz ? (; index = k, x = val, y = cat(pt[2]), r...) :
+                (; index = k, x = cat(pt[1]), y = val, r...)
         end
             for k in eachindex(pts)
     ]
     pl = _merge_payloads(_unconvert_payloads(ax, defaults), payloads, "PointInteractable")
     i = _scatter_interactable(ax, sc; id, kw...)
     return _set_payloads(i, pl)
+end
+# The values the box plot summarizes, as plotted (`nothing` if they aren't plain numbers).
+function _boxplot_values(p)
+    vs = try
+        _conv(p)[2]
+    catch e
+        e isa InterruptException && rethrow()
+        return nothing
+    end
+    return vs isa AbstractVector{<:Real} ? vs : nothing
+end
+# The data value Makie drew at the Float32 `v` (a whisker's end is one of your values), or the
+# shortest decimal that reads back as `v`.
+function _data_value(data, v)
+    data === nothing && return _short64(Float32(v))
+    j = findfirst(x -> isfinite(x) && Float32(x) == Float32(v), data)
+    return j === nothing ? _short64(Float32(v)) : Float64(data[j])
 end
 # Makie keeps each outlier's position in the data as `outlier_indices`.
 function _boxplot_outlier_rows(p, n)

@@ -1023,6 +1023,42 @@ try {
     await sendAt(1, 1, "pointermove");
   }
 
+  // A box plot's whisker (#686): an open line, so its hover is the cased line halo alone, no
+  // fill; and its outlier, a point, takes the outset ring. Each tooltip names what it is.
+  {
+    const key = "boxplot_whiskers";
+    const wl = (await layersOf(key)).find((l) => l.id === "boxplot.whiskers");
+    if (!wl || wl.kind !== "lines") throw new Error(`${key}: no whiskers lines layer`);
+    const w = wl.geometry[3]; // the second box's upper whisker, from its end at 20 down to the box
+    const [wx, wy] = [w[0] + (w[2] - w[0]) / 3, w[1] + (w[3] - w[1]) / 3];
+    let t = null;
+    for (let a = 0; a < 8; a++) {
+      t = await hoverAt(key, wx, wy);
+      if (t.show && t.hi.edge && /high\s*20/.test(t.text)) break;
+      await new Promise((r) => setTimeout(r, 200));
+    }
+    if (!t?.show || !/high\s*20/.test(t.text)) throw new Error(`${key}: whisker tooltip ${JSON.stringify(t?.text)}`);
+    assertHoverRecipe(t.hi, key, false, false);
+    if (t.hi.edge.tag !== "path" || t.hi.edge.halo?.align !== "line") throw new Error(`${key}: whisker hover ${JSON.stringify(t.hi.edge)}, want a line halo on its path`);
+    passed.push(`${key}/hover-line-halo`);
+    await hoverAt(key, 1, 1);
+
+    const okey = "boxplot_outliers";
+    const ol = (await layersOf(okey)).find((l) => l.id === "boxplot.outliers");
+    const g = ol.geometry; // outlier 3, row 21
+    let u = null;
+    for (let a = 0; a < 8; a++) {
+      u = await hoverAt(okey, g[6], g[7]);
+      if (u.show && u.hi.edge && /row\s*21/.test(u.text)) break;
+      await new Promise((r) => setTimeout(r, 200));
+    }
+    if (!u?.show || !/row\s*21/.test(u.text)) throw new Error(`${okey}: outlier tooltip ${JSON.stringify(u?.text)}`);
+    assertHoverRecipe(u.hi, okey, true, false);
+    assertCircleR(u.hi.edge.r, g[8], `${okey}/hover-edge`);
+    passed.push(`${okey}/hover-ring`);
+    await hoverAt(okey, 1, 1);
+  }
+
   // Axis3 kinds (#301): the baked selection and a hover on another mark sit on the projected
   // mark. `overlap3d` hovers the front marker of a pair: the highlight must take the marker's
   // circle, not the sphere's behind it.

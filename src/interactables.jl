@@ -1051,7 +1051,8 @@ function _lines3d_layers(i::SegmentInteractable, ctx, raw, box, aid)
 end
 
 # Each line's data samples, as plotted. A line built without samples reads them off its path.
-# `nothing` for a line whose vertices aren't data points (a box plot's whisker, `_without_samples`):
+# `nothing` for a line whose vertices aren't data points (a box plot's whisker, built with
+# `_with_samples(i, nothing, nothing)`):
 # it reads out as a whole, its payload alone.
 _sample_paths(i::SegmentInteractable, raw = nothing) = i.samples !== nothing ? i.samples[2] :
     raw !== nothing ? raw : i.paths !== nothing ? i.paths :
