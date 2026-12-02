@@ -2062,10 +2062,20 @@ try {
     // back. A finger has no Escape or Cmd/Ctrl+Z: this is its way to start over.
     {
       const k = "many";
-      const { marks } = await marksOf(k);
-      await new Promise((r) => setTimeout(r, 300));
-      await tapAt(marks[0].x, marks[0].y);
-      await tapAt(marks[2].x, marks[2].y);
+      // A busy WebGL page applies the scroll a few frames late: read the marks until they hold
+      // still, and wait for each tap's pick before the next, or a tap lands where a mark was.
+      let marks = (await marksOf(k)).marks;
+      for (let i = 0; i < 20; i++) {
+        await new Promise((r) => setTimeout(r, 150));
+        const again = (await marksOf(k)).marks;
+        const still = again.every((m, j) => Math.abs(m.x - marks[j].x) < 0.5 && Math.abs(m.y - marks[j].y) < 0.5);
+        marks = again;
+        if (still) break;
+      }
+      for (const [n, j] of [[1, 0], [2, 2]]) {
+        await tapAt(marks[j].x, marks[j].y);
+        if (!(await untilClr(async () => (await clrOf(k)).picks === n))) throw new Error(`touch/clear-button-tap-picks: tap ${n} on (${marks[j].x}, ${marks[j].y}) picked nothing (${JSON.stringify(await clrOf(k))})`);
+      }
       const c = await untilClr(async () => { const v = await clrOf(k); return v.show && v.full && v.picks === 2 ? v : null; });
       if (!c) throw new Error(`touch/clear-button-shows: ${JSON.stringify(await clrOf(k))}`);
       if (!c.coarse) throw new Error("touch/clear-button-size: touch emulation did not make the pointer coarse, so the 44 px size went unchecked");
