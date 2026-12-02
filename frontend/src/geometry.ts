@@ -482,6 +482,17 @@ export function hitLayer(layer: HitLayer, px: number, py: number, t?: AxisTransf
                 const d = dx * dx + dy * dy
                 if (d <= nd && (near < 0 || d < nd)) { near = k; nd = d }
             }
+            // A bar's value label answers as its bar (#698), ahead of a neighbour's outline reach.
+            const lb = layer.labels
+            if (lb) {
+                for (let m = 0; m < n; m++) {
+                    const k = order ? order[m] : n - 1 - m
+                    const lx = lb[4 * k], ly = lb[4 * k + 1], lw = lb[4 * k + 2], lh = lb[4 * k + 3]
+                    if (Math.abs(px - lx) <= lw / 2 && Math.abs(py - ly) <= lh / 2) {
+                        return { index: k, geom_: ["rect", a[4 * k], a[4 * k + 1], a[4 * k + 2], a[4 * k + 3]] }
+                    }
+                }
+            }
             if (near >= 0) return { index: near, geom_: ["rect", a[4 * near], a[4 * near + 1], a[4 * near + 2], a[4 * near + 3]] }
             return null
         }

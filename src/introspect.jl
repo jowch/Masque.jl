@@ -543,7 +543,26 @@ function RectInteractable(ax, p::Makie.BarPlot; id = :bars, payloads = nothing, 
     rs = _bar_rects(p)
     defaults = _unconvert_payloads(ax, _bar_payloads(p, rs, p.direction[]))
     pl = _merge_payloads(defaults, payloads, "RectInteractable"; dims = _along(_value_dim(p.direction[] === :y), :low, :high, :value))
-    return RectInteractable(ax, rs; id, payloads = pl, tooltip, label)
+    return _with_bar_labels(RectInteractable(ax, rs; id, payloads = pl, tooltip, label), p)
+end
+
+# A bar plot's value labels (`bar_labels`) are drawn by a `Text` child, one label per bar in
+# bar order. A label belongs to its bar: hovering or clicking it answers as the bar (#698).
+# With no labels, or a count that doesn't match the bars, the rects stand alone.
+function _bar_label_text(bar)
+    for c in _child_plots(bar)
+        c isa Makie.Text || continue
+        hasproperty(c, :visible) && c.visible[] == false && continue
+        isempty(_text_strings(c)) || return c
+    end
+    return nothing
+end
+function _with_bar_labels(i::RectInteractable, bar)
+    t = _bar_label_text(bar)
+    (t === nothing || length(_text_strings(t)) != length(i.data)) && return i
+    return RectInteractable(
+        i.ax, i.data, i.id, i.payloads, i.tooltip, i.clamp_to_viewport, i.resolve, i.label, i.tol, i.select, t,
+    )
 end
 
 # One element per mesh Makie draws, which is also what a per-element `color` vector indexes
@@ -1217,7 +1236,7 @@ function RectInteractable(ax, p::Makie.Hist; id = :hist, payloads = nothing, too
     vert = bar.direction[] === :y
     dims = (; value = _value_dim(vert), _along(_value_dim(!vert), :low, :high)...)
     pl = _merge_payloads(_hist_payloads(rs, bar.direction[]), payloads, "RectInteractable"; dims)
-    return RectInteractable(ax, rs; id, payloads = pl, tooltip, label)
+    return _with_bar_labels(RectInteractable(ax, rs; id, payloads = pl, tooltip, label), bar)
 end
 # With `show_final = true` Makie draws the final-total bars first (one translucent bar behind
 # each step, at the step's own x and dodge slot), then the step bars, so the step bars are the
@@ -1239,7 +1258,7 @@ function RectInteractable(ax, p::Makie.Waterfall; id = :waterfall, payloads = no
     rs = _bar_rects(bar)
     # Waterfall has no `direction`: its bars always stand on y.
     pl = _merge_payloads(_unconvert_payloads(ax, _waterfall_payloads(p, rs, totals)), payloads, "RectInteractable"; dims = _along(:y, :low, :high, :value, :total))
-    return RectInteractable(ax, rs; id, payloads = pl, tooltip, label)
+    return _with_bar_labels(RectInteractable(ax, rs; id, payloads = pl, tooltip, label), bar)
 end
 
 function _span_payloads(p)
@@ -1409,7 +1428,7 @@ function _construct(ax, p, id; kw...)
 end
 _with_stroke(i::AbstractInteractable, sw) = i
 _with_stroke(i::RectInteractable, sw) = RectInteractable(
-    i.ax, i.data, i.id, i.payloads, i.tooltip, i.clamp_to_viewport, i.resolve, i.label, sw, i.select,
+    i.ax, i.data, i.id, i.payloads, i.tooltip, i.clamp_to_viewport, i.resolve, i.label, sw, i.select, i.labels,
 )
 _with_stroke(i::PolygonInteractable, sw) = PolygonInteractable(
     i.ax, i.rings, i.id, i.payloads, i.tooltip, i.label, i.holes, sw, i.select,
@@ -1594,7 +1613,7 @@ function _place(i::RectInteractable, f)
     _warn_rotated(i, f) && return nothing
     res = i.resolve === nothing ? nothing : (ax -> [_place_rect(f, r) for r in i.resolve(ax)])
     return RectInteractable(
-        i.ax, [_place_rect(f, r) for r in i.data], i.id, i.payloads, i.tooltip, i.clamp_to_viewport, res, i.label, i.tol, i.select,
+        i.ax, [_place_rect(f, r) for r in i.data], i.id, i.payloads, i.tooltip, i.clamp_to_viewport, res, i.label, i.tol, i.select, i.labels,
     )
 end
 function _place(i::GridInteractable, f)

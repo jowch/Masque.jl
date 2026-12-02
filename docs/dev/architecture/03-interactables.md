@@ -78,7 +78,7 @@ Geometry layout by `kind` (all coords image-px, top-left origin):
 | `:polyline` | `Float32[x,y, …]` (NaN = gap) | nearest segment, dist ≤ tol | segment i = (v[i],v[i+1]) |
 | `:lines` | `Vector{Real}[]` paths, one flat `[x,y,…]` per element (NaN = a gap inside that path) | nearest edge of any path, dist ≤ tol | path index — one element per plotted line |
 | `:segments` | `Float32[x0,y0,x1,y1, …]` | nearest of disjoint pairs | pair index |
-| `:rects` | `Float32[cx,cy,w,h, …]` | point-in-rect, top element first, else the nearest rect within `tol` of its edge | quad index |
+| `:rects` | `Float32[cx,cy,w,h, …]` | point-in-rect, top element first, then a bar's value label (`labels`), else the nearest rect within `tol` of its edge | quad index |
 | `:grid` | `(xedges, yedges, ncols, nrows)` plus `values[]` **or** `sample` (screen pixels; [§8](08-scaling.md)) | source bin, or the screen pixel then the cell at its center | `j*ncols+i` |
 | `:surface` | a projected vertex grid: `ni`, `nj`, source `i`/`j` per shipped row/column, `xy` (image px, row-major, NaN = not drawn), `order` (quads front to back), data `x`/`y`/`z`[/`value`] arrays; on a `PolarAxis` that masks past its limits, `clip` (the shown annulus `[cx,cy,rin,rout]` in image px, plus `[phi0,span]` on a sector) | quads in `order`, point-in-quad as two triangles; the first hit answers with its corner nearest the pointer that `clip` shows; a pointer outside `clip` misses | `b*ni+a`, the shipped point |
 | `:polygons` | one flat ring per element, or a list of rings when that element has holes (exterior, then each hole) | even-odd across that element's rings, last element first, else the nearest element within `tol` of a ring | element index |
@@ -88,6 +88,11 @@ Geometry layout by `kind` (all coords image-px, top-left origin):
 plot's drawn line width (the widest of a per-element vector) in image px, or Makie's default 1.5
 logical px for a layer built from bare vertices. The overlay's fade covers and keeps a line at
 that width, and a line's halo sits just outside it.
+
+`labels` is an optional `:rects` field, `Float32[cx,cy,w,h, …]` in image px with one box per
+element: the value labels `bar_labels` draws on a BarPlot, Hist or Waterfall (#698). A point in
+a label's box is a hit on that label's bar, with the bar's highlight; the label is not an
+element of its own, so the bond and payloads are those of the bars.
 
 `tol` (the hit-test slack above) is an optional per-layer manifest field, `"tol"` (image px),
 present only when `hit_tol(i) !== nothing`. `SegmentInteractable` sets it from its `tol`

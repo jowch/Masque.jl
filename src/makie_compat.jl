@@ -155,6 +155,15 @@ function _colorbar_bbox(cb)
 end
 
 # Wraps `Makie.string_boundingboxes`, unexported but docstring'd; the only way to get Text's boxes.
+# A text plot's strings, one per label. `text[]` holds them only when given as `text = …`; a
+# plot made from `(string, position)` pairs (`text!(ax, [("a", p), …])`, which `bar_labels`
+# draws) or from a positional string keeps `text[]` at its default `""` and the strings in the
+# internal `input_text` node.
+function _text_strings(p)
+    v = hasproperty(p, :input_text) ? p.input_text[] : p.text[]
+    return v isa AbstractVector ? v : [v]
+end
+
 function _string_bboxes(p)
     boxes = try
         Makie.string_boundingboxes(p)

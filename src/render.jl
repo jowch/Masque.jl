@@ -238,6 +238,13 @@ function _tip_value(x)
     return o isa String ? o : _tip_value(o)
 end
 
+_label_boxes(i, L, ctx) = nothing
+function _label_boxes(i::RectInteractable, L, ctx)
+    (i.labels === nothing || L.kind !== :rects) && return nothing
+    g = only(hitlayers(TextInteractable(i.ax, i.labels), ctx)).geometry
+    return length(g) == length(L.geometry) ? g : nothing
+end
+
 function _layer_dict(i, L::HitLayer, ctx::InteractionContext)
     hs = hoverstyle(i)
     style = Dict{String, Any}("width" => hs.width)
@@ -261,6 +268,10 @@ function _layer_dict(i, L::HitLayer, ctx::InteractionContext)
         t = hit_tol(i)
         t === nothing || (d["tol"] = round(Int, t * ctx.scaling))
     end
+    # A bar's value label answers as its bar (#698): its box, `(cx, cy, w, h)` in image px
+    # like the rects, one per element.
+    lb = _label_boxes(i, L, ctx)
+    lb === nothing || (d["labels"] = lb)
     if L.kind in (:circles, :segments, :polyline, :lines)
         # CSS px, as `masque`'s `touch`: the overlay scales a finger's reach to the screen.
         r = touch_radius(i)
