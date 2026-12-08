@@ -6563,7 +6563,7 @@ describe("marquee and legend picks under select = :many (#335)", () => {
         expect(val(host).pts).toEqual(items(0, 1))
     })
 
-    it("a marquee, with or without Ctrl, adds; one that starts on a picked mark takes out what it covers", () => {
+    it("a marquee, with or without Ctrl, adds; a plain one that starts on a picked mark takes out what it covers", () => {
         const { host, surface } = mounted(many())
         drag(surface, [50, 50], [150, 150])
         expect(val(host).pts).toEqual(items(0))
@@ -6572,9 +6572,104 @@ describe("marquee and legend picks under select = :many (#335)", () => {
         // Starts on point 1 (image 600,400), which is picked: subtracts points 1 and 2.
         drag(surface, [300, 200], [550, 350])
         expect(val(host).pts).toEqual(items(0))
-        drag(surface, [250, 150], [550, 350])
-        drag(surface, [300, 200], [550, 350], { ctrlKey: true })
+        // Ctrl always adds, even from the picked point 0 (#684).
+        drag(surface, [100, 100], [550, 350], { ctrlKey: true })
+        expect(val(host).pts).toEqual(items(0, 1, 2))
+    })
+
+    it("Alt-drag takes out what it covers on any plot, and shows the minus badge (#684)", () => {
+        const { host, shadow, surface } = mounted(many())
+        drag(surface, [50, 50], [550, 350])
+        expect(val(host).pts).toEqual(items(0, 1, 2))
+        ptr(surface, "pointerdown", 250, 150, { altKey: true })
+        ptr(surface, "pointermove", 550, 350, { altKey: true })
+        const badge = shadow.querySelector("g.masque-marquee-badge")
+        expect(badge).toBeTruthy()
+        // On the corner the box started from: client (250,150) is image (500,300).
+        expect([badge!.children[0].getAttribute("cx"), badge!.children[0].getAttribute("cy")]).toEqual(["500", "300"])
+        expect(surface.classList.contains("minus")).toBe(true)
+        expect(fadeKept(shadow)).toEqual(["pts:0"]) // the preview
+        ptr(surface, "pointerup", 550, 350, { altKey: true })
+        click(surface, 550, 350, { altKey: true })
         expect(val(host).pts).toEqual(items(0))
+        expect(shadow.querySelector("g.masque-marquee-badge")).toBeNull()
+        expect(surface.classList.contains("minus")).toBe(false)
+        // An adding box has no badge.
+        ptr(surface, "pointerdown", 250, 150)
+        ptr(surface, "pointermove", 550, 350)
+        expect(shadow.querySelector("rect.masque-marquee")).toBeTruthy()
+        expect(shadow.querySelector("g.masque-marquee-badge")).toBeNull()
+        expect(surface.classList.contains("minus")).toBe(false)
+        ptr(surface, "pointerup", 550, 350)
+    })
+
+    it("Alt pressed or let go mid-drag switches the box between adding and taking out (#684)", async () => {
+        const { host, shadow, surface } = mounted(many())
+        drag(surface, [50, 50], [350, 250])
+        expect(val(host).pts).toEqual(items(0, 1))
+        // A plain box from empty space adds; Alt on the next move takes out.
+        ptr(surface, "pointerdown", 20, 20)
+        ptr(surface, "pointermove", 550, 350)
+        expect(fadeKept(shadow)).toEqual(["pts:0", "pts:1", "pts:2"])
+        await flushFrame() // the next move is a new frame's, not coalesced into this one
+        ptr(surface, "pointermove", 550, 350, { altKey: true })
+        expect(fadeKept(shadow)).toEqual([])
+        expect(shadow.querySelector("g.masque-marquee-badge")).toBeTruthy()
+        // The key alone, with the pointer still, switches it back.
+        const prevented = !window.dispatchEvent(new KeyboardEvent("keyup", { key: "Alt", bubbles: true, cancelable: true }))
+        expect(prevented).toBe(true) // no menu-bar focus mid-box
+        expect(fadeKept(shadow)).toEqual(["pts:0", "pts:1", "pts:2"])
+        expect(shadow.querySelector("g.masque-marquee-badge")).toBeNull()
+        window.dispatchEvent(new KeyboardEvent("keydown", { key: "Alt", altKey: true, bubbles: true }))
+        expect(fadeKept(shadow)).toEqual([])
+        ptr(surface, "pointerup", 550, 350, { altKey: true })
+        click(surface, 550, 350, { altKey: true })
+        expect(val(host).pts).toEqual({ items: [] })
+    })
+
+    it("the cursor shows a minus while Alt is held over a plot a box can edit (#684)", () => {
+        const m = many()
+        m.layers.push({ id: "view", kind: "view", axis: "ax1", events: ["drag"], payloads: [],
+            geometry: { mode: "pan", x: 0, y: 0, w: 1200, h: 800 } as unknown as HitLayer["geometry"] })
+        const { surface } = mounted(m)
+        ptr(surface, "pointermove", 400, 300)
+        expect(surface.classList.contains("minus")).toBe(false)
+        window.dispatchEvent(new KeyboardEvent("keydown", { key: "Alt", altKey: true }))
+        expect(surface.classList.contains("minus")).toBe(true)
+        window.dispatchEvent(new KeyboardEvent("keyup", { key: "Alt" }))
+        expect(surface.classList.contains("minus")).toBe(false)
+        ptr(surface, "pointermove", 410, 300, { altKey: true })
+        expect(surface.classList.contains("minus")).toBe(true)
+        ptr(surface, "pointerleave", 700, 500, { altKey: true })
+        expect(surface.classList.contains("minus")).toBe(false)
+        // Off the plot, Alt shows nothing.
+        ptr(surface, "pointermove", 700, 500)
+        window.dispatchEvent(new KeyboardEvent("keydown", { key: "Alt", altKey: true }))
+        expect(surface.classList.contains("minus")).toBe(false)
+    })
+
+    it("an Alt press that stays a click leaves no minus; a held key's repeats redraw nothing", () => {
+        const { host, shadow, surface } = mounted(many())
+        ptr(surface, "pointerdown", 100, 100, { altKey: true })
+        ptr(surface, "pointerup", 100, 100, { altKey: true })
+        expect(surface.classList.contains("minus")).toBe(false)
+        click(surface, 100, 100, { altKey: true })
+        expect(val(host).pts).toEqual(items(0)) // an Alt-click is a plain click
+        ptr(surface, "pointerdown", 20, 20)
+        ptr(surface, "pointermove", 550, 350)
+        const before = shadow.querySelector("rect.masque-marquee")!.getAttribute("width")
+        window.dispatchEvent(new KeyboardEvent("keydown", { key: "Alt", altKey: true, repeat: true }))
+        expect(shadow.querySelector("g.masque-marquee-badge")).toBeNull()
+        expect(shadow.querySelector("rect.masque-marquee")!.getAttribute("width")).toBe(before)
+        ptr(surface, "pointerup", 550, 350)
+    })
+
+    it("with no many field the cursor never shows the minus", () => {
+        const m = many()
+        delete m.layers[0].many
+        const { surface } = mounted(m)
+        ptr(surface, "pointermove", 400, 300, { altKey: true })
+        expect(surface.classList.contains("minus")).toBe(false)
     })
 
     it("a press that doesn't move is still a click", () => {
@@ -6592,13 +6687,19 @@ describe("marquee and legend picks under select = :many (#335)", () => {
         const { host, shadow, surface } = mounted(m)
         drag(surface, [50, 50], [350, 250], { ctrlKey: true })
         expect(val(host).pts).toEqual(items(0, 1))
-        // Alt still draws an adding box until 0.6.0 (#684).
-        drag(surface, [450, 250], [550, 350], { altKey: true })
-        expect(val(host).pts).toEqual(items(0, 1, 2))
+        // Alt draws a box that takes out (#684).
+        drag(surface, [250, 150], [550, 350], { altKey: true })
+        expect(val(host).pts).toEqual(items(0))
+        drag(surface, [450, 250], [550, 350], { ctrlKey: true })
+        expect(val(host).pts).toEqual(items(0, 2))
         // A Ctrl press that doesn't move is still a Ctrl-click, which toggles.
         ptr(surface, "pointerdown", 500, 300, { ctrlKey: true })
         ptr(surface, "pointerup", 500, 300, { ctrlKey: true })
         click(surface, 500, 300, { ctrlKey: true })
+        expect(val(host).pts).toEqual(items(0))
+        ptr(surface, "pointerdown", 300, 200, { ctrlKey: true })
+        ptr(surface, "pointerup", 300, 200, { ctrlKey: true })
+        click(surface, 300, 200, { ctrlKey: true })
         expect(val(host).pts).toEqual(items(0, 1))
         ptr(surface, "pointerdown", 50, 50)
         ptr(surface, "pointermove", 350, 250)
@@ -6625,8 +6726,10 @@ describe("marquee and legend picks under select = :many (#335)", () => {
             expect(val(host).pts).toEqual({ items: [] })
             drag(surface, [50, 50], [350, 250], { metaKey: true })
             expect(val(host).pts).toEqual(items(0, 1))
-            // Cmd from the picked point 1 takes out what it covers, as a plain box does.
+            // Cmd from the picked point 1 still adds (#684); Option takes out.
             drag(surface, [300, 200], [550, 350], { metaKey: true })
+            expect(val(host).pts).toEqual(items(0, 1, 2))
+            drag(surface, [300, 200], [550, 350], { altKey: true })
             expect(val(host).pts).toEqual(items(0))
         } finally {
             if (prev === undefined) delete nav.userAgentData
@@ -6832,13 +6935,17 @@ describe("marquee and legend picks under select = :many (#335)", () => {
         expect(fadeKept(shadow)).toEqual(["pts:0"])
     })
 
-    it("Alt-drag over an orbit view draws the box; a plain drag orbits", () => {
+    it("Ctrl-drag and Alt-drag over an orbit view draw the box; a plain drag orbits", () => {
         const m = many()
         m.transforms.ax1 = { ...tf, is3d: true } as typeof tf
         m.layers.push({ id: "view", kind: "view", axis: "ax1", events: ["drag"], payloads: [],
             geometry: { x: 0, y: 0, w: 1200, h: 800, mode: "orbit", azimuth: 0.4, elevation: 0.5 } as unknown as HitLayer["geometry"] })
         const { host, shadow, surface } = mounted(m)
-        drag(surface, [50, 50], [350, 250], { altKey: true })
+        drag(surface, [50, 50], [350, 250], { ctrlKey: true })
+        expect(val(host).pts).toEqual(items(0, 1))
+        drag(surface, [250, 150], [350, 250], { altKey: true })
+        expect(val(host).pts).toEqual(items(0))
+        drag(surface, [50, 50], [350, 250], { ctrlKey: true })
         expect(val(host).pts).toEqual(items(0, 1))
         ptr(surface, "pointerdown", 50, 50)
         ptr(surface, "pointermove", 350, 250)

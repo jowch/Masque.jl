@@ -29,6 +29,20 @@ where the field went. The exception is
 `sel.boxplot === nothing`, which is now always `false`; check
 `sel.boxplot.box` instead.
 
+On a plot with `select = :many`, Alt-drag (Option-drag on a Mac) now
+draws a box that takes marks out of the selection. To add with a box
+where you used Alt, hold Cmd (on a Mac) or Ctrl (elsewhere), which now
+adds even when the box starts on a selected mark:
+
+| 0.5 | 0.6 |
+|---|---|
+| Alt-drag adds | Cmd-drag or Ctrl-drag adds; Alt-drag takes out |
+| Cmd-drag or Ctrl-drag from a selected mark takes out | it adds; use Alt-drag to take out |
+
+A box that takes marks out shows a minus before you let go. If you take
+out marks by mistake, Cmd-Z or Ctrl-Z, or the Clear button's Undo, puts
+them back. See [Select several marks](@ref).
+
 ## From 0.4 to 0.5
 
 In Masque 0.5, a plot with a [`ViewInteractable`](@ref) no longer takes

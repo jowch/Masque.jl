@@ -86,11 +86,23 @@ box; on a heatmap, the cells the box touches. A box that starts on a
 selected mark takes the marks it covers out instead, and Escape while
 dragging drops the box and keeps the selection you had.
 
-On a plot you can pan or orbit, a plain drag moves the view, so hold Cmd
-(on a Mac) or Ctrl (elsewhere) to draw the box. This works on every
-plot, and on a 3D plot it also selects marks hidden behind others. On a
-touch screen a finger drag scrolls the page, so draw the box with a
-mouse or a pen.
+Hold a key to choose what the box does:
+
+| Key | The box |
+|---|---|
+| Cmd (on a Mac) or Ctrl (elsewhere) | adds, even when it starts on a selected mark |
+| Alt (Option on a Mac) | takes out the marks it covers, and shows a minus |
+
+You can press or let go of the key while you drag, and the box changes
+with it. On a plot you can pan or orbit, a plain drag moves the view, so
+hold one of these keys to draw the box. Both work on every plot, and on
+a 3D plot they also reach marks hidden behind others. On a touch screen
+a finger drag scrolls the page, so draw the box with a mouse or a pen.
+
+Alt only changes what a drag does. An Alt-click on a mark does what a
+plain click does: it adds the mark, or takes it out if it is selected.
+On some Linux desktops Alt-drag moves the window instead; there, click
+marks off or use the Clear button.
 
 Clicking a legend entry selects every mark of its plot in place of the
 ones you selected, Cmd-click or Ctrl-click adds them instead, and

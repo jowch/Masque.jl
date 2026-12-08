@@ -17,6 +17,11 @@ All notable changes to this project are documented here. The format is based on
   `tooltip = (box = masque"…",)`, since a plain template reaches every part. `sel.boxplot` is
   never `nothing` now: check `sel.boxplot.box`. A raincloud's box plot has the same three
   parts (#686).
+- On a `select = :many` plot, Alt-drag (Option-drag on a Mac) draws a box that takes the marks
+  it covers out of the selection, on any plot, and shows a minus on the box and the cursor.
+  Cmd-drag (on a Mac) or Ctrl-drag (elsewhere) always adds, even when the box starts on a
+  selected mark. Pressing or letting go of the key while you drag switches the box. Before,
+  Alt-drag added (#684).
 
 ### Fixed
 - The value labels `bar_labels` draws on `barplot!`, `hist!` and `waterfall!` respond:

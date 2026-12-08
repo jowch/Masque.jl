@@ -112,6 +112,11 @@ function applyDrag(ctx: OverlayCtx, state: OverlayState, d: Drag, e: PointerEven
     const content = d.kind === "view" ? layout : space.content(dragAxis(ctx, d))
     let text: string
     if (d.kind === "marquee") {
+        // Alt or Cmd/Ctrl pressed or let go mid-drag switches the box between taking out and
+        // adding (#684); the cursor's minus follows it.
+        d.mode_ = marquee.modeFor(d.plain_, { alt: e.altKey, toggle: isToggleClick(e) })
+        d.at_ = { x: e.clientX, y: e.clientY }
+        ctx.surface_.classList.toggle("minus", d.mode_ === "subtract")
         const readout = marquee.move(ctx, state, d, content, { x: e.clientX, y: e.clientY })
         if (readout === null) return // still a click
         text = readout
@@ -227,9 +232,10 @@ function passContextToBase(surface: HTMLElement, pointerId: number): void {
     timer = window.setTimeout(restore, 1000)
 }
 
-// A marquee adds to the picks, or takes out what it covers when it starts on a mark or a grid
-// cell that is already picked (as Cmd-drag does in Finder), with or without a modifier (#358).
-// One mode covers every field the box edits, so marks and cells always agree.
+// A plain marquee adds to the picks, or takes out what it covers when it starts on a mark or a
+// grid cell that is already picked (as Cmd-drag does in Finder) (#358). Alt and Cmd/Ctrl
+// override it (marquee.modeFor, #684). One mode covers every field the box edits, so marks and
+// cells always agree.
 function marqueeMode(manifest: Manifest, state: OverlayState, under: Hit | null, targets: HitLayer[], p: { x: number; y: number }): marquee.MarqueeMode {
     if (under === null || !targets.includes(under.layer)) return "add"
     const g = groupOf(manifest, under.layer)
@@ -262,6 +268,50 @@ export function beginPan(ctx: OverlayCtx, state: OverlayState, e: PointerEvent, 
     hideCross(ctx, state)
     ctx.surface_.classList.add("grabbing")
     tryCapture(ctx.surface_, e.pointerId)
+    return true
+}
+
+// Where a box pressed at layout px `layout` draws and what it edits: the innermost plot under
+// it with a `many` field, and the mark under the press. Null where a press draws no box: off
+// every such plot, or on a legend inside the axis, where a press is a press on the legend.
+function marqueeAt(
+    ctx: OverlayCtx, state: OverlayState, layout: { x: number; y: number }, slop: number,
+): { axis: string; targets: HitLayer[]; under: Hit | null } | null {
+    const axis = marquee.marqueeAxis(ctx, axesAt(ctx, layout.x, layout.y))
+    const targets = axis === null ? [] : marquee.marqueeTargets(ctx, axis)
+    if (axis === null || !targets.length) return null
+    const under = hitTestAt(ctx.manifest_, layout.x, layout.y, state.photo_, "click", state.photoViewId_, slop)
+    if (under?.layer.links) return null
+    return { axis, targets, under }
+}
+
+// The cursor shows a minus while Alt is held where an Alt-drag would draw a box, and while a
+// box takes marks out (#684). `e` carries the keys and the pointer's client position; null
+// is a pointer off the figure.
+export function syncMinusCursor(ctx: OverlayCtx, state: OverlayState, e: { clientX: number; clientY: number; altKey: boolean } | null): void {
+    const d = state.drag_
+    if (d?.kind === "marquee") return // applyDrag keeps it in step with the box
+    let on = false
+    if (e !== null && e.altKey && d === null) {
+        const layout = layoutImagePx(ctx.base_, ctx.manifest_, e.clientX, e.clientY)
+        const slop = slopScale(ctx.manifest_, ctx.base_.getBoundingClientRect().width)
+        const hit = hitTestAt(ctx.manifest_, layout.x, layout.y, state.photo_, "drag", state.photoViewId_, slop)
+        on = (!hit || hit.layer.kind === "view") && marqueeAt(ctx, state, layout, slop) !== null
+    }
+    ctx.surface_.classList.toggle("minus", on)
+}
+
+// Alt or Cmd/Ctrl pressed or let go while a box is drawn, with the pointer still: the box
+// switches between adding and taking out at once (#684). Returns whether a box took the key.
+export function rekeyMarquee(ctx: OverlayCtx, state: OverlayState, e: KeyboardEvent): boolean {
+    const d = state.drag_
+    if (d?.kind !== "marquee") return false
+    // A move still waiting for its frame carries the old keys: apply its position now instead.
+    const last = state.pendingDrag_
+    const at = last ? { x: last.clientX, y: last.clientY } : d.at_
+    cancelPendingDrag(state)
+    const ev = { clientX: at.x, clientY: at.y, altKey: e.altKey, metaKey: e.metaKey, ctrlKey: e.ctrlKey, shiftKey: e.shiftKey, pointerId: d.pointerId_ }
+    applyDrag(ctx, state, d, ev as unknown as PointerEvent)
     return true
 }
 
@@ -307,16 +357,16 @@ export function onDown(ctx: OverlayCtx, state: OverlayState, e: PointerEvent): v
     const finger = touchReach(ctx.base_, ctx.manifest_, e.pointerType)
     const hit = hitTestAt(ctx.manifest_, layout.x, layout.y, state.photo_, "drag", state.photoViewId_, slop, finger)
     // A marquee: a drag on a plot with no view, or Cmd/Ctrl+drag or Alt-drag on any plot, where
-    // a field holds several picks (#682). A threshold line or an ROI box under the press still
-    // takes the drag. Ctrl on a Mac never gets here: it is the context click.
+    // a field holds several picks (#682). Cmd/Ctrl adds, Alt takes out (#684). A threshold line
+    // or an ROI box under the press still takes the drag. Ctrl on a Mac never gets here: it is
+    // the context click.
     if (!hit || (hit.layer.kind === "view" && (isToggleClick(e) || e.altKey))) {
-        const axis = marquee.marqueeAxis(ctx, axesAt(ctx, layout.x, layout.y))
-        const targets = axis === null ? [] : marquee.marqueeTargets(ctx, axis)
-        // A press on a legend inside the axis is a press on the legend.
-        const under = targets.length ? hitTestAt(ctx.manifest_, layout.x, layout.y, state.photo_, "click", state.photoViewId_, slop) : null
-        if (axis !== null && targets.length && !under?.layer.links) {
-            const p = content(axis)
-            state.drag_ = marquee.begin(state, axis, targets, marqueeMode(ctx.manifest_, state, under, targets, p), p.x, p.y, { x: e.clientX, y: e.clientY }, e.pointerId)
+        const at = marqueeAt(ctx, state, layout, slop)
+        if (at !== null) {
+            const p = content(at.axis)
+            const plain = marqueeMode(ctx.manifest_, state, at.under, at.targets, p)
+            const mode = marquee.modeFor(plain, { alt: e.altKey, toggle: isToggleClick(e) })
+            state.drag_ = marquee.begin(state, at.axis, at.targets, plain, mode, p.x, p.y, { x: e.clientX, y: e.clientY }, e.pointerId)
             tryCapture(ctx.surface_, e.pointerId)
             e.preventDefault()
             return
@@ -394,6 +444,7 @@ export function onUp(ctx: OverlayCtx, state: OverlayState, e: PointerEvent): voi
         // A press that never became a drag is a click, which onClick handles.
         state.justDragged_ = marquee.active(d)
         if (state.justDragged_) ctx.commit_(marquee.end(ctx, state, d))
+        else ctx.surface_.classList.remove("minus") // the next move puts it back if Alt is held
         hideTip(ctx, state)
         return
     }
@@ -702,8 +753,9 @@ function showGridMask(ctx: OverlayCtx, state: OverlayState, layer: HitLayer, mas
 }
 
 // A marquee over a `many` grid, `box` in the layer's image px (as computeSelection takes it).
-// `mode` is the marquee's, decided once at the press for every field: "add" adds the cells the
-// box overlaps, "subtract" (a press on a held pick, as in Finder) takes them out. `before` is
+// `mode` is the marquee's, one for every field, as it stands now (Alt or Cmd/Ctrl can change it
+// mid-drag, #684): "add" adds the cells the box overlaps, "subtract" (Alt, or a plain press on
+// a held pick, as in Finder) takes them out. `before` is
 // the field's selection at the press. Each call starts again from `before` and never reads the
 // live mask, so the marquee calls it on every move to preview and once more on release; cancel
 // restores `before` itself. A box that misses the grid leaves `before` as it was. Redraws the

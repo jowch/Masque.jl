@@ -14,6 +14,19 @@ import type { HitLayer, LinkGroup } from "../types"
 type Marquee = Extract<Drag, { kind: "marquee" }>
 export type MarqueeMode = "add" | "subtract"
 
+// What a box does with these keys held: Alt (Option on a Mac) takes out what it covers,
+// Cmd (on a Mac) or Ctrl (elsewhere) adds, even from a selected mark, and with neither the
+// press decides (`plain`). Alt wins when both are held (#684).
+export function modeFor(plain: MarqueeMode, keys: { alt: boolean; toggle: boolean }): MarqueeMode {
+    if (keys.alt) return "subtract"
+    if (keys.toggle) return "add"
+    return plain
+}
+
+// The minus badge's radius, CSS px. It sits on the corner the box started from, which the
+// pointer never covers.
+export const BADGE_CSS = 6
+
 // The plot a marquee pressed among `axes` (axesAt's list) draws in: the innermost one, so a box
 // started in an inset stays in the inset. Null when there is none.
 export function marqueeAxis(ctx: OverlayCtx, axes: string[]): string | null {
@@ -47,8 +60,9 @@ function targetGroups(ctx: OverlayCtx, targets: HitLayer[]): LinkGroup[] {
     return out
 }
 
+// `plain` is the box's mode with no key held; `mode` its mode with the keys held at the press.
 export function begin(
-    state: OverlayState, axis: string, targets: HitLayer[], mode: MarqueeMode,
+    state: OverlayState, axis: string, targets: HitLayer[], plain: MarqueeMode, mode: MarqueeMode,
     x: number, y: number, client: { x: number; y: number }, pointerId: number,
 ): Drag {
     const before = new Map<string, FieldSelection | undefined>()
@@ -57,8 +71,8 @@ export function begin(
         before.set(id, state.sel_.get(id) ?? (t.group !== undefined ? { hits_: [], source_: null, rows_: [] } : undefined))
     }
     return {
-        kind: "marquee", axis_: axis, targets_: targets, mode_: mode, x0_: x, y0_: y, cx0_: client.x, cy0_: client.y,
-        box_: { x, y, w: 0, h: 0 }, rect_: null, before_: before, pointerId_: pointerId,
+        kind: "marquee", axis_: axis, targets_: targets, mode_: mode, plain_: plain, x0_: x, y0_: y, cx0_: client.x, cy0_: client.y,
+        box_: { x, y, w: 0, h: 0 }, rect_: null, badge_: null, at_: { ...client }, before_: before, pointerId_: pointerId,
     }
 }
 
@@ -119,6 +133,7 @@ export function move(
     d.box_ = { x: Math.min(x0, cx), y: Math.min(y0, cy), w: Math.abs(cx - x0), h: Math.abs(cy - y0) }
     d.rect_.setAttribute("x", String(d.box_.x)); d.rect_.setAttribute("y", String(d.box_.y))
     d.rect_.setAttribute("width", String(d.box_.w)); d.rect_.setAttribute("height", String(d.box_.h))
+    syncBadge(ctx, d, x0, y0)
     let n = 0
     for (const g of targetGroups(ctx, d.targets_)) {
         const rows = nextRows(d, g)
@@ -145,6 +160,7 @@ export function move(
 // The fields a release sets: each target's picks, for the ones the box changed.
 export function end(ctx: OverlayCtx, state: OverlayState, d: Marquee): Record<string, unknown> {
     remove(d)
+    ctx.surface_.classList.remove("minus")
     const out: Record<string, unknown> = {}
     for (const g of targetGroups(ctx, d.targets_)) {
         const rows = nextRows(d, g)
@@ -172,6 +188,7 @@ export function end(ctx: OverlayCtx, state: OverlayState, d: Marquee): Record<st
 // An aborted marquee puts every target's picks back as they were.
 export function cancel(ctx: OverlayCtx, state: OverlayState, d: Marquee): void {
     remove(d)
+    ctx.surface_.classList.remove("minus")
     for (const [id, sel] of d.before_) {
         state.sel_.set(id, sel ?? { hits_: [], source_: null, items_: [] })
     }
@@ -186,7 +203,38 @@ function sameMask(a: FieldSelection | undefined, b: FieldSelection | undefined):
     return x!.length === y!.length && x!.every((v, k) => v === y![k])
 }
 
+// A removing box shows a minus badge on the corner it started from (#684): a white disc with
+// the box's outline and a minus in the same grey, sized in CSS px whatever the figure's scale.
+function syncBadge(ctx: OverlayCtx, d: Marquee, x: number, y: number): void {
+    if (d.mode_ !== "subtract") {
+        d.badge_?.remove()
+        d.badge_ = null
+        return
+    }
+    const w = ctx.base_.getBoundingClientRect().width
+    const k = w > 0 ? ctx.manifest_.width / w : ctx.manifest_.scaling || 1
+    const r = BADGE_CSS * k, arm = 0.5 * r
+    if (d.badge_ === null) {
+        const g = document.createElementNS(SVG_NS, "g")
+        g.classList.add("masque-marquee-badge")
+        const disc = document.createElementNS(SVG_NS, "circle")
+        disc.classList.add("masque-handle")
+        const bar = document.createElementNS(SVG_NS, "line")
+        bar.classList.add("masque-marquee-minus")
+        bar.setAttribute("vector-effect", "non-scaling-stroke")
+        g.append(disc, bar)
+        ctx.chromeAt_(d.axis_).appendChild(g)
+        d.badge_ = g
+    }
+    const [disc, bar] = d.badge_.children
+    disc.setAttribute("cx", String(x)); disc.setAttribute("cy", String(y)); disc.setAttribute("r", String(r))
+    bar.setAttribute("x1", String(x - arm)); bar.setAttribute("x2", String(x + arm))
+    bar.setAttribute("y1", String(y)); bar.setAttribute("y2", String(y))
+}
+
 function remove(d: Marquee): void {
     d.rect_?.remove()
     d.rect_ = null
+    d.badge_?.remove()
+    d.badge_ = null
 }
