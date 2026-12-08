@@ -444,6 +444,7 @@ export function onUp(ctx: OverlayCtx, state: OverlayState, e: PointerEvent): voi
         // A press that never became a drag is a click, which onClick handles.
         state.justDragged_ = marquee.active(d)
         if (state.justDragged_) ctx.commit_(marquee.end(ctx, state, d))
+        else ctx.surface_.classList.remove("minus") // the next move puts it back if Alt is held
         hideTip(ctx, state)
         return
     }
@@ -752,8 +753,9 @@ function showGridMask(ctx: OverlayCtx, state: OverlayState, layer: HitLayer, mas
 }
 
 // A marquee over a `many` grid, `box` in the layer's image px (as computeSelection takes it).
-// `mode` is the marquee's, decided once at the press for every field: "add" adds the cells the
-// box overlaps, "subtract" (a press on a held pick, as in Finder) takes them out. `before` is
+// `mode` is the marquee's, one for every field, as it stands now (Alt or Cmd/Ctrl can change it
+// mid-drag, #684): "add" adds the cells the box overlaps, "subtract" (Alt, or a plain press on
+// a held pick, as in Finder) takes them out. `before` is
 // the field's selection at the press. Each call starts again from `before` and never reads the
 // live mask, so the marquee calls it on every move to preview and once more on release; cancel
 // restores `before` itself. A box that misses the grid leaves `before` as it was. Redraws the

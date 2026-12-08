@@ -99,6 +99,11 @@ hold one of these keys to draw the box. Both work on every plot, and on
 a 3D plot they also reach marks hidden behind others. On a touch screen
 a finger drag scrolls the page, so draw the box with a mouse or a pen.
 
+Alt only changes what a drag does. An Alt-click on a mark does what a
+plain click does: it adds the mark, or takes it out if it is selected.
+On some Linux desktops Alt-drag moves the window instead; there, click
+marks off or use the Clear button.
+
 Clicking a legend entry selects every mark of its plot in place of the
 ones you selected, Cmd-click or Ctrl-click adds them instead, and
 clicking a selected entry again takes them out. On a legend built with

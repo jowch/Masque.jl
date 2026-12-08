@@ -1353,6 +1353,8 @@ export function mount(scriptEl: HTMLElement, manifest: Manifest, invalidation?: 
     // since the pointer can be over the figure without the figure having focus.
     const modifierKey = (e: KeyboardEvent) => {
         if (e.key !== "Alt" && e.key !== "Meta" && e.key !== "Control") return
+        // A held key repeats keydown on Windows and Linux; a repeat changes nothing.
+        if (e.repeat) return
         if (rekeyMarquee(ctx, state, e)) {
             // Windows moves focus to the menu bar when Alt is let go; not mid-box.
             if (e.key === "Alt") e.preventDefault()

@@ -6648,6 +6648,22 @@ describe("marquee and legend picks under select = :many (#335)", () => {
         expect(surface.classList.contains("minus")).toBe(false)
     })
 
+    it("an Alt press that stays a click leaves no minus; a held key's repeats redraw nothing", () => {
+        const { host, shadow, surface } = mounted(many())
+        ptr(surface, "pointerdown", 100, 100, { altKey: true })
+        ptr(surface, "pointerup", 100, 100, { altKey: true })
+        expect(surface.classList.contains("minus")).toBe(false)
+        click(surface, 100, 100, { altKey: true })
+        expect(val(host).pts).toEqual(items(0)) // an Alt-click is a plain click
+        ptr(surface, "pointerdown", 20, 20)
+        ptr(surface, "pointermove", 550, 350)
+        const before = shadow.querySelector("rect.masque-marquee")!.getAttribute("width")
+        window.dispatchEvent(new KeyboardEvent("keydown", { key: "Alt", altKey: true, repeat: true }))
+        expect(shadow.querySelector("g.masque-marquee-badge")).toBeNull()
+        expect(shadow.querySelector("rect.masque-marquee")!.getAttribute("width")).toBe(before)
+        ptr(surface, "pointerup", 550, 350)
+    })
+
     it("with no many field the cursor never shows the minus", () => {
         const m = many()
         delete m.layers[0].many
