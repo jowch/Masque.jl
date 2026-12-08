@@ -2326,8 +2326,8 @@ try {
       // Ctrl+Z on the focused figure brings back what Escape cleared (#386).
       t = await step("undo-after-escape", t, () => page.keyboard.press("ControlOrMeta+z"), 4, [0, 0, 1, 0, 3, 1, 1, 2, 1, 2, 0, 1], 2);
       t = await step("redo", t, () => page.keyboard.press("ControlOrMeta+Shift+z"), 0, [], 0);
-      // A marquee adds the cells the box touches, and one from a held cell takes them out,
-      // with or without Ctrl (#335, #358).
+      // A marquee adds the cells the box touches, one from a held cell takes them out
+      // (#335, #358), and so does an Alt one (#684).
       const gdrag = async (from, to, mod = {}) => {
         await dispatchAt(key, from.x, from.y, "pointerdown", mod);
         await dispatchAt(key, (from.x + to.x) / 2, (from.y + to.y) / 2, "pointermove", mod);
@@ -2337,7 +2337,9 @@ try {
       t = await step("marquee-takes-touched-cells", t, () => gdrag(at(1, 0), at(2, 1)), 4, [0, 1, 2, 1, 1, 2], 2);
       t = await step("marquee-from-held-removes", t, () => gdrag(at(1, 0), at(2, 0)), 2, [1, 1, 2], 2);
       t = await step("marquee-adds-to-held", t, () => gdrag(at(3, 0), at(3, 1)), 4, [0, 3, 1, 1, 1, 3], 2);
-      t = await step("ctrl-marquee-from-held-removes", t, () => gdrag(at(3, 0), at(3, 1), { ctrlKey: true }), 2, [1, 1, 2], 2);
+      // Alt takes the cells out from anywhere (#684); Ctrl from a held cell now adds, which
+      // the marquee block checks on marks.
+      t = await step("alt-marquee-removes", t, () => gdrag(at(3, 0), at(3, 1), { altKey: true }), 2, [1, 1, 2], 2);
       await dispatchAt(key, 1, 1, "pointermove");
       console.error(`OK  ${key} — ${t.slice(0, 160)}`);
       continue;
@@ -2778,7 +2780,7 @@ try {
       // a closed pick draws 2 shapes (fill + edge)
       await step("drag-picks-inside", () => drag({ x: pa[0].x - pad, y: pa[1].y - pad }, { x: pa[1].x + pad, y: pa[0].y + pad }, {}, true), { a: [0, 1], b: [] }, 4);
       await step("ctrl-drag-adds", () => drag({ x: pa[2].x - pad, y: pa[2].y - pad }, { x: pa[2].x + pad, y: pa[2].y + pad }, { ctrlKey: true }, true), { a: [0, 1, 2], b: [] }, 6);
-      await step("drag-on-picked-removes", () => drag({ x: pa[1].x, y: pa[1].y }, { x: pa[2].x + pad, y: pa[2].y + pad }, {}, true), { a: [0], b: [] }, 2);
+      await step("drag-on-picked-removes", () => drag({ x: pa[1].x, y: pa[1].y }, { x: pa[2].x + pad, y: pa[2].y + pad }, {}, "remove"), { a: [0], b: [] }, 2);
       // Ctrl from the picked point 0 still adds (#684).
       await step("ctrl-drag-from-picked-adds", () => drag({ x: pa[0].x - 2, y: pa[0].y + 2 }, { x: pa[1].x + pad, y: pa[1].y - pad }, { ctrlKey: true }, true), { a: [0, 1], b: [] }, 4);
       await step("drag-adds", () => drag({ x: pa[2].x - pad, y: pa[2].y - pad }, { x: pa[2].x + pad, y: pa[2].y + pad }, {}, true), { a: [0, 1, 2], b: [] }, 6);
