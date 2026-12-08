@@ -141,6 +141,16 @@ edge midpoint (8 logical px × scaling, at least 6 image px) still resizes that 
 matching resize cursor. The ROI outline is 1px chrome unless an explicit `hoverstyle` stroke sets
 its own width and colour.
 
+Selection box (marquee, #335): the ROI outline recipe (`rect.masque-marquee`, 1px chrome), drawn
+once the press moves `MARQUEE_MIN_CSS` and gone on release. What it does: plain = adds, or takes
+out when it starts on a picked mark (#358); Cmd/Ctrl held = always adds; Alt held = takes out
+(#684). The key is re-read on every move and on its own keydown/keyup, so the box switches
+mid-drag. A box that takes out shows a minus badge (#684): `g.masque-marquee-badge`, a 6 CSS px
+radius disc in the ROI handle look (white fill, 1px chrome stroke) centred on the corner the box
+started from (the pointer never covers it), with a 1.5 px chrome minus half the disc wide. While
+Alt is held over a plot an Alt-drag would draw on, and while a box takes out, the surface gets
+`.minus`: a crosshair cursor with a minus disc at its lower right (hotspot at the cross).
+
 Clear button (#681, agreed 2026-12-01): a plot with a `select = :many` field (or a `linked(...)`
 group with `select = :many` drawn there) gets one text button, `div.masque-clr`, in the view
 buttons' look: the tooltip's background, border, shadow and 4 px radius, 24 CSS px tall (44

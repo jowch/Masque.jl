@@ -177,9 +177,13 @@ export type Drag =
         // content px; `rect_` is null until the press moves MARQUEE_MIN_CSS from (`cx0_`, `cy0_`),
         // the press in client px, so a click with a little jitter stays a click at any zoom.
         // `before_` is each target's selection at the press, which a cancel puts back.
-        kind: "marquee"; axis_: string; targets_: HitLayer[]; mode_: "add" | "subtract"
+        // `plain_` is what the box does with no key held (the press rule, #358); `mode_` is what
+        // it does now, which Alt (removes) and Cmd/Ctrl (adds) change mid-drag (#684).
+        // `at_` is the pointer's last client position, so a key alone can redraw the box.
+        kind: "marquee"; axis_: string; targets_: HitLayer[]; mode_: "add" | "subtract"; plain_: "add" | "subtract"
         x0_: number; y0_: number; cx0_: number; cy0_: number; box_: { x: number; y: number; w: number; h: number }
-        rect_: SVGRectElement | null; before_: Map<string, FieldSelection | undefined>; pointerId_: number
+        rect_: SVGRectElement | null; badge_: SVGGElement | null; at_: { x: number; y: number }
+        before_: Map<string, FieldSelection | undefined>; pointerId_: number
     }
 
 // Construction-time DOM/manifest refs, built once by mount.ts and threaded read-mostly through

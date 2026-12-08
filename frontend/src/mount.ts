@@ -5,7 +5,7 @@ import { touchDown, touchMove, touchUp, touchCancel, keepOnLeave, unpinOnScroll,
 import { applyMove, onLeave, hideTip, hideViewReadout, showViewReadout, syncFocusTip, replaceTip } from "./hover"
 import { buildCross, hideCross } from "./cross"
 import { surfaceTouchAction, touchViews, TOUCH_PAIR_ID, TWO_FINGER_HINT } from "./touchviews"
-import { isApplePlatform, photoHeldByOther, onDown, onUp, onCancel, onLostCapture, onClick, onDoubleClick, onPointerMove } from "./bond"
+import { isApplePlatform, photoHeldByOther, onDown, onUp, onCancel, onLostCapture, onClick, onDoubleClick, onPointerMove, rekeyMarquee, syncMinusCursor } from "./bond"
 import { buildFocusable, computeLayerStarts, focusTo, handleKeydown } from "./keyboard"
 import { buildDragStops } from "./dragkeys"
 import { fieldSelection, recordPicks } from "./history"
@@ -66,6 +66,16 @@ const HI_STYLE = {
     dark: { chrome: "#c8c8c8", fillSrc: "#141414", cross: "#929292", ink: "#fafafa", casing: "#1f1f1f" },
 }
 
+// The minus cursor (#684): a crosshair, dark on a light casing so it shows on any figure, with
+// a minus badge at its lower right. Hotspot at the cross's centre.
+const MINUS_CURSOR = `url("data:image/svg+xml,${encodeURIComponent(
+    "<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'>" +
+    "<path d='M11.5 2v19M2 11.5h19' stroke='#fff' stroke-width='3'/>" +
+    "<path d='M11.5 2v19M2 11.5h19' stroke='#000'/>" +
+    "<circle cx='18.5' cy='18.5' r='5' fill='#fff' stroke='#000'/>" +
+    "<path d='M16 18.5h5' stroke='#000' stroke-width='1.5'/></svg>",
+)}")`
+
 const STYLE = `
 :host { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
 .surface { position: absolute; inset: 0; cursor: crosshair; pointer-events: auto; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
@@ -78,6 +88,10 @@ const STYLE = `
 .surface.cur-ns { cursor: ns-resize; }
 .surface.cur-ew { cursor: ew-resize; }
 .surface.cur-move { cursor: move; }
+/* Alt held where a drag draws a box, or a box that takes marks out (#684): the crosshair with a
+   minus beside it. Last, so it wins over pointer and grab. */
+.surface.minus { cursor: ${MINUS_CURSOR} 11 11, crosshair; }
+.masque-marquee-minus { stroke: var(--masque-hi-stroke, var(--masque-chrome)); stroke-width: 1.5; stroke-linecap: round; }
 .masque-threshold-line { stroke-width: var(--masque-line-w, 2); }
 .masque-threshold-line.hovered { stroke-width: calc(var(--masque-line-w, 2) * 1.75); }
 /* A band's outside (drag/span.ts) fades toward the plot area's colour, inline as fill, at the
@@ -1327,7 +1341,26 @@ export function mount(scriptEl: HTMLElement, manifest: Manifest, invalidation?: 
         clearButtons?.pointer_(p, e.pointerType === "touch")
     }
     const down = (e: PointerEvent) => { if (e.pointerType === "touch") atButtons(e); onDown(ctx, state, e); touchDown(ctx, state, e) }
-    const move = (e: PointerEvent) => { lastMove = e; if (e.pointerType !== "touch") atButtons(e); touchMove(ctx, state, e); onPointerMove(ctx, state, e) }
+    const move = (e: PointerEvent) => {
+        lastMove = e
+        if (e.pointerType !== "touch") atButtons(e)
+        touchMove(ctx, state, e)
+        onPointerMove(ctx, state, e)
+        syncMinusCursor(ctx, state, e.pointerType === "touch" ? null : e)
+    }
+    // Alt or Cmd/Ctrl pressed or let go: a box being drawn switches between adding and taking
+    // out, and the cursor over a plot shows the minus while Alt is held (#684). On the window,
+    // since the pointer can be over the figure without the figure having focus.
+    const modifierKey = (e: KeyboardEvent) => {
+        if (e.key !== "Alt" && e.key !== "Meta" && e.key !== "Control") return
+        if (rekeyMarquee(ctx, state, e)) {
+            // Windows moves focus to the menu bar when Alt is let go; not mid-box.
+            if (e.key === "Alt") e.preventDefault()
+            return
+        }
+        syncMinusCursor(ctx, state, lastMove && lastMove.pointerType !== "touch" ? { clientX: lastMove.clientX, clientY: lastMove.clientY, altKey: e.altKey } : null)
+    }
+    const minusOff = () => syncMinusCursor(ctx, state, null)
     const releaseChrome = (kind: string | undefined) => {
         if ((kind === "roi" || kind === "threshold" || kind === "span") && !state.drag_) flushPendingChrome()
     }
@@ -1356,6 +1389,7 @@ export function mount(scriptEl: HTMLElement, manifest: Manifest, invalidation?: 
         const keep = keepOnLeave(state, e)
         if (!keep) lastMove = null
         onLeave(ctx, state, keep)
+        syncMinusCursor(ctx, state, null)
         releaseChrome(kind)
     }
     const lostCapture = () => {
@@ -1571,6 +1605,9 @@ export function mount(scriptEl: HTMLElement, manifest: Manifest, invalidation?: 
     window.addEventListener("blur", endPinch)
     for (const t of ["touchstart", "touchend", "touchcancel"] as const) surface.addEventListener(t, countTouches, { passive: true })
     surface.addEventListener("pointermove", move)
+    window.addEventListener("keydown", modifierKey, true)
+    window.addEventListener("keyup", modifierKey, true)
+    window.addEventListener("blur", minusOff)
     surface.addEventListener("pointerup", up)
     surface.addEventListener("pointercancel", cancel)
     surface.addEventListener("pointerleave", leave)
@@ -1629,6 +1666,9 @@ export function mount(scriptEl: HTMLElement, manifest: Manifest, invalidation?: 
         surface.removeEventListener("pointerup", up)
         surface.removeEventListener("pointercancel", cancel)
         surface.removeEventListener("pointerleave", leave)
+        window.removeEventListener("keydown", modifierKey, true)
+        window.removeEventListener("keyup", modifierKey, true)
+        window.removeEventListener("blur", minusOff)
         surface.removeEventListener("lostpointercapture", lostCapture)
         surface.removeEventListener("click", click)
         surface.removeEventListener("dblclick", dblclick)

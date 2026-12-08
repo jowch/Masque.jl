@@ -2694,12 +2694,14 @@ try {
       continue;
     }
 
-    // Marquee and legend picks under `select = :many` (#335, #358, #682). Left axis (no view):
-    // a drag adds the marks inside, with or without Ctrl, and one starting on a picked mark
-    // takes out what it covers; a legend click picks every mark of `a`. Right axis (pan
-    // view): Alt-drag and Ctrl-drag pick, a plain drag pans and picks nothing. Mid-drag the
-    // box is the ROI outline recipe (1px chrome, no fill); on release it is gone. Each step
-    // checks host.value, the printed `@bind` value, and how many picks are drawn.
+    // Marquee and legend picks under `select = :many` (#335, #358, #682, #684). Left axis (no
+    // view): a drag adds the marks inside, one starting on a picked mark takes out what it
+    // covers, Ctrl-drag always adds (even from a picked mark), Alt-drag takes out, and Alt
+    // pressed mid-drag switches the box; a legend click picks every mark of `a`. Right axis
+    // (pan view): Ctrl-drag adds, Alt-drag takes out, a plain drag pans and picks nothing.
+    // Mid-drag the box is the ROI outline recipe (1px chrome, no fill), with the minus badge
+    // and cursor only while it takes out; on release it is gone. Each step checks host.value,
+    // the printed `@bind` value, and how many picks are drawn.
     if (spec.mode === "marquee") {
       const la = layers.find((l) => l.id === "a"), lb = layers.find((l) => l.id === "b");
       const leg = layers.find((l) => l.links?.some((ls) => ls.includes("a")));
@@ -2717,19 +2719,35 @@ try {
         const r = sr.querySelector("rect.masque-marquee");
         if (!r) return null;
         const cs = getComputedStyle(r);
-        return { svg: r.closest("svg").getAttribute("class"), stroke: cs.stroke, fill: cs.fill, width: parseFloat(cs.strokeWidth), w: Number(r.getAttribute("width")) };
+        const badge = sr.querySelector("g.masque-marquee-badge");
+        return {
+          svg: r.closest("svg").getAttribute("class"), stroke: cs.stroke, fill: cs.fill, width: parseFloat(cs.strokeWidth), w: Number(r.getAttribute("width")),
+          badge: badge ? { r: Number(badge.children[0].getAttribute("r")), fill: getComputedStyle(badge.children[0]).fill } : null,
+          minus: sr.querySelector(".surface").classList.contains("minus"),
+        };
       }, key);
-      const drag = async (from, to, mod, checkBox) => {
+      // `checkBox`: true for an adding box, "remove" for one that takes out (minus badge and
+      // cursor), false where no box should draw. `endMod` is the keys on the last move and the
+      // release, when they differ from the press's (a key pressed or let go mid-drag, #684).
+      const drag = async (from, to, mod, checkBox, endMod = mod) => {
         await dispatchAt(key, from.x, from.y, "pointermove", mod);
         await dispatchAt(key, from.x, from.y, "pointerdown", mod);
         await dispatchAt(key, (from.x + to.x) / 2, (from.y + to.y) / 2, "pointermove", mod);
-        await dispatchAt(key, to.x, to.y, "pointermove", mod);
+        if (endMod !== mod) {
+          const mid = await boxNow();
+          const midRemoves = mod.altKey === true;
+          if (!mid || !!mid.badge !== midRemoves || mid.minus !== midRemoves) throw new Error(`${key}: before the key changed, box ${JSON.stringify(mid)}`);
+        }
+        await dispatchAt(key, to.x, to.y, "pointermove", endMod);
         const box = await boxNow();
-        if (checkBox === true) {
+        if (checkBox === true || checkBox === "remove") {
           if (!box || box.svg !== "masque-plain" || box.fill !== "none" || box.width !== 1 || !(box.w > 0)) throw new Error(`${key}: mid-drag box ${JSON.stringify(box)}, want the ROI outline`);
           if (!/rgb\((122, 122, 122|200, 200, 200)\)/.test(box.stroke)) throw new Error(`${key}: box stroke ${box.stroke}, want chrome grey`);
+          const removes = checkBox === "remove";
+          if (!!box.badge !== removes || box.minus !== removes) throw new Error(`${key}: box ${JSON.stringify(box)}, want ${removes ? "the minus badge and cursor" : "no minus"}`);
+          if (removes && (!(box.badge.r > 0) || box.badge.fill !== "rgb(255, 255, 255)")) throw new Error(`${key}: minus badge ${JSON.stringify(box.badge)}, want the white handle disc`);
         } else if (checkBox === false && box) throw new Error(`${key}: a box drew where the drag should pan`);
-        await dispatchAt(key, to.x, to.y, "pointerup", mod);
+        await dispatchAt(key, to.x, to.y, "pointerup", endMod);
         await page.evaluate(([k, x, y, md]) => {
           const span = document.querySelector(`#coords_${k}`);
           const host = [...document.querySelectorAll(".ip-host")].filter((h) => (h.compareDocumentPosition(span) & Node.DOCUMENT_POSITION_FOLLOWING)).at(-1);
@@ -2737,7 +2755,7 @@ try {
           const b = host.querySelector("img, canvas").getBoundingClientRect();
           const s = b.width / sr.querySelector("svg.masque-plain").viewBox.baseVal.width;
           sr.querySelector(".surface").dispatchEvent(new MouseEvent("click", { bubbles: true, composed: true, cancelable: true, clientX: b.left + x * s, clientY: b.top + y * s, ...md }));
-        }, [key, to.x, to.y, mod]);
+        }, [key, to.x, to.y, endMod]);
         if (await boxNow()) throw new Error(`${key}: the box stayed after release`);
       };
       const v0 = await textOf(`#bond_${key}`);
@@ -2761,20 +2779,40 @@ try {
       await step("drag-picks-inside", () => drag({ x: pa[0].x - pad, y: pa[1].y - pad }, { x: pa[1].x + pad, y: pa[0].y + pad }, {}, true), { a: [0, 1], b: [] }, 4);
       await step("ctrl-drag-adds", () => drag({ x: pa[2].x - pad, y: pa[2].y - pad }, { x: pa[2].x + pad, y: pa[2].y + pad }, { ctrlKey: true }, true), { a: [0, 1, 2], b: [] }, 6);
       await step("drag-on-picked-removes", () => drag({ x: pa[1].x, y: pa[1].y }, { x: pa[2].x + pad, y: pa[2].y + pad }, {}, true), { a: [0], b: [] }, 2);
-      await step("drag-adds", () => drag({ x: pa[2].x - pad, y: pa[2].y - pad }, { x: pa[2].x + pad, y: pa[2].y + pad }, {}, true), { a: [0, 2], b: [] }, 4);
+      // Ctrl from the picked point 0 still adds (#684).
+      await step("ctrl-drag-from-picked-adds", () => drag({ x: pa[0].x - 2, y: pa[0].y + 2 }, { x: pa[1].x + pad, y: pa[1].y - pad }, { ctrlKey: true }, true), { a: [0, 1], b: [] }, 4);
+      await step("drag-adds", () => drag({ x: pa[2].x - pad, y: pa[2].y - pad }, { x: pa[2].x + pad, y: pa[2].y + pad }, {}, true), { a: [0, 1, 2], b: [] }, 6);
+      await step("alt-drag-removes", () => drag({ x: pa[2].x - pad, y: pa[2].y - pad }, { x: pa[2].x + pad, y: pa[2].y + pad }, { altKey: true }, "remove"), { a: [0, 1], b: [] }, 4);
+      // A plain box from empty space, with Alt pressed before the last move: it takes out.
+      await step("alt-mid-drag-switches", () => drag({ x: pa[0].x - pad, y: pa[1].y - pad }, { x: pa[1].x + pad, y: pa[0].y + pad }, {}, "remove", { altKey: true }), { a: [], b: [] }, 0);
+      // Alt held over a plot a box can edit shows the minus cursor; let go, it goes.
+      const minusAt = async (mod) => {
+        await dispatchAt(key, pa[0].x - pad, pa[1].y - pad, "pointermove", mod);
+        return page.evaluate((k) => {
+          const span = document.querySelector(`#coords_${k}`);
+          const host = [...document.querySelectorAll(".ip-host")].filter((h) => (h.compareDocumentPosition(span) & Node.DOCUMENT_POSITION_FOLLOWING)).at(-1);
+          let sr = null; host.querySelectorAll("*").forEach((el) => { if (el.shadowRoot) sr = el.shadowRoot; });
+          const s = sr.querySelector(".surface");
+          return { on: s.classList.contains("minus"), cursor: getComputedStyle(s).cursor };
+        }, key);
+      };
+      const mOn = await minusAt({ altKey: true }), mOff = await minusAt({});
+      if (!mOn.on || !/^url\(/.test(mOn.cursor) || mOff.on || mOff.cursor !== "crosshair") throw new Error(`${key}: Alt cursor ${JSON.stringify(mOn)}, plain ${JSON.stringify(mOff)}`);
+      passed.push(`${key}/alt-hover-minus-cursor`);
       const e = hitPoint(leg, leg.links.findIndex((ls) => ls.includes("a")));
       await step("legend-click-picks-plot", () => dispatchAt(key, e.x, e.y, "click"), { a: [0, 1, 2], b: [] }, null);
       // The entry's own field decides: clicked again it turns off and its marks go with it.
       await step("legend-click-again-takes-out", () => dispatchAt(key, e.x, e.y, "click"), { a: [], b: [] }, null);
       await step("legend-click-picks-again", () => dispatchAt(key, e.x, e.y, "click"), { a: [0, 1, 2], b: [] }, null);
-      await step("alt-drag-on-view", () => drag({ x: pb[0].x - pad, y: pb[1].y - pad }, { x: pb[1].x + pad, y: pb[0].y + pad }, { altKey: true }, true), { a: [0, 1, 2], b: [0, 1] }, null);
-      // Cmd/Ctrl+drag draws the box over a view too (#682).
-      await step("ctrl-drag-on-view", () => drag({ x: pb[2].x - pad, y: pb[2].y - pad }, { x: pb[2].x + pad, y: pb[2].y + pad }, { ctrlKey: true }, true), { a: [0, 1, 2], b: [0, 1, 2] }, null);
+      // Cmd/Ctrl+drag draws an adding box over a view (#682), Alt+drag one that takes out (#684).
+      await step("ctrl-drag-on-view", () => drag({ x: pb[0].x - pad, y: pb[1].y - pad }, { x: pb[1].x + pad, y: pb[0].y + pad }, { ctrlKey: true }, true), { a: [0, 1, 2], b: [0, 1] }, null);
+      await step("ctrl-drag-on-view-again", () => drag({ x: pb[2].x - pad, y: pb[2].y - pad }, { x: pb[2].x + pad, y: pb[2].y + pad }, { ctrlKey: true }, true), { a: [0, 1, 2], b: [0, 1, 2] }, null);
+      await step("alt-drag-on-view-removes", () => drag({ x: pb[2].x - pad, y: pb[2].y - pad }, { x: pb[2].x + pad, y: pb[2].y + pad }, { altKey: true }, "remove"), { a: [0, 1, 2], b: [0, 1] }, null);
       const before = await textOf(`#bond_${key}`);
       await drag({ x: pb[2].x + 10, y: pb[1].y }, { x: pb[2].x - 60, y: pb[1].y + 40 }, {}, false);
       await new Promise((r) => setTimeout(r, 1500));
       h = await held();
-      if (JSON.stringify(h) !== JSON.stringify({ a: [0, 1, 2], b: [0, 1, 2] }) || (await textOf(`#bond_${key}`)) !== before) throw new Error(`${key}: a plain drag on the view changed the picks: ${JSON.stringify(h)}`);
+      if (JSON.stringify(h) !== JSON.stringify({ a: [0, 1, 2], b: [0, 1] }) || (await textOf(`#bond_${key}`)) !== before) throw new Error(`${key}: a plain drag on the view changed the picks: ${JSON.stringify(h)}`);
       passed.push(`${key}/plain-drag-pans`);
       console.error(`OK  ${key} — ${before.slice(0, 160)}`);
       continue;
