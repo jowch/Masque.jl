@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-14
+
 ### Breaking
 - A `boxplot!` responds on its whiskers and outliers as well as its boxes. Hovering a whisker
   shows the two ends of it, `low` and `high`, and hovering an outlier shows its value and its
@@ -30,6 +32,10 @@ All notable changes to this project are documented here. The format is based on
 - A `text!` made from `(string, position)` pairs, or from a string and a `position`, keeps
   its strings in the tooltip and the `@bind` value. Before, the first form was skipped and
   the second showed an empty `text` (#698).
+
+### Documentation
+- The docs site keeps a folder for each release, such as `/v0.6.0/`, and lists it in the
+  version menu, so you can read the docs for the version you use (#701).
 
 ## [0.5.6] - 2026-12-02
 
@@ -1089,7 +1095,8 @@ Masque index.
 
 Requires Julia 1.10 or later, Makie 0.24, and CairoMakie 0.15 or WGLMakie 0.13.
 
-[Unreleased]: https://github.com/jowch/Masque.jl/compare/v0.5.6...HEAD
+[Unreleased]: https://github.com/jowch/Masque.jl/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/jowch/Masque.jl/compare/v0.5.6...v0.6.0
 [0.5.6]: https://github.com/jowch/Masque.jl/compare/v0.5.5...v0.5.6
 [0.5.5]: https://github.com/jowch/Masque.jl/compare/v0.5.4...v0.5.5
 [0.5.4]: https://github.com/jowch/Masque.jl/compare/v0.5.3...v0.5.4
