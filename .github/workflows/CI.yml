@@ -30,8 +30,8 @@ jobs:
     # - the PR is a draft without the `full-ci` label: CI runs once the work is ready
     #   (marking it ready for review runs it), and a thread that needs full CI on a draft adds
     #   the label;
-    # - the PR only touches prose (docs/src, docs/dev, *.md); the Documentation workflow still
-    #   builds and checks the docs.
+    # - the PR only touches prose (docs/src, docs/dev, *.md); the `docs` job still builds and
+    #   checks the docs.
     # The skip is a job-level `if`, and the `CI result` job below turns the whole run into one
     # check, so a skip never leaves a required check pending. The PR is read fresh, so every run
     # on the same PR state decides the same way, whichever event started it, and a re-run sees a
@@ -450,6 +450,21 @@ jobs:
             git push
           fi
 
+  docs:
+    # The docs build (Documentation.yml, which tags also run on their own). It lives in this
+    # workflow so `CI result` can wait for it. It runs on every PR that is ready for review or
+    # labelled `full-ci`, prose-only ones included, and on `main`, where it deploys.
+    name: Documentation
+    uses: ./.github/workflows/Documentation.yml
+    # A called workflow gets no more than its caller grants: these are the build job's own.
+    permissions:
+      actions: write
+      contents: write
+      pull-requests: read
+      statuses: write
+    secrets:
+      DOCUMENTER_KEY: ${{ secrets.DOCUMENTER_KEY }}
+
   ci-result:
     # The one check the ruleset requires for this workflow (with Release gate). A skipped matrix
     # job never expands, so it reports under its unexpanded name (`Julia ${{ matrix.version }}`)
@@ -457,7 +472,7 @@ jobs:
     # runs, passes when every job passed or skipped, and keeps job renames out of the ruleset.
     name: CI result
     if: always()
-    needs: [changes, setup, setup-lts, julia, compat-floor, webgl-bind-e2e, kind-sweep, examples, lint]
+    needs: [changes, setup, setup-lts, julia, compat-floor, webgl-bind-e2e, kind-sweep, examples, lint, docs]
     runs-on: ubuntu-latest
     steps:
       - name: Every job passed or skipped

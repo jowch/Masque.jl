@@ -1,16 +1,18 @@
 name: Documentation
 
-on:
-  push:
-    branches:
-      - main
-    tags: '*'
-  pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
+# Pull requests and `main` run this as the `docs` job of CI.yml, so the required `CI result`
+# check waits for the docs build and a PR can't merge with broken docs. Only tags start it
+# directly. Called from CI, `github.event_name` and the payload are CI's (pull_request or push),
+# so the conditions below read the same either way. No concurrency group: CI's cancels a PR's
+# older run and runs `main` one at a time, and every tag is its own ref.
 
-concurrency:
-  group: documentation-${{ github.ref }}
-  cancel-in-progress: true
+on:
+  workflow_call:
+    secrets:
+      DOCUMENTER_KEY:
+        required: false
+  push:
+    tags: '*'
 
 jobs:
   build:
