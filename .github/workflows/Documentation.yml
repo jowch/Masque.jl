@@ -34,6 +34,10 @@ jobs:
         with:
           version: '1'
       - uses: julia-actions/cache@v2
+        # A fixed name: the default includes `github.workflow`, which is CI when CI.yml calls this
+        # and Documentation on a tag, and a tag can restore only main's caches under its own name.
+        with:
+          cache-name: julia-cache;workflow=Documentation;job=build
       # JULIA_CPU_TARGET=generic: runners differ in CPU, and a native pkgimage built on one is
       # rejected and rebuilt on another, so most runs rebuilt all ~310 packages even when the
       # cache restored. Generic images load on every runner; the build step runs native.
