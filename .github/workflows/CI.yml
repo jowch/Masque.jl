@@ -26,7 +26,8 @@ concurrency:
 
 jobs:
   changes:
-    # Decides whether the Julia, sweep and fixture jobs run. They skip when
+    # Decides whether the Julia, sweep and fixture jobs run (`code`) and whether the docs build
+    # runs (`ready`: false only for the draft case below). The heavy jobs skip when
     # - the PR is a draft without the `full-ci` label: CI runs once the work is ready
     #   (marking it ready for review runs it), and a thread that needs full CI on a draft adds
     #   the label;
@@ -43,6 +44,7 @@ jobs:
       pull-requests: read
     outputs:
       code: ${{ steps.files.outputs.code }}
+      ready: ${{ steps.files.outputs.ready }}
     steps:
       - id: files
         uses: actions/github-script@v7
@@ -50,6 +52,7 @@ jobs:
           script: |
             if (context.eventName !== "pull_request") {
               core.setOutput("code", "true")
+              core.setOutput("ready", "true")
               return
             }
             const pull = { owner: context.repo.owner, repo: context.repo.repo, pull_number: context.payload.pull_request.number }
@@ -58,8 +61,10 @@ jobs:
             if (pr.draft && !labels.includes("full-ci")) {
               core.notice("Draft PR: the Julia, sweep and fixture jobs run once it is marked ready for review, or with the `full-ci` label.")
               core.setOutput("code", "false")
+              core.setOutput("ready", "false")
               return
             }
+            core.setOutput("ready", "true")
             const files = await github.paginate(github.rest.pulls.listFiles, { ...pull, per_page: 100 })
             const prose = (p) => /^docs\/(src|dev)\//.test(p) || /\.md$/.test(p)
             const code = files.filter((f) => !prose(f.filename) || (f.previous_filename && !prose(f.previous_filename)))
@@ -453,8 +458,11 @@ jobs:
   docs:
     # The docs build (Documentation.yml, which tags also run on their own). It lives in this
     # workflow so `CI result` can wait for it. It runs on every PR that is ready for review or
-    # labelled `full-ci`, prose-only ones included, and on `main`, where it deploys.
+    # labelled `full-ci`, prose-only ones included, and on `main`, where it deploys. `ready` comes
+    # from the PR as read fresh, so a re-run after adding `full-ci` builds the docs too (#706).
     name: Documentation
+    needs: changes
+    if: needs.changes.outputs.ready == 'true'
     uses: ./.github/workflows/Documentation.yml
     # A called workflow gets no more than its caller grants: these are the build job's own.
     permissions:
