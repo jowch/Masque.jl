@@ -24,7 +24,8 @@ plots in Pluto. Browser layer is TypeScript in `frontend/`, bundled by esbuild t
   and docs jobs run once it is marked ready for review. When a draft needs full CI anyway (say,
   to show a reviewer a green run), add the `full-ci` label, then push or re-run CI from the
   Checks tab; every push after that runs it. Adding a label never starts a run by itself.
-  Branch protection requires `CI result` (one job that fails if any CI job failed) and
+  Branch protection requires `CI result` (one job that fails if any CI job failed, the docs
+  build included: CI.yml calls `Documentation.yml` as its `docs` job; tags run it directly) and
   `Release gate`, not the individual jobs: a skipped matrix job reports under an unexpanded
   name, so requiring `Julia 1` would block docs-only PRs.
 - Upstream canary (`.github/workflows/UpstreamCanary.yml`, nightly + manual, advisory): runs
